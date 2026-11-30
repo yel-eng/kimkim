@@ -480,6 +480,7 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة تلقائياً 💾 والمسطرة شغالة في كل صفحة ↕️</footer>
 </div>
 </div>
+<!-- ==================== بوابة ولي الأمر ==================== -->
 <div id="parentView" class="hidden-view min-h-screen flex flex-col" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
 <nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
@@ -689,9 +690,13 @@ if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId
 if(!u)return fail('❌ بيانات الدخول غير صحيحة — راجعي البريد/الرقم وكلمة المرور');
 saveSession(u);enterSystem(u);showToast('أهلاً '+u.name+' 👋')}
 function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports';return false}
+/* ===== التعديل 1: إلغاء التوجيه لـ assessment.html ===== */
 function enterSystem(u){currentUser=u;redoStack=[];$('loginError').classList.add('hidden-view');$('loginView').classList.add('hidden-view');
-if(u.role==='parent'){window.location.href='assessment.html';return;}
-else{$('adminName').textContent=u.name;$('sidebarRole').textContent=u.role==='admin'?'لوحة تحكم المدير':'لوحة الموظف';$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
+if(u.role==='parent'){$('parentName').textContent=u.name;const st=DB.students.find(s=>s.code===u.studentCode);
+if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
+$('parentView').classList.remove('hidden-view');initParent();
+const pb=document.querySelector('#parentView .p-tab');if(pb)showParentTab('reports',pb);
+}else{$('adminName').textContent=u.name;$('sidebarRole').textContent=u.role==='admin'?'لوحة تحكم المدير':'لوحة الموظف';$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
 $('adminView').classList.remove('hidden-view');buildMenu();initAdmin();
 const firstBtn=document.querySelector('#sidebarMenu .side-link');if(firstBtn)showAdminTab(firstBtn.dataset.tab,firstBtn)}
 window.scrollTo(0,0);scheduleRail()}
@@ -749,6 +754,7 @@ function closeModal(id){$(id).classList.add('hidden-view');if(!document.querySel
 document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m&&m.id!=='confirmModal')closeModal(m.id)});const card=m.querySelector('.modal-card');if(card)card.addEventListener('scroll',scheduleRail,{passive:true})});
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 $('confirmYes').addEventListener('click',()=>{closeModal('confirmModal');if(confirmCb){const f=confirmCb;confirmCb=null;f()}});
+/* ===== التعديل 2: إضافة renderParentAssessments في refreshAll ===== */
 function refreshAll(){renderDashStats();renderStudents();renderReports();renderAttendance();renderStudentPayments();renderFinance();initCharts();renderInbox('inboxAdmin');renderInbox('inboxStaff');populateStudentSelect();if(currentUser&&currentUser.role==='parent'){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}syncEmpExtra();updateUndoUI();renderHistory();scheduleRail()}
 function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
 const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
@@ -861,7 +867,7 @@ if(eid){const s=DB.students.find(x=>x.id==eid),old=clone(s);Object.assign(s,{nam
 else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:uid(),code:String(n),name,age,parent,class:cls,fees};DB.students.push(s);recordAction('add','students',s,null,'إضافة طالب: '+name+' ('+n+')');showToast('✅ اتضاف برقم '+n+' — دخول ولي الأمر: '+n+' / 123456',true)}
 saveDB();closeModal('studentModal');renderStudents();populateStudentSelect()}
 function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟ (تقدري تتراجعي)',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);saveDB();renderStudents();populateStudentSelect();showToast('🗑️ اتحذف',true)})}
-function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(old)sel.value=old}
+function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(old&&DB.students.some(s=>s.code===old)){sel.value=old;}else if(DB.students.length>0){sel.value=DB.students[0].code;}}
 const M_EMO={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'};
 const M_TXT={happy:'سعيد ومبسوط',excited:'متحمس ونشيط',normal:'هادئ وعادي',tired:'متعب شوية',sad:'محتاج حضن'};
 const L_WAKE={great:'🌟 بحماس وسعادة',good:'😊 بشكل جيد',normal:'😐 بشكل عادي',difficult:'😟 بصعوبة'};
@@ -1057,6 +1063,7 @@ empStaged={};saveDB();renderEmpAtt();renderAttendance();showToast('✅ اتحف�
 
 /* ================================================================
    ====== مصفوفة SECTIONS كاملة من assessment.html ======
+   ====== (ضرورية لعرض التقييمات لولي الأمر) ======
    ================================================================ */
 const SECTIONS=[
 {id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',desc:'الهدف: قياس قدرة الطفل على استقبال المثيرات والانتباه لها والمحافظة على التركيز وتوجيه الانتباه عند تغيير المهمة.',skills:[
@@ -1484,39 +1491,27 @@ const SECTIONS=[
 ];
 
 /* ================= ولي الأمر ================= */
+/* ===== التعديل 3: إضافة renderParentAssessments في initParent ===== */
 function initParent(){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}
 function renderChildAtt(){const cm=thisMonth();const recs=DB.attendance.filter(a=>a.studentCode===currentUser.studentCode&&a.date.startsWith(cm));
 const p=recs.filter(r=>r.status!=='absent').length;$('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—'}
 
+/* ===== التعديل 4: تقارير يومية بشكل Accordion بالتاريخ ===== */
 function toggleReport(date){
   const body=document.getElementById('report-date-'+date);
   if(!body)return;
   const head=body.previousElementSibling;
-  if(body.classList.contains('open')){
-    body.classList.remove('open');
-    head.classList.remove('open');
-  } else {
-    body.classList.add('open');
-    head.classList.add('open');
-  }
+  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+  else{body.classList.add('open');head.classList.add('open');}
 }
-
 function renderParentReports(){
   const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
-  const byDate={};
-  l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
+  const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
   const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
   const el=$('parentReportsList');
-  
-  if(!dates.length){
-    el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';
-    scheduleRail();return;
-  }
-  
+  if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';scheduleRail();return}
   el.innerHTML=dates.map(date=>{
-    const reports=byDate[date];
-    const todayStr=today();
-    const isToday=date===todayStr;
+    const reports=byDate[date];const isToday=date===today();
     const dateLabel=isToday?`<span class="chip" style="background:#dcfce7;color:#166534">اليوم</span>`:`<span class="chip" style="background:#e0f2fe;color:#075985">${date}</span>`;
     return `<div class="card overflow-hidden fade-in">
       <div class="acc-head" onclick="toggleReport('${date}')" style="background:linear-gradient(100deg,#eef2ff,transparent)">
@@ -1525,9 +1520,7 @@ function renderParentReports(){
           <div class="acc-title">تقرير يوم ${date}</div>
           <div class="acc-sub">${reports.length} تقرير • ${reports[0].studentName}</div>
         </div>
-        <div class="flex items-center gap-2">${dateLabel}
-          <i class="fas fa-chevron-down acc-chev"></i>
-        </div>
+        <div class="flex items-center gap-2">${dateLabel}<i class="fas fa-chevron-down acc-chev"></i></div>
       </div>
       <div class="acc-body" id="report-date-${date}">
         ${reports.map(r=>renderParentReport(r)).join('')}
@@ -1537,118 +1530,55 @@ function renderParentReports(){
   scheduleRail();
 }
 
+/* ===== التعديل 5: دوال التقييمات ===== */
 function toggleAssessment(date){
   const body=document.getElementById('assess-date-'+date);
-  if(!body)return;
-  const head=body.previousElementSibling;
-  if(body.classList.contains('open')){
-    body.classList.remove('open');
-    head.classList.remove('open');
-  } else {
-    body.classList.add('open');
-    head.classList.add('open');
-  }
+  if(!body)return;const head=body.previousElementSibling;
+  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+  else{body.classList.add('open');head.classList.add('open');}
 }
-
 function toggleAssessSection(secId){
   const body=document.getElementById('assess-sec-'+secId);
-  if(!body)return;
-  const head=body.previousElementSibling;
-  if(body.classList.contains('open')){
-    body.classList.remove('open');
-    head.classList.remove('open');
-  } else {
-    body.classList.add('open');
-    head.classList.add('open');
-  }
+  if(!body)return;const head=body.previousElementSibling;
+  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+  else{body.classList.add('open');head.classList.add('open');}
 }
-
 function renderParentAssessments(){
-  const code=currentUser.studentCode;
-  const a=DB.assessments&&DB.assessments[code];
-  const el=$('parentAssessmentsList');
-  
-  if(!a){
-    el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم شاملة</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';
-    scheduleRail();return;
-  }
-  
-  let totalSkills=0, answeredSkills=0, yesCount=0, noCount=0, partialCount=0;
-  const sectionStats=[];
-  
-  SECTIONS.forEach(sec=>{
-    let secTotal=0, secDone=0, secYes=0;
-    sec.skills.forEach(sk=>sk.items.forEach(it=>{
-      secTotal++; totalSkills++;
-      const r=a.responses&&a.responses[it.id];
-      if(r&&r.answer){
-        secDone++; answeredSkills++;
-        if(r.answer==='نعم'){secYes++; yesCount++;}
-        else if(r.answer==='لا') noCount++;
-        else partialCount++;
-      }
-    }));
-    sectionStats.push({sec, total:secTotal, done:secDone, yes:secYes, pct:secTotal?Math.round(secDone/secTotal*100):0});
-  });
-  
+  const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
+  const a=DB.assessments&&DB.assessments[code];const el=$('parentAssessmentsList');
+  if(!a){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم شاملة</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';scheduleRail();return}
+  let totalSkills=0,answeredSkills=0,yesCount=0,noCount=0,partialCount=0;const sectionStats=[];
+  SECTIONS.forEach(sec=>{let secTotal=0,secDone=0,secYes=0;
+    sec.skills.forEach(sk=>sk.items.forEach(it=>{secTotal++;totalSkills++;const r=a.responses&&a.responses[it.id];
+      if(r&&r.answer){secDone++;answeredSkills++;if(r.answer==='نعم'){secYes++;yesCount++;}else if(r.answer==='لا')noCount++;else partialCount++;}}));
+    sectionStats.push({sec,total:secTotal,done:secDone,yes:secYes,pct:secTotal?Math.round(secDone/secTotal*100):0})});
   const totalPct=totalSkills?Math.round(answeredSkills/totalSkills*100):0;
-  
   let html=`
   <div class="card p-5 fade-in">
     <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
-      <div>
-        <h3 class="text-xl font-extrabold" style="color:var(--primary)">📋 استمارة التقييم الشاملة</h3>
-        <p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p>
-      </div>
+      <div><h3 class="text-xl font-extrabold" style="color:var(--primary)">📋 استمارة التقييم الشاملة</h3>
+      <p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p></div>
       <div class="text-center rounded-2xl p-3" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
         <div class="text-[10px] font-extrabold" style="color:var(--primary)">نسبة الإنجاز</div>
         <div class="text-2xl font-extrabold" style="color:var(--violet)">${totalPct}%</div>
       </div>
     </div>
-    
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:2px solid #86efac">
-        <div class="text-[10px] font-bold text-gray-400">✅ نعم (أتقن)</div>
-        <div class="text-xl font-extrabold" style="color:#166534">${yesCount}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:2px solid #fcd34d">
-        <div class="text-[10px] font-bold text-gray-400">◐ جزئياً</div>
-        <div class="text-xl font-extrabold" style="color:#92400e">${partialCount}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:2px solid #fca5a5">
-        <div class="text-[10px] font-bold text-gray-400">✗ لا</div>
-        <div class="text-xl font-extrabold" style="color:#991b1b">${noCount}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#e0f2fe;border:2px solid #7dd3fc">
-        <div class="text-[10px] font-bold text-gray-400">📝 مقيّم</div>
-        <div class="text-xl font-extrabold" style="color:#075985">${answeredSkills}/${totalSkills}</div>
-      </div>
+      <div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:2px solid #86efac"><div class="text-[10px] font-bold text-gray-400">✅ نعم (أتقن)</div><div class="text-xl font-extrabold" style="color:#166534">${yesCount}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:2px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">◐ جزئياً</div><div class="text-xl font-extrabold" style="color:#92400e">${partialCount}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:2px solid #fca5a5"><div class="text-[10px] font-bold text-gray-400">✗ لا</div><div class="text-xl font-extrabold" style="color:#991b1b">${noCount}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#e0f2fe;border:2px solid #7dd3fc"><div class="text-[10px] font-bold text-gray-400">📝 مقيّم</div><div class="text-xl font-extrabold" style="color:#075985">${answeredSkills}/${totalSkills}</div></div>
     </div>
-    
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff">
-        <div class="text-[10px] font-bold text-gray-400">تاريخ الميلاد</div>
-        <div class="text-sm font-extrabold" style="color:var(--primary)">${a.birthDate||'—'}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff">
-        <div class="text-[10px] font-bold text-gray-400">العمر الزمني</div>
-        <div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.age||'—')}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff">
-        <div class="text-[10px] font-bold text-gray-400">النوع</div>
-        <div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.gender||'—')}</div>
-      </div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff">
-        <div class="text-[10px] font-bold text-gray-400">الأخصائي</div>
-        <div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.specialist||'—')}</div>
-      </div>
+      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">تاريخ الميلاد</div><div class="text-sm font-extrabold" style="color:var(--primary)">${a.birthDate||'—'}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">العمر الزمني</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.age||'—')}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">النوع</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.gender||'—')}</div></div>
+      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">الأخصائي</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.specialist||'—')}</div></div>
     </div>
-    
     ${a.reason?`<div class="rounded-xl p-3 mb-3" style="background:#fffbeb;border:1px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">سبب الإحالة</div><div class="font-bold text-sm">${esc(a.reason)}</div></div>`:''}
     ${a.diagnosis?`<div class="rounded-xl p-3 mb-3" style="background:#fce7f3;border:1px solid #fbcfe8"><div class="text-[10px] font-bold text-gray-400">التشخيص السابق</div><div class="font-bold text-sm">${esc(a.diagnosis)}</div></div>`:''}
     ${a.level?`<div class="rounded-xl p-3 mb-3" style="background:#ecfdf5;border:1px solid #a7f3d0"><div class="text-[10px] font-bold text-gray-400">مستوى الأداء الحالي</div><div class="font-bold text-sm">${esc(a.level)}</div></div>`:''}
   </div>
-  
   <div class="card p-5 fade-in">
     <h4 class="font-extrabold text-sm mb-3" style="color:var(--primary)">📊 ملخص الأداء حسب الأقسام</h4>
     <div class="space-y-2">
@@ -1660,52 +1590,31 @@ function renderParentAssessments(){
           </div>
           <div class="progress-bar" style="background:#eceafd"><div class="progress-fill" style="width:${pct}%;background:${pct>=70?'linear-gradient(90deg,#059669,#34d399)':pct>=40?'linear-gradient(90deg,#d97706,#fbbf24)':'linear-gradient(90deg,#dc2626,#f87171)'}"></div></div>
           <div class="text-[10px] text-gray-500 mt-1">✅ أتقن: ${yes} • 📝 مقيّم: ${done}/${total}</div>
-        </div>
-      `).join('')}
+        </div>`).join('')}
     </div>
   </div>`;
-  
-  SECTIONS.forEach(sec=>{
-    const secItems=[];
-    sec.skills.forEach(sk=>sk.items.forEach(it=>{
-      const r=a.responses&&a.responses[it.id];
-      if(r&&r.answer) secItems.push({sk:sk.title, it, r});
-    }));
-    if(!secItems.length) return;
-    
+  SECTIONS.forEach(sec=>{const secItems=[];sec.skills.forEach(sk=>sk.items.forEach(it=>{const r=a.responses&&a.responses[it.id];if(r&&r.answer)secItems.push({sk:sk.title,it,r})}));
+    if(!secItems.length)return;
     html+=`<div class="card overflow-hidden fade-in">
       <div class="acc-head" onclick="toggleAssessSection('${sec.id}')" style="background:linear-gradient(100deg,${sec.color}15,transparent)">
         <div class="acc-ico" style="background:linear-gradient(135deg,${sec.color},${sec.color}cc)">${sec.icon}</div>
-        <div class="flex-1 min-w-0">
-          <div class="acc-title">${esc(sec.title)}</div>
-          <div class="acc-sub">${esc(sec.desc)}</div>
-        </div>
+        <div class="flex-1 min-w-0"><div class="acc-title">${esc(sec.title)}</div><div class="acc-sub">${esc(sec.desc)}</div></div>
         <span class="acc-badge">${secItems.length} مهارة</span>
         <i class="fas fa-chevron-down acc-chev"></i>
       </div>
       <div class="acc-body" id="assess-sec-${sec.id}">
         <div class="space-y-2">
-          ${secItems.map(({sk,it,r})=>{
-            const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';
-            const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
-            return `<div class="p-item">
-              <div class="flex-1 min-w-0">
-                <div class="text-xs font-bold truncate">${esc(it.s)}</div>
-                <div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>
-                ${r.notes?`<div class="text-[10px] mt-0.5" style="color:var(--violet)">📝 ${esc(r.notes)}</div>`:''}
-              </div>
-              <span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span>
-            </div>`;
-          }).join('')}
+          ${secItems.map(({sk,it,r})=>{const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
+            return `<div class="p-item"><div class="flex-1 min-w-0">
+              <div class="text-xs font-bold truncate">${esc(it.s)}</div>
+              <div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>
+              ${r.notes?`<div class="text-[10px] mt-0.5" style="color:var(--violet)">📝 ${esc(r.notes)}</div>`:''}
+            </div><span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span></div>`}).join('')}
         </div>
       </div>
-    </div>`;
-  });
-  
-  if(a.final){
-    const f=a.final;
-    html+=`<div class="card p-5 fade-in">
-      <h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة العلاجية</h4>
+    </div>`});
+  if(a.final){const f=a.final;
+    html+=`<div class="card p-5 fade-in"><h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة العلاجية</h4>
       <div class="space-y-2 text-xs">
         ${f.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ المهارات التي أتقنها:</b> ${esc(f.mastered)}</div>`:''}
         ${f.assisted?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">💪 يؤديها بمساعدة:</b> ${esc(f.assisted)}</div>`:''}
@@ -1716,18 +1625,12 @@ function renderParentAssessments(){
         ${f.stilltrain?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">🔄 ما زالت تحتاج تدريب:</b> ${esc(f.stilltrain)}</div>`:''}
         ${f.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--primary)">💡 توصيات الأخصائي:</b> ${esc(f.recommend)}</div>`:''}
         ${f.specialist?`<div class="text-[10px] text-gray-500 mt-2">👩‍⚕️ المشرف: ${esc(f.specialist)}</div>`:''}
-      </div>
-    </div>`;
-  }
-  
+      </div></div>`}
   html+=`<div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
     <div class="text-3xl mb-1.5">💕</div>
-    <div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(DB.students.find(x=>x.code===code)?.name||'الطفل')} بواسطة ${esc(a.specialist||'الأخصائي')}</div>
-    <div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy — بإشراف د.منى المصري 🎨</div>
-  </div>`;
-  
-  el.innerHTML=html;
-  scheduleRail();
+    <div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(s?s.name:'الطفل')} بواسطة ${esc(a.specialist||'الأخصائي')}</div>
+    <div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy — بإشراف د.منى المصري 🎨</div></div>`;
+  el.innerHTML=html;scheduleRail();
 }
 
 function renderParentPayments(){const l=DB.payments.filter(p=>p.studentCode===currentUser.studentCode).sort((a,b)=>b.month.localeCompare(a.month));
