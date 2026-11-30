@@ -39,13 +39,11 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .stagger>*{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
 .stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}
 .stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}
-/* ===== شريط التمرير_native بنفس هوية النظام ===== */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#eceafd}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--violet));border-radius:8px;border:2px solid #eceafd}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--violet),var(--magenta))}
 *{scrollbar-width:thin;scrollbar-color:var(--violet) #eceafd}
-/* ===== المسطرة الجانبية (تعمل في كل الصفحات والمودالات) ===== */
 #rail{position:fixed;left:8px;top:74px;bottom:14px;width:var(--rail-w);z-index:70;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none}
 #rail .rail-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.2s;box-shadow:0 3px 10px rgba(79,70,229,.25);flex-shrink:0}
 #rail .rail-btn:hover{background:var(--primary);color:#fff;transform:scale(1.12)}
@@ -68,7 +66,6 @@ background:repeating-linear-gradient(to bottom,rgba(255,255,255,.9) 0 2px,transp
 #toTop.show{opacity:1;pointer-events:auto;transform:none}
 #toTop:hover{transform:translateY(-4px)}
 @media(max-width:640px){#rail{left:4px;top:64px}#railPct{left:34px}#toTop{left:36px;bottom:14px;width:40px;height:40px}}
-/* ===== الهيكل ===== */
 .app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;
 background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
 .app-sidebar.open{transform:none}
@@ -106,7 +103,6 @@ tbody tr:hover{background:#faf8ff}
 .gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .login-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.06)}}
-/* ===== تقرير ولي الأمر ===== */
 .report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;
 background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
 .report-hero::before{content:'⭐';position:absolute;top:-26px;left:-14px;font-size:120px;opacity:.16;transform:rotate(-14deg)}
@@ -164,7 +160,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </head>
 <body>
 <div id="progressBar"></div>
-<!-- ===== المسطرة الجانبية ===== -->
 <div id="rail" aria-label="مسطرة التمرير">
 <button class="rail-btn" id="railUp" title="أعلى"><i class="fas fa-chevron-up"></i></button>
 <div id="railTrack"><div id="railThumb" title="اسحبني لتحريك الصفحة"></div></div>
@@ -172,7 +167,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 <div id="railPct">0%</div>
 <button id="toTop" title="العودة للأعلى"><i class="fas fa-arrow-up"></i></button>
-<!-- ===== سجل الإجراءات ===== -->
 <div id="historyPanel" class="history-panel">
 <div class="p-4 border-b flex items-center justify-between" style="border-color:var(--line)">
 <h3 class="font-extrabold flex items-center gap-2"><i class="fas fa-history" style="color:var(--violet)"></i> سجل الإجراءات</h3>
@@ -185,7 +179,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div class="p-3 border-t text-[11px] text-gray-400" style="border-color:var(--line)">Ctrl+Z تراجع • Ctrl+Y إعادة • التراجع محفوظ حتى بعد Refresh</div>
 </div>
 <div id="historyBackdrop" class="hidden-view fixed inset-0 z-[84]" style="background:rgba(30,20,70,.35)" onclick="toggleHistory()"></div>
-<!-- ==================== تسجيل الدخول ==================== -->
 <div id="loginView" class="min-h-screen gradient-login relative flex items-center justify-center p-4 overflow-hidden">
 <div class="login-orb" style="width:220px;height:220px;background:#fbbf24;top:8%;right:12%"></div>
 <div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
@@ -216,7 +209,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 </div>
 </div>
-<!-- ==================== لوحة المدير / الموظف ==================== -->
 <div id="adminView" class="hidden-view">
 <aside id="adminSidebar" class="app-sidebar">
 <div class="p-5 border-b border-white/10 flex items-center gap-3">
@@ -250,7 +242,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 </header>
 <main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
-<!-- لوحة المعلومات -->
 <div id="tab-dashboard" class="admin-tab hidden-view space-y-5">
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 stagger" id="dashStats"></div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -262,7 +253,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div id="inboxAdmin" class="space-y-2"></div>
 </div>
 </div>
-<!-- الطلاب -->
 <div id="tab-students" class="admin-tab hidden-view space-y-4">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">👨‍🎓 إدارة الطلاب</h2>
@@ -279,7 +269,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div id="inboxStaff" class="space-y-2"></div>
 </div>
 </div>
-<!-- التقارير -->
 <div id="tab-reports" class="admin-tab hidden-view space-y-5">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">📸 التقرير اليومي الشامل</h2>
@@ -367,7 +356,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <button onclick="resetReportForm()" class="btn px-6 py-3 rounded-xl font-bold" style="background:#eceafd;color:var(--ink-soft)">تفريغ النموذج</button>
 </div>
 </div>
-<!-- ===== خانات الموظف الإضافية: الحضور فقط — المدفوعات يسجلها المدير وتصل لولي الأمر مباشرة ===== -->
 <div id="empExtra" class="hidden-view space-y-5">
 <div class="rounded-2xl p-4 flex items-center gap-3 fade-in" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px dashed #c9bef7">
 <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--sky),var(--violet))">🔗</div>
@@ -375,7 +363,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div class="text-xs text-gray-500 mt-0.5">الحضور اللي بتسجليه هنا بيظهر فوراً عند ولي الأمر • 💳 المدفوعات بيسجلها المدير من صفحته وبتوصل لولي الأمر على طول</div></div>
 </div>
 <div class="grid grid-cols-1 gap-5">
-<!-- حضور اليوم -->
 <div class="card p-5 fade-in">
 <div class="flex justify-between items-center flex-wrap gap-2 mb-1">
 <h3 class="font-extrabold">✅ حضور اليوم</h3>
@@ -394,7 +381,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 <div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">📋 التقارير السابقة</h3><div id="reportsList" class="space-y-3"></div></div>
 </div>
-<!-- الحضور -->
 <div id="tab-attendance" class="admin-tab hidden-view space-y-4">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">✅ الحضور والانصراف</h2>
@@ -412,7 +398,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 </div>
 </div>
-<!-- مدفوعات الطلاب -->
 <div id="tab-payments" class="admin-tab hidden-view space-y-4">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">💳 مدفوعات الطلاب</h2>
@@ -426,7 +411,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <tbody id="studentPaymentsTable"></tbody></table></div>
 </div>
 </div>
-<!-- المالية الشاملة -->
 <div id="tab-finance" class="admin-tab hidden-view space-y-5">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">💰 الإدارة المالية الشاملة</h2>
@@ -482,7 +466,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة تلقائياً 💾 والمسطرة شغالة في كل صفحة ↕️</footer>
 </div>
 </div>
-<!-- ==================== بوابة ولي الأمر ==================== -->
 <div id="parentView" class="hidden-view min-h-screen flex flex-col" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
 <nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
@@ -511,7 +494,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div>
 </div>
 </div>
-<!-- ==================== المودالات ==================== -->
 <div id="studentModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="studentModalTitle">➕ إضافة طالب</h3><button onclick="closeModal('studentModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editStudentId">
@@ -602,7 +584,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 </div></div>
 <div id="toast" class="undo-toast"><i class="fas fa-check-circle" style="color:#34d399"></i><span id="toastText"></span><button id="toastUndo" class="hidden-view btn text-xs font-extrabold px-3 py-1 rounded-lg" style="background:#fbbf24;color:#3b2a86" onclick="undoAction();hideToast()">تراجع ↩</button></div>
 <script>
-/* ================= التخزين الآمن ================= */
 const DB_KEY='kimkim_db_v5', SES_KEY='kimkim_ses_v5';
 const Safe={m:{},
 get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}try{const v=sessionStorage.getItem(k);if(v!==null)return v}catch(e){}try{const m=document.cookie.match(new RegExp('(?:^|;\\s*)'+k+'=([^;]*)'));if(m)return decodeURIComponent(m[1])}catch(e){}return this.m[k]??null},
@@ -680,7 +661,6 @@ let DB=loadDB();
 function saveDB(){const j=JSON.stringify(DB);try{localStorage.setItem(DB_KEY,j);return}catch(e){}try{sessionStorage.setItem(DB_KEY,j);return}catch(e){}try{const c=clone(DB);(c.reports||[]).forEach(r=>(r.files||[]).forEach(f=>f.data=''));localStorage.setItem(DB_KEY,JSON.stringify(c));showToast('⚠️ المساحة ممتلئة — حُفظ بدون الوسائط')}catch(e){}}
 let currentUser=null,redoStack=[],uploadedFiles=[],stagedAtt={},payCtx=null,confirmCb=null;
 const MAXH=60;
-/* ================= الجلسة ================= */
 function saveSession(u){Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}))}
 function restoreSession(){const raw=Safe.get(SES_KEY);if(!raw)return;try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);if(!u&&s.role==='parent'){const st=DB.students.find(x=>x.code===s.studentCode);if(st)u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code}}if(u)enterSystem(u)}catch(e){}}
 function togglePass(){const i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
@@ -694,18 +674,14 @@ if(!u)return fail('❌ بيانات الدخول غير صحيحة — راجع�
 saveSession(u);enterSystem(u);showToast('أهلاً '+u.name+' 👋')}
 function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports';return false}
 function enterSystem(u){currentUser=u;redoStack=[];$('loginError').classList.add('hidden-view');$('loginView').classList.add('hidden-view');
-if(u.role==='parent'){$('parentName').textContent=u.name;const st=DB.students.find(s=>s.code===u.studentCode);
-if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
-$('parentView').classList.remove('hidden-view');initParent();
-const pb=document.querySelector('#parentView .p-tab');if(pb)showParentTab('reports',pb);
-}else{$('adminName').textContent=u.name;$('sidebarRole').textContent=u.role==='admin'?'لوحة تحكم المدير':'لوحة الموظف';$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
+if(u.role==='parent'){window.location.href='assessment.html';return;}
+else{$('adminName').textContent=u.name;$('sidebarRole').textContent=u.role==='admin'?'لوحة تحكم المدير':'لوحة الموظف';$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
 $('adminView').classList.remove('hidden-view');buildMenu();initAdmin();
 const firstBtn=document.querySelector('#sidebarMenu .side-link');if(firstBtn)showAdminTab(firstBtn.dataset.tab,firstBtn)}
 window.scrollTo(0,0);scheduleRail()}
 function logout(){currentUser=null;Safe.del(SES_KEY);$('adminView').classList.add('hidden-view');$('parentView').classList.add('hidden-view');$('loginView').classList.remove('hidden-view');$('loginId').value='';$('loginPassword').value='';closeSidebar();window.scrollTo(0,0);scheduleRail()}
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-/* ================= التنقل ================= */
 const TITLES={dashboard:'📊 لوحة المعلومات',students:'👨‍🎓 إدارة الطلاب',reports:'📸 التقارير اليومية',attendance:'✅ الحضور والانصراف',payments:'💳 مدفوعات الطلاب',finance:'💰 المالية الشاملة'};
 function buildMenu(){const items=[['dashboard','fa-chart-line','لوحة المعلومات'],['students','fa-user-graduate','الطلاب'],['reports','fa-camera','التقارير اليومية'],['attendance','fa-clipboard-check','الحضور والانصراف'],['payments','fa-credit-card','مدفوعات الطلاب'],['finance','fa-coins','المالية الشاملة']];
 $('sidebarMenu').innerHTML=items.filter(([k])=>hasPermission(k)).map(([k,i,l])=>`<button data-tab="${k}" onclick="showAdminTab('${k}',this)" class="side-link"><i class="fas ${i} w-5 text-center"></i> ${l}</button>`).join('')}
@@ -725,7 +701,6 @@ function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdro
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hidden-view');if(!document.querySelector('.modal:not(.hidden-view)'))document.body.style.overflow='';scheduleRail()}
 addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar();scheduleRail()});
 function showParentTab(t,btn){document.querySelectorAll('.parent-tab').forEach(x=>x.classList.add('hidden-view'));$('parent-'+t).classList.remove('hidden-view');document.querySelectorAll('.p-tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});scheduleRail()}
-/* ================= التراجع / الإعادة ================= */
 function recordAction(type,table,data,prev,desc){DB.actionHistory.push({id:uid(),type,table,data:clone(data),prev:prev==null?null:clone(prev),desc,ts:new Date().toISOString(),user:currentUser?currentUser.name:'—'});
 if(DB.actionHistory.length>MAXH)DB.actionHistory=DB.actionHistory.slice(-MAXH);redoStack=[];saveDB();updateUndoUI();renderHistory()}
 function applySide(a,side){const v=side==='prev'?a.prev:a.data,t=a.table;
@@ -751,7 +726,6 @@ function toggleHistory(){$('historyPanel').classList.toggle('open');$('historyBa
 document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag))return;
 if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction()}
 else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction()}});
-/* ================= أدوات عامة ================= */
 let toastT;function showToast(msg,undo){$('toastText').textContent=msg;$('toastUndo').classList.toggle('hidden-view',!undo);$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undo?5000:2800)}
 function hideToast(){$('toast').classList.remove('show')}
 function openModal(id){$(id).classList.remove('hidden-view');document.body.style.overflow='hidden';scheduleRail()}
@@ -760,7 +734,6 @@ document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{i
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 $('confirmYes').addEventListener('click',()=>{closeModal('confirmModal');if(confirmCb){const f=confirmCb;confirmCb=null;f()}});
 function refreshAll(){renderDashStats();renderStudents();renderReports();renderAttendance();renderStudentPayments();renderFinance();initCharts();renderInbox('inboxAdmin');renderInbox('inboxStaff');populateStudentSelect();if(currentUser&&currentUser.role==='parent'){renderParentReports();renderParentPayments();renderParentMsgs();renderChildAtt()}syncEmpExtra();updateUndoUI();renderHistory();scheduleRail()}
-/* ================= الإحصائيات والمالية ================= */
 function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
 const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
 return{inc,ex,net:inc-ex}}
@@ -861,7 +834,6 @@ $('annualReport').innerHTML=`<div class="tbl-wrap"><table class="min-w-[560px]">
 function annualCSV(){const y=getYear();let c='\uFEFFالتقرير السنوي '+y+' — KIM KIM Academy\nالشهر,الإيرادات,المصروفات,الصافي,نصيب الشريك\n';annualRows(y).forEach(r=>c+=`${r.m},${r.inc},${r.ex},${r.net},${Math.round(r.net/3)}\n`);return c}
 function exportAnnualReport(){const c=annualCSV();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download='KIMKIM_Annual_'+getYear()+'.csv';document.body.appendChild(a);a.click();a.remove();showToast('✅ اتصدّر التقرير CSV')}catch(e){copyAnnual()}}
 function copyAnnual(){const c=annualCSV();try{navigator.clipboard.writeText(c).then(()=>showToast('📋 اتنسخ التقرير للحافظة'))}catch(e){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();showToast('📋 اتنسخ التقرير')}}
-/* ================= الطلاب ================= */
 function renderStudents(){const q=($('studentSearch').value||'').toLowerCase();const l=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));
 $('studentsTable').innerHTML=l.map(s=>`<tr><td class="font-mono font-extrabold" style="color:var(--primary)">${s.code}</td><td class="font-bold">${esc(s.name)}</td><td>${s.age} سنين</td><td>${esc(s.class)}</td><td>${esc(s.parent)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(s.fees)} ج.م</td>
 <td class="text-center whitespace-nowrap">${rowBtns(`editStudent(${s.id})`,`delStudent(${s.id})`)}</td></tr>`).join('')||'<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش نتايج</td></tr>';scheduleRail()}
@@ -873,11 +845,7 @@ if(eid){const s=DB.students.find(x=>x.id==eid),old=clone(s);Object.assign(s,{nam
 else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:uid(),code:String(n),name,age,parent,class:cls,fees};DB.students.push(s);recordAction('add','students',s,null,'إضافة طالب: '+name+' ('+n+')');showToast('✅ اتضاف برقم '+n+' — دخول ولي الأمر: '+n+' / 123456',true)}
 saveDB();closeModal('studentModal');renderStudents();populateStudentSelect()}
 function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟ (تقدري تتراجعي)',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);saveDB();renderStudents();populateStudentSelect();showToast('🗑️ اتحذف',true)})}
-function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');
-// التحقق من وجود القيمة القديمة في القائمة الجديدة
-if(old && DB.students.some(s=>s.code===old)){sel.value=old;}
-else if(DB.students.length>0){sel.value=DB.students[0].code;}}
-/* ================= التقارير ================= */
+function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(old&&DB.students.some(s=>s.code===old)){sel.value=old;}else if(DB.students.length>0){sel.value=DB.students[0].code;}}
 const M_EMO={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'};
 const M_TXT={happy:'سعيد ومبسوط',excited:'متحمس ونشيط',normal:'هادئ وعادي',tired:'متعب شوية',sad:'محتاج حضن'};
 const L_WAKE={great:'🌟 بحماس وسعادة',good:'😊 بشكل جيد',normal:'😐 بشكل عادي',difficult:'😟 بصعوبة'};
@@ -985,7 +953,6 @@ ${r.files&&r.files.length?`<div class="info-box" style="border-right-color:var(-
 <div class="text-3xl mb-1.5">💕</div><div class="font-extrabold" style="color:#065f46">اطمني، ${esc(r.studentName)} بخير!</div>
 <div class="text-sm mt-0.5" style="color:#047857">بنرعى طفلك كأنه طفلنا، وبنفرح نشاركك كل لحظة من يومه</div>
 <div class="text-xs mt-1.5 font-bold" style="color:#059669">فريق KIM KIM Academy 🎨</div></div>`}
-/* ================= الحضور ================= */
 function attRecord(code,date){return DB.attendance.find(a=>a.studentCode===code&&a.date===date)}
 function attState(code,date){if(stagedAtt[code])return stagedAtt[code];const r=attRecord(code,date);return r?{status:r.status,notes:r.notes||''}:{status:'present',notes:''}}
 function renderAttendance(){const date=$('attendanceDate').value||today();let p=0,ab=0,lt=0;
@@ -1008,7 +975,6 @@ return{id:rec.id,before:old?clone(old):null,after:rec}});
 recordAction('batch','attendance',entries,entries,'حضور يوم '+date+' ('+entries.length+' طالب)');
 entries.forEach(en=>{const i=DB.attendance.findIndex(a=>a.id===en.id);if(i>-1)DB.attendance[i]=en.after;else DB.attendance.push(en.after)});
 stagedAtt={};saveDB();renderAttendance();showToast('✅ اتحفظ الحضور ووصل إشعار لأولياء الأمور',true)}
-/* ================= المدفوعات ================= */
 function payStatus(p){if(p.paid<=0)return'unpaid';if(p.paid<p.required)return'partial';if(p.paid===p.required)return'paid';return'overpaid'}
 function ensurePayment(code,month){let p=DB.payments.find(x=>x.studentCode===code&&x.month===month);
 if(!p){const s=DB.students.find(x=>x.code===code);p={id:uid(),studentCode:code,month,required:s?s.fees:500,paid:0,status:'unpaid',transactions:[]};DB.payments.push(p);saveDB()}return p}
@@ -1045,7 +1011,6 @@ ${p.transactions.length?p.transactions.map((t,i)=>`<div class="flex items-center
 ${currentUser.role!=='parent'?`<button onclick="removeTx(${p.id},${i})" class="btn w-7 h-7 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b" title="إلغاء الدفعة"><i class="fas fa-undo"></i></button>`:''}</div>`).join(''):'<p class="text-center text-gray-400 py-4 text-sm">لسه مفيش دفعات</p>'}
 ${currentUser.role!=='parent'?`<button onclick="closeModal('detailsModal');openPayModal(${p.id})" class="btn btn-primary w-full py-2.5 rounded-xl font-extrabold mt-2"><i class="fas fa-plus ml-1"></i>دفعة جديدة</button>`:''}`}
 function removeTx(pid,i){const p=DB.payments.find(x=>x.id===pid);if(!p)return;askConfirm('إلغاء دفعة','هشيل الدفعة دي من السجل ويتعدل الإجمالي؟',()=>{const old=clone(p);const t=p.transactions.splice(i,1)[0];p.paid=Math.max(0,p.paid-t.amount);p.status=payStatus(p);recordAction('edit','payments',p,old,'إلغاء دفعة '+fmt(t.amount)+' ج.م');saveDB();renderStudentPayments();showPayDetails(pid);showToast('↩️ اتشالت الدفعة',true)})}
-/* ================= خانة الموظف الإضافية — الحضور فقط يتزامن مع صفحة ولي الأمر ================= */
 let empStaged={};
 function syncEmpExtra(){const wrap=$('empExtra');if(!wrap||!currentUser)return;
 const isEmp=currentUser.role==='employee';wrap.classList.toggle('hidden-view',!isEmp);
@@ -1073,7 +1038,6 @@ return{id:rec.id,before:old?clone(old):null,after:rec}});
 recordAction('batch','attendance',entries,entries,'حضور يوم '+date+' ('+entries.length+' طالب)');
 entries.forEach(en=>{const i=DB.attendance.findIndex(a=>a.id===en.id);if(i>-1)DB.attendance[i]=en.after;else DB.attendance.push(en.after)});
 empStaged={};saveDB();renderEmpAtt();renderAttendance();showToast('✅ اتحفظ — ظهر في «حضور هذا الشهر» عند ولي الأمر',true)}
-/* ================= ولي الأمر ================= */
 function initParent(){renderParentReports();renderParentPayments();renderParentMsgs();renderChildAtt()}
 function renderChildAtt(){const cm=thisMonth();const recs=DB.attendance.filter(a=>a.studentCode===currentUser.studentCode&&a.date.startsWith(cm));
 const p=recs.filter(r=>r.status!=='absent').length;$('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—'}
@@ -1098,7 +1062,6 @@ el.innerHTML=l.length?l.map(m=>`<div class="rounded-xl p-3 flex items-start gap-
 <div class="w-9 h-9 rounded-full flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--sky),var(--violet))"><i class="fas fa-envelope text-xs"></i></div>
 <div class="min-w-0"><div class="text-sm font-extrabold">${esc(m.subject)} <span class="text-[10px] text-gray-400 font-bold">— ${esc(m.from)} (${m.studentCode})</span></div>
 <div class="text-xs text-gray-500 mt-0.5">${esc(m.body)}</div></div></div>`).join(''):'<p class="text-xs text-gray-400">مفيش رسائل لسه</p>'}
-/* ================= المسطرة الجانبية — كل الصفحات ================= */
 const rail={track:$('railTrack'),thumb:$('railThumb'),pct:$('railPct'),drag:false,grab:0,raf:0};
 function scrollTarget(){const modals=[...document.querySelectorAll('.modal:not(.hidden-view)')];
 if(modals.length){const card=modals[modals.length-1].querySelector('.modal-card');if(card&&card.scrollHeight>card.clientHeight+2)return{el:card,top:card.scrollTop,max:card.scrollHeight-card.clientHeight,h:card.clientHeight,set:(t,b)=>card.scrollTo({top:t,behavior:b||'auto'})}}
@@ -1134,7 +1097,6 @@ const ratio=Math.max(0,Math.min(1,(e.clientY-tr.top-th/2)/usable));t.set(ratio*t
 $('railUp').addEventListener('click',()=>{const t=scrollTarget();t.set(Math.max(0,t.top-t.h*.85),'smooth')});
 $('railDown').addEventListener('click',()=>{const t=scrollTarget();t.set(Math.min(t.max,t.top+t.h*.85),'smooth')});
 $('toTop').addEventListener('click',()=>scrollTarget().set(0,'smooth'));
-/* ================= الإقلاع ================= */
 setRating(5);populateStudentSelect();updateUndoUI();renderHistory();
 restoreSession();
 requestAnimationFrame(updateRail);
