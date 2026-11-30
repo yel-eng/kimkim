@@ -12,33 +12,18 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-:root{
---ink:#241b4d; --ink-soft:#5b5480;
---primary:#4f46e5; --violet:#7c3aed; --magenta:#db2777;
---amber:#f59e0b; --amber-deep:#b45309;
---emerald:#059669; --emerald-soft:#d7f5e9;
---sky:#0284c7; --red:#dc2626;
---bg:#f3f2fb; --surface:#ffffff; --line:#e6e3f5;
---warm:#fff7ed; --scrim:rgba(30,20,70,.55);
---rail-w:26px;
-}
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--amber-deep:#b45309;--emerald:#059669;--emerald-soft:#d7f5e9;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--surface:#ffffff;--line:#e6e3f5;--warm:#fff7ed;--scrim:rgba(30,20,70,.55);--rail-w:26px}
 *{font-family:'Cairo',sans-serif;box-sizing:border-box}
 html{scroll-behavior:smooth}
 html,body{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink)}
-body::before{content:'';position:fixed;inset:0;z-index:-2;background:
-radial-gradient(600px 400px at 85% -5%,rgba(124,58,237,.14),transparent 60%),
-radial-gradient(700px 500px at -10% 30%,rgba(219,39,119,.10),transparent 60%),
-radial-gradient(600px 500px at 60% 110%,rgba(245,158,11,.12),transparent 60%),
-radial-gradient(500px 400px at 20% 80%,rgba(2,132,199,.08),transparent 60%)}
-body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(600px 400px at 85% -5%,rgba(124,58,237,.14),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(219,39,119,.10),transparent 60%),radial-gradient(600px 500px at 60% 110%,rgba(245,158,11,.12),transparent 60%),radial-gradient(500px 400px at 20% 80%,rgba(2,132,199,.08),transparent 60%)}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
 .hidden-view{display:none!important}
 .fade-in{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .stagger>*{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
-.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}
-.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#eceafd}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--violet));border-radius:8px;border:2px solid #eceafd}
@@ -47,15 +32,9 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 #rail{position:fixed;left:8px;top:74px;bottom:14px;width:var(--rail-w);z-index:70;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none}
 #rail .rail-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.2s;box-shadow:0 3px 10px rgba(79,70,229,.25);flex-shrink:0}
 #rail .rail-btn:hover{background:var(--primary);color:#fff;transform:scale(1.12)}
-#railTrack{position:relative;flex:1;width:12px;border-radius:8px;background:
-repeating-linear-gradient(to bottom,rgba(79,70,237,.28) 0 1px,transparent 1px 10px),
-linear-gradient(180deg,#e7e4fb,#efe9fb);
-border:1px solid #d9d4f5;cursor:pointer;touch-action:none;box-shadow:inset 0 0 4px rgba(79,70,229,.15)}
-#railThumb{position:absolute;left:50%;transform:translateX(-50%);width:16px;min-height:38px;border-radius:9px;cursor:grab;touch-action:none;
-background:linear-gradient(180deg,var(--primary),var(--violet) 60%,var(--magenta));
-box-shadow:0 4px 14px rgba(124,58,237,.5),inset 0 0 0 1px rgba(255,255,255,.35);transition:box-shadow .2s}
-#railThumb::before{content:'';position:absolute;inset:0;margin:auto;width:6px;height:16px;border-radius:3px;
-background:repeating-linear-gradient(to bottom,rgba(255,255,255,.9) 0 2px,transparent 2px 5px)}
+#railTrack{position:relative;flex:1;width:12px;border-radius:8px;background:repeating-linear-gradient(to bottom,rgba(79,70,237,.28) 0 1px,transparent 1px 10px),linear-gradient(180deg,#e7e4fb,#efe9fb);border:1px solid #d9d4f5;cursor:pointer;touch-action:none;box-shadow:inset 0 0 4px rgba(79,70,229,.15)}
+#railThumb{position:absolute;left:50%;transform:translateX(-50%);width:16px;min-height:38px;border-radius:9px;cursor:grab;touch-action:none;background:linear-gradient(180deg,var(--primary),var(--violet) 60%,var(--magenta));box-shadow:0 4px 14px rgba(124,58,237,.5),inset 0 0 0 1px rgba(255,255,255,.35);transition:box-shadow .2s}
+#railThumb::before{content:'';position:absolute;inset:0;margin:auto;width:6px;height:16px;border-radius:3px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.9) 0 2px,transparent 2px 5px)}
 #railThumb:hover{box-shadow:0 6px 18px rgba(219,39,119,.55)}
 #railThumb.grabbing{cursor:grabbing;box-shadow:0 8px 22px rgba(219,39,119,.7)}
 #railPct{position:fixed;left:42px;background:var(--ink);color:#ffd76a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;z-index:71;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 4px 12px rgba(30,20,70,.4)}
@@ -66,8 +45,7 @@ background:repeating-linear-gradient(to bottom,rgba(255,255,255,.9) 0 2px,transp
 #toTop.show{opacity:1;pointer-events:auto;transform:none}
 #toTop:hover{transform:translateY(-4px)}
 @media(max-width:640px){#rail{left:4px;top:64px}#railPct{left:34px}#toTop{left:36px;bottom:14px;width:40px;height:40px}}
-.app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;
-background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
 .app-sidebar.open{transform:none}
 @media(min-width:1024px){.app-sidebar{transform:none}}
 .app-main{min-width:0}
@@ -103,8 +81,7 @@ tbody tr:hover{background:#faf8ff}
 .gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .login-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.06)}}
-.report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;
-background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
+.report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
 .report-hero::before{content:'⭐';position:absolute;top:-26px;left:-14px;font-size:120px;opacity:.16;transform:rotate(-14deg)}
 .report-hero::after{content:'🌟';position:absolute;bottom:-34px;right:-14px;font-size:110px;opacity:.16;transform:rotate(18deg)}
 .mood-emoji{font-size:3.6rem;line-height:1;animation:bounce 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(180,83,9,.35))}
@@ -121,15 +98,9 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 .gallery-item img,.gallery-item video{width:100%;height:100%;object-fit:cover;display:block}
 .progress-bar{height:10px;border-radius:99px;background:#eceafd;overflow:hidden;border:1px solid var(--line)}
 .progress-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.7,.3,1)}
-.pf-paid{background:linear-gradient(90deg,#059669,#34d399)}
-.pf-partial{background:linear-gradient(90deg,#d97706,#fbbf24)}
-.pf-unpaid{background:linear-gradient(90deg,#dc2626,#f87171)}
-.pf-overpaid{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+.pf-paid{background:linear-gradient(90deg,#059669,#34d399)}.pf-partial{background:linear-gradient(90deg,#d97706,#fbbf24)}.pf-unpaid{background:linear-gradient(90deg,#dc2626,#f87171)}.pf-overpaid{background:linear-gradient(90deg,#0284c7,#38bdf8)}
 .pay-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .8rem;border-radius:99px;font-size:.72rem;font-weight:800;border:1.5px solid}
-.pc-paid{background:#dcfce7;color:#166534;border-color:#86efac}
-.pc-partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}
-.pc-unpaid{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
-.pc-overpaid{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.pc-paid{background:#dcfce7;color:#166534;border-color:#86efac}.pc-partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}.pc-unpaid{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.pc-overpaid{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
 .att-btn{border:2px solid var(--line);background:#fbfaff;border-radius:.7rem;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;transition:.15s;color:var(--ink-soft)}
 .att-btn:hover{transform:translateY(-2px)}
 .att-btn.on-present{background:#dcfce7;border-color:#059669;color:#166534}
@@ -155,7 +126,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 .hist-item:hover{background:#faf8ff;border-color:var(--line)}
 .undo-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:1rem;z-index:95;display:flex;align-items:center;gap:.8rem;font-size:.82rem;font-weight:700;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
 .undo-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%)}
-/* ===== Accordion لولي الأمر ===== */
 .acc-head{display:flex;align-items:center;gap:.7rem;padding:1rem;cursor:pointer;user-select:none;transition:.2s}
 .acc-head:active{background:#faf8ff}
 .acc-ico{width:38px;height:38px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0}
@@ -169,7 +139,11 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 .acc-head.open .acc-chev{transform:rotate(-90deg)}
 .p-item{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.75rem .9rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .p-tag{padding:.25rem .7rem;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}
+.undo-q-btn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:.35rem .7rem;border-radius:.7rem;font-size:.72rem;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem}
+.undo-q-btn:hover{background:#fde68a;transform:translateY(-1px)}
+.undo-q-btn:active{transform:scale(.95)}
 @media print{#rail,#toTop,#progressBar,.app-sidebar,header,.no-print{display:none!important}.app-main{margin:0!important}}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.acc-head{padding:1.1rem}.sk{padding:1rem}}
 </style>
 </head>
 <body>
@@ -251,6 +225,7 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <button onclick="undoAction()" id="hUndo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#fef3c7;color:#b45309" title="تراجع Ctrl+Z"><i class="fas fa-undo"></i></button>
 <button onclick="redoAction()" id="hRedo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#e0f2fe;color:#075985" title="إعادة Ctrl+Y"><i class="fas fa-redo"></i></button>
 <button onclick="toggleHistory()" class="btn w-9 h-9 rounded-xl flex items-center justify-center relative" style="background:#dcfce7;color:#166534" title="سجل الإجراءات"><i class="fas fa-history"></i><span id="histBadge" class="hidden-view absolute -top-1 -right-1 text-[9px] font-extrabold text-white rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center" style="background:var(--magenta)">0</span></button>
+<a href="assessment.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--violet),var(--magenta))" title="استمارة التقييم الشاملة"><i class="fas fa-clipboard-list"></i><span class="hidden sm:inline">استمارة التقييم</span></a>
 <button onclick="logout()" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">خروج</span></button>
 </div>
 </div>
@@ -262,10 +237,7 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">📈 الإيرادات مقابل المصروفات <span class="text-xs font-bold text-gray-400" id="chartYearLbl"></span></h3><div class="relative h-60"><canvas id="revenueChart"></canvas></div></div>
 <div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">💸 توزيع المصروفات</h3><div class="relative h-60"><canvas id="expenseChart"></canvas></div></div>
 </div>
-<div class="card p-5 fade-in">
-<h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور</h3>
-<div id="inboxAdmin" class="space-y-2"></div>
-</div>
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور</h3><div id="inboxAdmin" class="space-y-2"></div></div>
 </div>
 <div id="tab-students" class="admin-tab hidden-view space-y-4">
 <div class="flex justify-between items-center flex-wrap gap-3">
@@ -278,25 +250,37 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <thead><tr><th>الرقم</th><th>الاسم</th><th>العمر</th><th>الفصل</th><th>ولي الأمر</th><th>الرسوم</th><th class="text-center">إجراءات</th></tr></thead>
 <tbody id="studentsTable"></tbody></table></div>
 </div>
-<div class="card p-5 fade-in" id="inboxCard">
-<h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور الواردة</h3>
-<div id="inboxStaff" class="space-y-2"></div>
-</div>
+<div class="card p-5 fade-in" id="inboxCard"><h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور الواردة</h3><div id="inboxStaff" class="space-y-2"></div></div>
 </div>
 <div id="tab-reports" class="admin-tab hidden-view space-y-5">
 <div class="flex justify-between items-center flex-wrap gap-3">
 <h2 class="text-xl md:text-2xl font-extrabold">📸 التقرير اليومي الشامل</h2>
 <button onclick="previewForm()" class="btn px-4 py-2.5 rounded-xl text-sm font-bold text-white" style="background:linear-gradient(100deg,var(--magenta),var(--violet))"><i class="fas fa-eye ml-1"></i> معاينة كما يراها ولي الأمر</button>
-<a href="assessment.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--violet),var(--magenta))" title="استمارة التقييم الشاملة"><i class="fas fa-clipboard-list"></i><span class="hidden sm:inline">استمارة التقييم</span></a>
-<div>
+</div>
 <div class="card p-4 md:p-6 space-y-4 fade-in">
 <div class="form-section" style="border-color:#dfe3ff">
 <div class="fs-title" style="color:var(--primary)"><span class="fs-num" style="background:var(--primary)">0</span> المعلومات الأساسية</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-<div><label class="lbl">👶 الطالب</label><select id="reportStudent" class="field"></select></div>
+<div><label class="lbl">👶 الطالب</label><select id="reportStudent" class="field" onchange="fillStudentEditFields()"></select></div>
 <div><label class="lbl">📅 التاريخ</label><input type="date" id="reportDate" class="field"></div>
 <div><label class="lbl">😊 المزاج العام</label><select id="reportMood" class="field">
 <option value="happy">😄 سعيد ومبسوط</option><option value="excited">🤩 متحمس ونشيط</option><option value="normal">😐 هادئ وعادي</option><option value="tired">😴 متعب قليلاً</option><option value="sad">😢 محتاج حضن</option></select></div>
+</div>
+</div>
+<!-- ===== تعديل بيانات الطالب ===== -->
+<div class="form-section" style="border-color:#c9bef7">
+<div class="fs-title" style="color:var(--violet)"><span class="fs-num" style="background:var(--violet)">⚙️</span> تعديل بيانات الطالب</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div><label class="lbl">اسم الطالب</label><input id="edit_stu_name" class="field"></div>
+<div><label class="lbl">تاريخ الميلاد (العمر يُحسب تلقائياً)</label><input type="date" id="edit_stu_dob" class="field" onchange="updateStudentAge()"></div>
+<div><label class="lbl">العمر</label><input id="edit_stu_age" class="field" readonly style="background:#f0f0ff;font-weight:800;color:var(--violet)"></div>
+<div><label class="lbl">النوع</label><select id="edit_stu_gender" class="field"><option value="">—</option><option>ذكر</option><option>أنثى</option></select></div>
+<div><label class="lbl">الفصل</label><input id="edit_stu_class" class="field"></div>
+<div><label class="lbl">ولي الأمر</label><input id="edit_stu_parent" class="field"></div>
+</div>
+<div class="mt-3 flex gap-2 flex-wrap">
+<button onclick="saveStudentEdits()" class="btn btn-primary px-4 py-2 rounded-lg text-sm font-bold"><i class="fas fa-save ml-1"></i>حفظ التعديلات</button>
+<button onclick="cancelStudentEdits()" class="btn px-4 py-2 rounded-lg text-sm font-bold" style="background:#eceafd;color:var(--ink-soft)">إلغاء</button>
 </div>
 </div>
 <div class="form-section" style="border-color:#fbcfe8">
@@ -481,7 +465,6 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة تلقائياً 💾 والمسطرة شغالة في كل صفحة ↕️</footer>
 </div>
 </div>
-<!-- ==================== بوابة ولي الأمر ==================== -->
 <div id="parentView" class="hidden-view min-h-screen flex flex-col" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
 <nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
@@ -603,10 +586,7 @@ background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-s
 <div id="toast" class="undo-toast"><i class="fas fa-check-circle" style="color:#34d399"></i><span id="toastText"></span><button id="toastUndo" class="hidden-view btn text-xs font-extrabold px-3 py-1 rounded-lg" style="background:#fbbf24;color:#3b2a86" onclick="undoAction();hideToast()">تراجع ↩</button></div>
 <script>
 const DB_KEY='kimkim_db_v5', SES_KEY='kimkim_ses_v5';
-const Safe={m:{},
-get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}try{const v=sessionStorage.getItem(k);if(v!==null)return v}catch(e){}try{const m=document.cookie.match(new RegExp('(?:^|;\\s*)'+k+'=([^;]*)'));if(m)return decodeURIComponent(m[1])}catch(e){}return this.m[k]??null},
-set(k,v){this.m[k]=v;try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000;SameSite=Lax'}catch(e){}},
-del(k){delete this.m[k];try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}try{document.cookie=k+'=;path=/;max-age=0'}catch(e){}}};
+const Safe={m:{},get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}try{const v=sessionStorage.getItem(k);if(v!==null)return v}catch(e){}try{const m=document.cookie.match(new RegExp('(?:^|;\\s*)'+k+'=([^;]*)'));if(m)return decodeURIComponent(m[1])}catch(e){}return this.m[k]??null},set(k,v){this.m[k]=v;try{localStorage.setItem(k,v)}catch(e){}try{sessionStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000;SameSite=Lax'}catch(e){}},del(k){delete this.m[k];try{localStorage.removeItem(k)}catch(e){}try{sessionStorage.removeItem(k)}catch(e){}try{document.cookie=k+'=;path=/;max-age=0'}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('ar-EG');
@@ -655,23 +635,23 @@ nutrition:{breakfast:'some',lunch:'all',water:'good'},
 health:{nap:'good',bathroom:'helped',notes:''},
 teacherMessage:'عمر قاد فقرة Musik النهارده 👏 بيكبر قدام عنينا!',files:[]}];
 const payments=[
-{id:uid()+10,studentCode:'1001',month:cm,required:500,paid:200,status:'partial',transactions:[{amount:200,method:'فودافون كاش',date:shiftDays(-3),notes:'دفعة أولى',by:'أ. منى المعلم'}]},
-{id:uid()+11,studentCode:'1002',month:cm,required:550,paid:550,status:'paid',transactions:[{amount:550,method:'نقداً في الحضانة',date:shiftDays(-5),notes:'',by:'أ. منى المعلم'}]},
+{id:uid()+10,studentCode:'1001',month:cm,required:500,paid:200,status:'partial',transactions:[{amount:200,method:'فودافون كاش',date:shiftDays(-3),notes:'دفعة أولى'}]},
+{id:uid()+11,studentCode:'1002',month:cm,required:550,paid:550,status:'paid',transactions:[{amount:550,method:'نقداً في الحضانة',date:shiftDays(-5),notes:''}]},
 {id:uid()+12,studentCode:'1003',month:cm,required:500,paid:0,status:'unpaid',transactions:[]},
-{id:uid()+13,studentCode:'1004',month:cm,required:450,paid:500,status:'overpaid',transactions:[{amount:500,method:'إنستاباي',date:shiftDays(-2),notes:'دفع زيادة 50 للشهر الجاي',by:'أ. منى المعلم'}]},
-{id:uid()+14,studentCode:'1005',month:cm,required:600,paid:300,status:'partial',transactions:[{amount:300,method:'فوري',date:shiftDays(-1),notes:'',by:'أ. منى المعلم'}]}];
+{id:uid()+13,studentCode:'1004',month:cm,required:450,paid:500,status:'overpaid',transactions:[{amount:500,method:'إنستاباي',date:shiftDays(-2),notes:'دفع زيادة 50 للشهر الجاي'}]},
+{id:uid()+14,studentCode:'1005',month:cm,required:600,paid:300,status:'partial',transactions:[{amount:300,method:'فوري',date:shiftDays(-1),notes:''}]}];
 const attendance=[
-{id:uid()+20,studentCode:'1001',date:today(),status:'present',notes:'',by:'أ. منى المعلم'},
-{id:uid()+21,studentCode:'1002',date:today(),status:'present',notes:'',by:'أ. منى المعلم'},
-{id:uid()+22,studentCode:'1003',date:today(),status:'late',notes:'وصل 9:20 — زحمة',by:'أ. منى المعلم'},
-{id:uid()+23,studentCode:'1004',date:today(),status:'absent',notes:'إجازة مرضية بإبلاغ الأم',by:'أ. منى المعلم'}];
+{id:uid()+20,studentCode:'1001',date:today(),status:'present',notes:''},
+{id:uid()+21,studentCode:'1002',date:today(),status:'present',notes:''},
+{id:uid()+22,studentCode:'1003',date:today(),status:'late',notes:'وصل 9:20 — زحمة'},
+{id:uid()+23,studentCode:'1004',date:today(),status:'absent',notes:'إجازة مرضية بإبلاغ الأم'}];
 return {
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'أ. كريم — المدير'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'أ. منى المعلم'}],
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف'}],
 students,reports,expenses,income,
 invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'},{id:uid()+33,type:'غاز',month:cm,amount:90,status:'pending'}],
-salaries:[{id:uid()+40,name:'أ. منى المعلم',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'أ. أحمد سعيد',role:'معلم موسيقى',amount:2900},{id:uid()+42,name:'أ. هالة عماد',role:'مشرفة أنشطة',amount:2500}],
-partners:['أ. كريم محمود','أ. كيم أحمد','أ. مصطفى علي'],
-messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً على التقرير',body:'التقرير اليومي مريح جداً، شكراً يا مس منى 💛',date:new Date().toISOString()}],
+salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900},{id:uid()+42,name:'مشرفة أنشطة',role:'مشرفة أنشطة',amount:2500}],
+partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
+messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً على التقرير',body:'التقرير اليومي مريح جداً، شكراً 💛',date:new Date().toISOString()}],
 payments,attendance,actionHistory:[],assessments:{}};
 }
 function loadDB(){const raw=Safe.get(DB_KEY);if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}return makeDB()}
@@ -689,9 +669,8 @@ if(!pw)return fail('⚠️ أدخلي كلمة المرور'),$('loginPassword')
 let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
 if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code}}
 if(!u)return fail('❌ بيانات الدخول غير صحيحة — راجعي البريد/الرقم وكلمة المرور');
-saveSession(u);enterSystem(u);showToast('أهلاً '+u.name+' 👋')}
+saveSession(u);enterSystem(u);showToast('أهلاً 👋')}
 function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports';return false}
-/* ===== التعديل 1: إلغاء التوجيه لـ assessment.html ===== */
 function enterSystem(u){currentUser=u;redoStack=[];$('loginError').classList.add('hidden-view');$('loginView').classList.add('hidden-view');
 if(u.role==='parent'){$('parentName').textContent=u.name;const st=DB.students.find(s=>s.code===u.studentCode);
 if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
@@ -714,7 +693,7 @@ document.querySelectorAll('.side-link').forEach(b=>b.classList.remove('active'))
 $('pageTitle').textContent=TITLES[tab]||'';if(innerWidth<1024)closeSidebar();
 if(tab==='dashboard'){renderDashStats();initCharts();renderInbox('inboxAdmin')}
 if(tab==='students'){renderStudents();renderInbox('inboxStaff')}
-if(tab==='reports'){populateStudentSelect();$('reportDate').value=today();renderReports();setRating(5);syncEmpExtra()}
+if(tab==='reports'){populateStudentSelect();$('reportDate').value=today();renderReports();setRating(5);syncEmpExtra();setTimeout(fillStudentEditFields,100)}
 if(tab==='attendance'){if(!$('attendanceDate').value)$('attendanceDate').value=today();stagedAtt={};renderAttendance()}
 if(tab==='payments'){if(!$('paymentMonth').value)$('paymentMonth').value=thisMonth();renderStudentPayments()}
 if(tab==='finance'){populateYears();renderFinance()}
@@ -755,7 +734,6 @@ function closeModal(id){$(id).classList.add('hidden-view');if(!document.querySel
 document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m&&m.id!=='confirmModal')closeModal(m.id)});const card=m.querySelector('.modal-card');if(card)card.addEventListener('scroll',scheduleRail,{passive:true})});
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 $('confirmYes').addEventListener('click',()=>{closeModal('confirmModal');if(confirmCb){const f=confirmCb;confirmCb=null;f()}});
-/* ===== التعديل 2: إضافة renderParentAssessments في refreshAll ===== */
 function refreshAll(){renderDashStats();renderStudents();renderReports();renderAttendance();renderStudentPayments();renderFinance();initCharts();renderInbox('inboxAdmin');renderInbox('inboxStaff');populateStudentSelect();if(currentUser&&currentUser.role==='parent'){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}syncEmpExtra();updateUndoUI();renderHistory();scheduleRail()}
 function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
 const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
@@ -858,7 +836,7 @@ function annualCSV(){const y=getYear();let c='\uFEFFالتقرير السنوي 
 function exportAnnualReport(){const c=annualCSV();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download='KIMKIM_Annual_'+getYear()+'.csv';document.body.appendChild(a);a.click();a.remove();showToast('✅ اتصدّر التقرير CSV')}catch(e){copyAnnual()}}
 function copyAnnual(){const c=annualCSV();try{navigator.clipboard.writeText(c).then(()=>showToast('📋 اتنسخ التقرير للحافظة'))}catch(e){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();showToast('📋 اتنسخ التقرير')}}
 function renderStudents(){const q=($('studentSearch').value||'').toLowerCase();const l=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));
-$('studentsTable').innerHTML=l.map(s=>`<tr><td class="font-mono font-extrabold" style="color:var(--primary)">${s.code}</td><td class="font-bold">${esc(s.name)}</td><td>${s.age} سنين</td><td>${esc(s.class)}</td><td>${esc(s.parent)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(s.fees)} ج.م</td>
+$('studentsTable').innerHTML=l.map(s=>`<tr><td class="font-mono font-extrabold" style="color:var(--primary)">${s.code}</td><td class="font-bold">${esc(s.name)}</td><td>${s.age||'—'} سنين</td><td>${esc(s.class)}</td><td>${esc(s.parent)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(s.fees)} ج.م</td>
 <td class="text-center whitespace-nowrap">${rowBtns(`editStudent(${s.id})`,`delStudent(${s.id})`)}</td></tr>`).join('')||'<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش نتايج</td></tr>';scheduleRail()}
 function openStudentModal(){$('studentModalTitle').textContent='➕ إضافة طالب';$('editStudentId').value='';['newStudentName','newStudentAge','newStudentParent'].forEach(i=>$(i).value='');$('newStudentFees').value=500;openModal('studentModal')}
 function editStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;$('studentModalTitle').textContent='✏️ تعديل طالب';$('editStudentId').value=id;$('newStudentName').value=s.name;$('newStudentAge').value=s.age;$('newStudentClass').value=s.class;$('newStudentParent').value=s.parent;$('newStudentFees').value=s.fees;openModal('studentModal')}
@@ -869,203 +847,57 @@ else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:ui
 saveDB();closeModal('studentModal');renderStudents();populateStudentSelect()}
 function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟ (تقدري تتراجعي)',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);saveDB();renderStudents();populateStudentSelect();showToast('🗑️ اتحذف',true)})}
 function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(old&&DB.students.some(s=>s.code===old)){sel.value=old;}else if(DB.students.length>0){sel.value=DB.students[0].code;}}
-const M_EMO={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'};
-const M_TXT={happy:'سعيد ومبسوط',excited:'متحمس ونشيط',normal:'هادئ وعادي',tired:'متعب شوية',sad:'محتاج حضن'};
-const L_WAKE={great:'🌟 بحماس وسعادة',good:'😊 بشكل جيد',normal:'😐 بشكل عادي',difficult:'😟 بصعوبة'};
-const L_CONF={high:'⭐⭐⭐ عالية جداً',medium:'⭐⭐ متوسطة',low:'⭐ محتاج دعم'};
-const L_TEACH={excellent:'🌟 ممتاز',good:'😊 جيد',shy:'😶 خجول شوية'};
-const L_UND={excellent:'🌟 ممتاز',good:'😊 جيد',needs_help:'🤔 محتاج تدريب'};
-const L_FOOD={all:'✅ أكل كل حاجة',most:'👍 أكل معظمه',some:'😐 أكل قليل',none:'❌ ماكلش'};
-const L_WATER={good:'✅ كمية جيدة',ok:'👍 مقبولة',low:'⚠️ محتاج تذكير'};
-const L_NAP={good:'✅ نام بهدوء',short:'😴 نام قليلاً',no:'❌ مانامش'};
-const L_BATH={independent:'✅ لوحده',helped:'👍 بمساعدة',accident:'⚠️ حصل حادث'};
-const L_SKILL={running:'🏃 الجري',drawing:'🎨 الرسم',cutting:'✂️ القص',building:'🧱 البناء',sharing:'🤝 المشاركة',helping:'💚 المساعدة',playing:'🎮 لعب جماعي',leading:'👑 القيادة'};
-function setRating(n){$('day_rating_value').value=n;document.querySelectorAll('#dayRating .star-btn').forEach((s,i)=>{s.style.opacity=i<n?1:.28;s.style.transform=i<n?'scale(1.05)':''})}
-const dz=$('dropZone');['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));
-['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));
-dz.addEventListener('drop',e=>handleFiles(e.dataTransfer.files));
-function handleFiles(files){[...files].forEach(f=>{if(f.size>20*1024*1024)return showToast('⚠️ '+f.name+' أكبر من 20 ميجا');
-const push=data=>{uploadedFiles.push({id:uid(),name:f.name,type:f.type.startsWith('video')?'video':'image',data,studentCode:$('reportStudent').value||DB.students[0]?.code||''});renderFiles()};
-if(f.type.startsWith('image')){const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const mw=1280;let w=img.width,h=img.height;if(w>mw){h=h*mw/w;w=mw}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);push(c.toDataURL('image/jpeg',.82))};img.onerror=()=>push(e.target.result);img.src=e.target.result};r.readAsDataURL(f)}
-else{const r=new FileReader();r.onload=e=>push(e.target.result);r.readAsDataURL(f)}})}
-function renderFiles(){const has=uploadedFiles.length>0;$('filesWrap').classList.toggle('hidden-view',!has);if(!has){$('filesPreview').innerHTML='';scheduleRail();return}
-$('filesPreview').innerHTML=uploadedFiles.map(f=>`<div class="file-card fade-in"><div class="media">${f.type==='image'?`<img src="${f.data}">`:`<video src="${f.data}" controls></video>`}
-<button onclick="removeFile('${f.id}')" class="btn absolute top-1.5 left-1.5 w-7 h-7 rounded-full text-white text-xs" style="background:var(--red)"><i class="fas fa-times"></i></button>
-<span class="absolute top-1.5 right-1.5 chip text-white" style="background:${f.type==='video'?'var(--violet)':'var(--sky)'}">${f.type==='video'?'🎥 فيديو':'🖼️ صورة'}</span></div>
-<div class="p-2.5"><div class="text-[11px] text-gray-400 truncate mb-1.5">${esc(f.name)}</div>
-<select onchange="assignFile('${f.id}',this.value)" class="field !py-1.5 !text-sm">${DB.students.map(s=>`<option value="${s.code}" ${s.code===f.studentCode?'selected':''}>${esc(s.name)} (${s.code})</option>`).join('')}</select></div></div>`).join('');scheduleRail()}
-function assignFile(id,code){const f=uploadedFiles.find(x=>String(x.id)===String(id));if(f)f.studentCode=code}
-function removeFile(id){uploadedFiles=uploadedFiles.filter(f=>String(f.id)!==String(id));renderFiles()}
-function collectForm(){const code=$('reportStudent').value,st=DB.students.find(s=>s.code===code);
-return{studentCode:code,studentName:st?st.name:code,date:$('reportDate').value||today(),mood:$('reportMood').value,
-psychology:{wakeup:$('psych_wakeup').value,confidence:$('psych_confidence').value,teacher:$('psych_teacher').value,notes:$('psych_notes').value.trim()},
-education:{activity:$('edu_activity').value.trim(),understanding:$('edu_understanding').value,learned:$('edu_learned').value.trim(),creative:$('edu_creative').value.trim()},
-skills:{motor:[...document.querySelectorAll('.skill-check[data-group="motor"]:checked')].map(c=>c.value),social:[...document.querySelectorAll('.skill-check[data-group="social"]:checked')].map(c=>c.value),new:$('skills_new').value.trim()},
-nutrition:{breakfast:$('food_breakfast').value,lunch:$('food_lunch').value,water:$('food_water').value},
-health:{nap:$('health_nap').value,bathroom:$('health_bathroom').value,notes:$('health_notes').value.trim()},
-teacherMessage:$('teacher_message').value.trim()||'يوم جميل لطفلك في الحضانة 💛',rating:+$('day_rating_value').value||5,
-files:uploadedFiles.map(f=>({type:f.type,name:f.name,data:f.data,studentCode:f.studentCode}))}}
-function saveReport(){if(!DB.students.length)return showToast('⚠️ ضيفي طالب الأول');const base=collectForm();
-const groups={};groups[base.studentCode]=[];
-base.files.forEach(f=>{const c=f.studentCode||base.studentCode;(groups[c]=groups[c]||[]).push({type:f.type,name:f.name,data:f.data})});
-let n=0;Object.entries(groups).forEach(([code,files],i)=>{const st=DB.students.find(s=>s.code===code);
-const r={...clone(base),id:uid()+i,studentCode:code,studentName:st?st.name:code,files};delete r.files.studentCode;
-DB.reports.unshift(r);recordAction('add','reports',r,null,'تقرير '+r.studentName+' — '+r.date);n++});
-saveDB();resetReportForm();renderReports();showToast('✅ اتبعت '+n+' تقرير لولي الأمر — ظهر عنده فوراً',true)}
-function resetReportForm(){['psych_notes','edu_activity','edu_learned','edu_creative','skills_new','health_notes','teacher_message'].forEach(i=>$(i).value='');
-['psych_wakeup','psych_confidence','psych_teacher','edu_understanding','food_breakfast','food_lunch','food_water','health_nap','health_bathroom'].forEach(i=>$(i).selectedIndex=0);
-document.querySelectorAll('.skill-check').forEach(c=>c.checked=false);setRating(5);uploadedFiles=[];$('fileInput').value='';renderFiles()}
-function previewForm(){const d=collectForm();d.files=d.files.filter(f=>!f.studentCode||f.studentCode===d.studentCode);$('previewContent').innerHTML=renderParentReport(d);openModal('previewModal')}
-function previewSaved(id){const r=DB.reports.find(x=>x.id===id);if(!r)return;$('previewContent').innerHTML=renderParentReport(r);openModal('previewModal')}
-function delReport(id){const r=DB.reports.find(x=>x.id===id);if(!r)return;askConfirm('حذف التقرير','هحذف تقرير '+r.studentName+' يوم '+r.date+'؟',()=>{recordAction('delete','reports',r,r,'حذف تقرير '+r.studentName);DB.reports=DB.reports.filter(x=>x.id!==id);saveDB();renderReports();if(currentUser.role==='parent')renderParentReports();showToast('🗑️ اتحذف',true)})}
-function renderReports(){const l=DB.reports.slice(0,30);
-$('reportsList').innerHTML=l.length?l.map(r=>`<div class="card card-hover p-4">
-<div class="flex justify-between items-start flex-wrap gap-2">
-<div><div class="font-extrabold" style="color:var(--primary)">${esc(r.studentName)} <span class="text-xs text-gray-400 font-bold">(${r.studentCode})</span></div>
-<div class="text-xs text-gray-400 mt-0.5"><i class="fas fa-calendar ml-1"></i>${r.date} • ${M_EMO[r.mood]||''} ${M_TXT[r.mood]||''} • ${'⭐'.repeat(r.rating||5)}</div></div>
-<div class="flex gap-1.5"><button onclick="previewSaved(${r.id})" class="btn w-8 h-8 rounded-lg" style="background:#f3e8ff;color:var(--violet)" title="معاينة"><i class="fas fa-eye text-xs"></i></button>
-<button onclick="delReport(${r.id})" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b" title="حذف"><i class="fas fa-trash text-xs"></i></button></div></div>
-${r.teacherMessage?`<p class="text-sm text-gray-600 italic border-r-2 pr-3 mt-2" style="border-color:var(--violet)">"${esc(r.teacherMessage)}"</p>`:''}
-<div class="flex flex-wrap gap-1 mt-2">
-<span class="chip" style="background:#fce7f3;color:#9d174d">💖 نفسي</span>
-${r.education&&r.education.activity?'<span class="chip" style="background:#e0f2fe;color:#075985">📚 تعليمي</span>':''}
-${(r.skills&&r.skills.motor&&r.skills.motor.length)||(r.skills&&r.skills.social&&r.skills.social.length)?'<span class="chip" style="background:#dcfce7;color:#166534">🏃 مهارات</span>':''}
-<span class="chip" style="background:#fef3c7;color:#92400e">🍽️ تغذية وصحة</span>
-${r.files&&r.files.length?`<span class="chip" style="background:#f3e8ff;color:var(--violet)">📷 ${r.files.length} لقطة</span>`:''}</div></div>`).join(''):'<p class="text-center text-gray-400 py-8">لسه مفيش تقارير — املاي النموذج فوق وابعتي أول تقرير 💌</p>';scheduleRail()}
-function openMedia(src,type){$('mediaBody').innerHTML=type==='video'?`<video src="${src}" controls autoplay style="max-height:70vh;width:100%"></video>`:`<img src="${src}" style="max-height:70vh;width:100%;object-fit:contain">`;openModal('mediaModal')}
-function renderParentReport(r){const stars='<span style="color:#f59e0b">★</span>'.repeat(r.rating||5)+'<span style="color:#e7d9b0">★</span>'.repeat(5-(r.rating||5));
-const skill=(arr,cls)=>arr&&arr.length?arr.map(s=>`<span class="skill-badge ${cls||''}">${L_SKILL[s]||esc(s)}</span>`).join(''):'<span class="text-gray-300 text-sm">—</span>';
-const tile=(emo,lbl,val,col,bg)=>`<div class="rounded-xl p-3 text-center" style="background:${bg};border:2px solid ${col}33"><div class="text-2xl mb-1">${emo}</div><div class="text-[10px] font-bold text-gray-400">${lbl}</div><div class="text-xs font-extrabold" style="color:${col}">${val}</div></div>`;
-const box=(emo,lbl,val,bg)=>val?`<div class="rounded-xl p-3" style="background:${bg}"><div class="text-[10px] font-bold text-gray-400 mb-1">${emo} ${lbl}</div><div class="font-bold text-sm">${esc(val)}</div></div>`:'';
-return `
-<div class="report-hero"><div class="flex items-center justify-between flex-wrap gap-4 relative z-10">
-<div class="flex items-center gap-4"><div class="mood-emoji">${M_EMO[r.mood]||'😊'}</div>
-<div><div class="text-xs font-extrabold" style="color:#92400e">تقرير يوم</div><div class="text-2xl font-extrabold" style="color:#78350f">${esc(r.studentName)}</div>
-<div class="text-sm font-bold" style="color:#92400e"><i class="fas fa-calendar ml-1"></i>${r.date} • ${M_TXT[r.mood]||''}</div></div></div>
-<div class="text-center rounded-2xl p-3" style="background:rgba(255,255,255,.55);backdrop-filter:blur(4px)"><div class="text-[10px] font-extrabold mb-1" style="color:#92400e">تقييم اليوم</div><div class="text-xl tracking-wider">${stars}</div></div></div></div>
-${r.teacherMessage?`<div class="msg-bubble"><div class="flex items-start gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--violet),var(--magenta))">👩‍🏫</div>
-<div><div class="text-xs font-extrabold mb-1" style="color:var(--violet)">رسالة المعلمة ليكي 💌</div><p class="text-sm text-gray-700 leading-relaxed">${esc(r.teacherMessage)}</p></div></div></div>`:''}
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-${tile('💖','الحالة النفسية',L_WAKE[r.psychology?.wakeup]||'—','#db2777','#fdf2f8')}
-${tile('📚','الاستيعاب',L_UND[r.education?.understanding]||'—','#0284c7','#f0f9ff')}
-${tile('🍽️','التغذية',L_FOOD[r.nutrition?.breakfast]||'—','#b45309','#fffbeb')}
-${tile('😴','القيلولة',L_NAP[r.health?.nap]||'—','#7c3aed','#f5f3ff')}</div>
-<div class="info-box" style="border-right-color:var(--magenta)"><h4 class="font-extrabold mb-3" style="color:var(--magenta)"><i class="fas fa-heart ml-1"></i> الحالة النفسية والعاطفية</h4>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-<div class="rounded-lg p-2.5" style="background:#fdf2f8"><div class="text-[10px] text-gray-400 font-bold">استقبال اليوم</div><div class="text-sm font-bold">${L_WAKE[r.psychology?.wakeup]||'—'}</div></div>
-<div class="rounded-lg p-2.5" style="background:#fdf2f8"><div class="text-[10px] text-gray-400 font-bold">الثقة بالنفس</div><div class="text-sm font-bold">${L_CONF[r.psychology?.confidence]||'—'}</div></div>
-<div class="rounded-lg p-2.5" style="background:#fdf2f8"><div class="text-[10px] text-gray-400 font-bold">مع المعلمة</div><div class="text-sm font-bold">${L_TEACH[r.psychology?.teacher]||'—'}</div></div></div>
-${r.psychology?.notes?`<div class="mt-2 text-sm text-gray-600 rounded-lg p-2.5" style="background:#fdf2f8"><i class="fas fa-comment ml-1" style="color:var(--magenta)"></i>${esc(r.psychology.notes)}</div>`:''}</div>
-<div class="info-box" style="border-right-color:var(--sky)"><h4 class="font-extrabold mb-3" style="color:var(--sky)"><i class="fas fa-book ml-1"></i> الجانب التعليمي</h4>
-<div class="space-y-2">${box('📚','النشاط الرئيسي',r.education?.activity,'#f0f9ff')}${box('🎯','اتعلم إيه النهارده',r.education?.learned,'#f0f9ff')}${box('🎨','النشاط الإبداعي',r.education?.creative,'#f0f9ff')||'<p class="text-gray-300 text-sm">—</p>'}</div></div>
-<div class="info-box" style="border-right-color:var(--emerald)"><h4 class="font-extrabold mb-3" style="color:var(--emerald)"><i class="fas fa-running ml-1"></i> المهارات المكتسبة</h4>
-<div class="text-[10px] font-bold text-gray-400 mb-1">حركية</div><div class="mb-2">${skill(r.skills?.motor)}</div>
-<div class="text-[10px] font-bold text-gray-400 mb-1">اجتماعية</div><div>${skill(r.skills?.social,'social')}</div>
-${r.skills?.new?`<div class="mt-2 rounded-lg p-2.5" style="background:#ecfdf5"><span class="text-[10px] font-bold text-gray-400">✨ مهارة جديدة: </span><span class="text-sm font-extrabold" style="color:var(--emerald)">${esc(r.skills.new)}</span></div>`:''}</div>
-<div class="info-box" style="border-right-color:var(--amber)"><h4 class="font-extrabold mb-3" style="color:var(--amber-deep)"><i class="fas fa-utensils ml-1"></i> التغذية والصحة</h4>
-<div class="grid grid-cols-2 md:grid-cols-3 gap-2">
-${tile('🍽️','الإفطار',L_FOOD[r.nutrition?.breakfast]||'—','#b45309','#fffbeb')}
-${tile('🥛','الغداء',L_FOOD[r.nutrition?.lunch]||'—','#b45309','#fffbeb')}
-${tile('💧','الماء',L_WATER[r.nutrition?.water]||'—','#0284c7','#f0f9ff')}
-${tile('😴','القيلولة',L_NAP[r.health?.nap]||'—','#7c3aed','#f5f3ff')}
-${tile('🚽','الحمام',L_BATH[r.health?.bathroom]||'—','#059669','#ecfdf5')}
-${r.health?.notes?tile('💊','ملاحظة صحية',esc(r.health.notes),'#dc2626','#fff1f2'):tile('💊','ملاحظة صحية','كل شيء تمام ✅','#059669','#ecfdf5')}</div></div>
-${r.files&&r.files.length?`<div class="info-box" style="border-right-color:var(--violet)"><h4 class="font-extrabold mb-3" style="color:var(--violet)"><i class="fas fa-camera ml-1"></i> لقطات من يوم ${esc(r.studentName)}</h4>
-<div class="gallery-grid">${r.files.map(f=>f.type==='image'?`<div class="gallery-item" onclick="openMedia('${f.data}','image')"><img src="${f.data}"></div>`:`<div class="gallery-item" onclick="openMedia('${f.data}','video')"><video src="${f.data}" muted></video><div class="absolute inset-0 flex items-center justify-center" style="background:rgba(20,10,60,.35)"><i class="fas fa-play-circle text-white text-3xl"></i></div></div>`).join('')}</div></div>`:''}
-<div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
-<div class="text-3xl mb-1.5">💕</div><div class="font-extrabold" style="color:#065f46">اطمني، ${esc(r.studentName)} بخير!</div>
-<div class="text-sm mt-0.5" style="color:#047857">بنرعى طفلك كأنه طفلنا، وبنفرح نشاركك كل لحظة من يومه</div>
-<div class="text-xs mt-1.5 font-bold" style="color:#059669">فريق KIM KIM Academy 🎨</div></div>`}
-function attRecord(code,date){return DB.attendance.find(a=>a.studentCode===code&&a.date===date)}
-function attState(code,date){if(stagedAtt[code])return stagedAtt[code];const r=attRecord(code,date);return r?{status:r.status,notes:r.notes||''}:{status:'present',notes:''}}
-function renderAttendance(){const date=$('attendanceDate').value||today();let p=0,ab=0,lt=0;
-$('attendanceTable').innerHTML=DB.students.map(s=>{const st=attState(s.code,date);
-if(st.status==='present')p++;else if(st.status==='absent')ab++;else lt++;
-const btn=(v,emo,lbl)=>`<button onclick="stageAtt('${s.code}','${v}')" class="att-btn ${st.status===v?'on-'+v:''}">${emo} ${lbl}</button>`;
-return `<tr><td class="font-bold">${esc(s.name)} <span class="text-xs text-gray-400">(${s.code})</span></td><td class="text-xs text-gray-500">${esc(s.class)}</td>
-<td class="text-center whitespace-nowrap"><div class="inline-flex gap-1">${btn('present','✅','حاضر')}${btn('absent','❌','غائب')}${btn('late','⏰','متأخر')}</div></td>
-<td><input class="field !py-1.5 !text-sm" value="${esc(st.notes)}" placeholder="ملاحظة..." onchange="stageAttNotes('${s.code}',this.value)"></td></tr>`}).join('')||'<tr><td colspan="4" class="text-center text-gray-400 py-8">ضيفي طلاب الأول</td></tr>';
-$('attStats').innerHTML=statCard('✅','حاضرون',p,'#059669')+statCard('❌','غائبون',ab,'#dc2626')+statCard('⏰','متأخرون',lt,'#d97706');
-$('attDirty').classList.toggle('hidden-view',!Object.keys(stagedAtt).length);scheduleRail()}
-function stageAtt(code,status){const date=$('attendanceDate').value;const cur=attState(code,date);stagedAtt[code]={status,notes:cur.notes};renderAttendance()}
-function stageAttNotes(code,notes){const date=$('attendanceDate').value;const cur=attState(code,date);stagedAtt[code]={status:cur.status,notes}}
-function markAllPresent(){const date=$('attendanceDate').value;DB.students.forEach(s=>stagedAtt[s.code]={status:'present',notes:attState(s.code,date).notes});renderAttendance();showToast('✅ الكل اتعلّم حاضر — اضغطي حفظ')}
-function saveAttendance(){const date=$('attendanceDate').value;if(!date)return showToast('⚠️ اختاري التاريخ');
-const codes=Object.keys(stagedAtt);if(!codes.length)return showToast('الحضور محفوظ بالفعل ✔');
-const entries=codes.map(code=>{const old=attRecord(code,date);const ns=stagedAtt[code];
-const rec={id:old?old.id:uid(),studentCode:code,date,status:ns.status,notes:ns.notes,by:currentUser.name};
-return{id:rec.id,before:old?clone(old):null,after:rec}});
-recordAction('batch','attendance',entries,entries,'حضور يوم '+date+' ('+entries.length+' طالب)');
-entries.forEach(en=>{const i=DB.attendance.findIndex(a=>a.id===en.id);if(i>-1)DB.attendance[i]=en.after;else DB.attendance.push(en.after)});
-stagedAtt={};saveDB();renderAttendance();showToast('✅ اتحفظ الحضور ووصل إشعار لأولياء الأمور',true)}
-function payStatus(p){if(p.paid<=0)return'unpaid';if(p.paid<p.required)return'partial';if(p.paid===p.required)return'paid';return'overpaid'}
-function ensurePayment(code,month){let p=DB.payments.find(x=>x.studentCode===code&&x.month===month);
-if(!p){const s=DB.students.find(x=>x.code===code);p={id:uid(),studentCode:code,month,required:s?s.fees:500,paid:0,status:'unpaid',transactions:[]};DB.payments.push(p);saveDB()}return p}
-const PAY_META={paid:['pc-paid','✅ مدفوع بالكامل','pf-paid'],partial:['pc-partial','⏳ مدفوع جزئياً','pf-partial'],unpaid:['pc-unpaid','❌ غير مدفوع','pf-unpaid'],overpaid:['pc-overpaid','💰 مدفوع + رصيد','pf-overpaid']};
-function renderStudentPayments(){const month=$('paymentMonth').value||thisMonth();const q=($('paymentSearch').value||'').toLowerCase();
-const list=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));let tot=0,part=0,un=0;
-$('studentPaymentsTable').innerHTML=list.map(s=>{const p=ensurePayment(s.code,month);p.status=payStatus(p);
-const rem=p.required-p.paid;const m=PAY_META[p.status];tot+=p.paid;if(p.status==='partial')part++;if(p.status==='unpaid')un++;
-return `<tr><td class="font-bold">${esc(s.name)} <span class="text-xs text-gray-400">(${s.code})</span></td><td class="text-xs text-gray-500">${esc(s.parent)}</td>
-<td class="font-extrabold">${fmt(p.required)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(p.paid)}</td>
-<td class="font-extrabold" style="color:${rem>0?'var(--red)':rem<0?'var(--sky)':'var(--ink-soft)'}">${rem>0?fmt(rem):rem<0?'+'+fmt(-rem):'0'}</td>
-<td class="text-center"><span class="pay-chip ${m[0]}">${m[1]}</span></td>
-<td class="text-center whitespace-nowrap"><button onclick="openPayModal(${p.id})" class="btn text-white text-xs font-extrabold px-3 py-1.5 rounded-lg" style="background:var(--emerald)"><i class="fas fa-plus ml-1"></i>دفعة</button>
-<button onclick="showPayDetails(${p.id})" class="btn w-8 h-8 rounded-lg mr-1" style="background:#e0f2fe;color:#075985" title="السجل"><i class="fas fa-eye text-xs"></i></button></td></tr>`}).join('')||'<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش نتايج</td></tr>';
-$('payStats').innerHTML=statCard('💰','إجمالي المحصّل',fmt(tot)+' ج.م','#059669')+statCard('⏳','مدفوع جزئياً',part,'#d97706')+statCard('❌','غير مدفوع',un,'#dc2626');scheduleRail()}
-function openPayModal(id){const p=DB.payments.find(x=>x.id===id);if(!p)return;payCtx=id;const s=DB.students.find(x=>x.code===p.studentCode);
-$('payStudentName').textContent=(s?s.name:p.studentCode)+' — '+p.month;$('payRequired').textContent=fmt(p.required);$('payPaid').textContent=fmt(p.paid);
-const rem=p.required-p.paid;$('payRemaining').textContent=fmt(Math.max(rem,0));$('payAmount').value=rem>0?rem:'';$('payNotes').value='';openModal('paymentModal')}
-function submitPayment(){const p=DB.payments.find(x=>x.id===payCtx);if(!p)return;const amount=+$('payAmount').value;
-if(!amount||amount<=0)return showToast('⚠️ أدخلي مبلغ صحيح');
-const old=clone(p);p.transactions.push({amount,method:$('payMethod').value,date:today(),notes:$('payNotes').value.trim(),by:currentUser.name});
-p.paid+=amount;p.status=payStatus(p);
-const s=DB.students.find(x=>x.code===p.studentCode);
-recordAction('edit','payments',p,old,'دفعة '+fmt(amount)+' ج.م — '+(s?s.name:p.studentCode));
-saveDB();closeModal('paymentModal');renderStudentPayments();if(currentUser.role==='parent')renderParentPayments();
-const msg=p.status==='paid'?'✅ اتسددت بالكامل!':p.status==='overpaid'?'💰 اتسجلت دفعة + رصيد زيادة':'⏳ اتسجلت الدفعة الجزئية';showToast(msg,true)}
-function showPayDetails(id){const p=DB.payments.find(x=>x.id===id);if(!p)return;const s=DB.students.find(x=>x.code===p.studentCode);const m=PAY_META[payStatus(p)];
-$('detailsBody').innerHTML=`<div class="rounded-xl p-3 mb-3" style="background:#f6f4ff"><div class="font-extrabold">${esc(s?s.name:p.studentCode)} — ${p.month}</div>
-<div class="flex justify-between items-center mt-2"><span class="text-sm">المطلوب: <b>${fmt(p.required)}</b> • المدفوع: <b style="color:var(--emerald)">${fmt(p.paid)}</b></span><span class="pay-chip ${m[0]}">${m[1]}</span></div>
-<div class="progress-bar mt-2"><div class="progress-fill ${m[2]}" style="width:${Math.min(100,Math.round(p.paid/p.required*100))}%"></div></div></div>
-${p.transactions.length?p.transactions.map((t,i)=>`<div class="flex items-center gap-2 p-2.5 rounded-xl mb-1.5" style="background:#fbfaff;border:1px solid var(--line)">
-<div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs flex-shrink-0" style="background:var(--emerald)"><i class="fas fa-check"></i></div>
-<div class="flex-1 min-w-0"><div class="text-sm font-extrabold" style="color:var(--emerald)">${fmt(t.amount)} ج.م</div><div class="text-[11px] text-gray-400">${esc(t.method)} • ${t.date}${t.notes?' • '+esc(t.notes):''} • ${esc(t.by||'')}</div></div>
-${currentUser.role!=='parent'?`<button onclick="removeTx(${p.id},${i})" class="btn w-7 h-7 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b" title="إلغاء الدفعة"><i class="fas fa-undo"></i></button>`:''}</div>`).join(''):'<p class="text-center text-gray-400 py-4 text-sm">لسه مفيش دفعات</p>'}
-${currentUser.role!=='parent'?`<button onclick="closeModal('detailsModal');openPayModal(${p.id})" class="btn btn-primary w-full py-2.5 rounded-xl font-extrabold mt-2"><i class="fas fa-plus ml-1"></i>دفعة جديدة</button>`:''}`}
-function removeTx(pid,i){const p=DB.payments.find(x=>x.id===pid);if(!p)return;askConfirm('إلغاء دفعة','هشيل الدفعة دي من السجل ويتعدل الإجمالي؟',()=>{const old=clone(p);const t=p.transactions.splice(i,1)[0];p.paid=Math.max(0,p.paid-t.amount);p.status=payStatus(p);recordAction('edit','payments',p,old,'إلغاء دفعة '+fmt(t.amount)+' ج.م');saveDB();renderStudentPayments();showPayDetails(pid);showToast('↩️ اتشالت الدفعة',true)})}
-let empStaged={};
-function syncEmpExtra(){const wrap=$('empExtra');if(!wrap||!currentUser)return;
-const isEmp=currentUser.role==='employee';wrap.classList.toggle('hidden-view',!isEmp);
-if(isEmp){if(!$('empAttDate').value)$('empAttDate').value=today();renderEmpAtt()}}
-function empAttState(code,date){if(empStaged[code])return empStaged[code];const r=attRecord(code,date);return r?{status:r.status,notes:r.notes||''}:{status:'present',notes:''}}
-function renderEmpAtt(){const date=$('empAttDate').value||today();let p=0,ab=0,lt=0;
-$('empAttList').innerHTML=DB.students.map(s=>{const st=empAttState(s.code,date);
-if(st.status==='present')p++;else if(st.status==='absent')ab++;else lt++;
-const b=(v,e,l)=>`<button onclick="empStage('${s.code}','${v}')" class="att-btn ${st.status===v?'on-'+v:''}">${e} ${l}</button>`;
-return `<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid var(--line)">
-<div class="flex items-center justify-between flex-wrap gap-2">
-<div class="font-bold text-sm">${esc(s.name)} <span class="text-xs text-gray-400">(${s.code})</span></div>
-<div class="flex gap-1">${b('present','✅','حاضر')}${b('absent','❌','غائب')}${b('late','⏰','متأخر')}</div></div>
-<input class="field !py-1.5 !text-sm mt-2" value="${esc(st.notes)}" placeholder="ملاحظة تظهر لولي الأمر (اختياري)..." onchange="empStageNote('${s.code}',this.value)"></div>`}).join('')||'<p class="text-center text-gray-400 py-6 text-sm">مفيش طلاب — المدير بيضيفهم من صفحة الطلاب</p>';
-$('empAttStats').innerHTML=`<span class="chip" style="background:#dcfce7;color:#166534">✅ حاضر ${p}</span><span class="chip" style="background:#fee2e2;color:#991b1b">❌ غائب ${ab}</span><span class="chip" style="background:#fef3c7;color:#92400e">⏰ متأخر ${lt}</span>`;
-$('empAttDirty').classList.toggle('hidden-view',!Object.keys(empStaged).length);scheduleRail()}
-function empStage(code,status){const date=$('empAttDate').value||today();const cur=empAttState(code,date);empStaged[code]={status,notes:cur.notes};renderEmpAtt()}
-function empStageNote(code,notes){const date=$('empAttDate').value||today();const cur=empAttState(code,date);empStaged[code]={status:cur.status,notes}}
-function empMarkAll(){const date=$('empAttDate').value||today();DB.students.forEach(s=>empStaged[s.code]={status:'present',notes:empAttState(s.code,date).notes});renderEmpAtt();showToast('✅ الكل اتعلّم حاضر — اضغطي حفظ')}
-function empSaveAtt(){const date=$('empAttDate').value||today();const codes=Object.keys(empStaged);
-if(!codes.length)return showToast('الحضور محفوظ بالفعل ✔');
-const entries=codes.map(code=>{const old=attRecord(code,date);const ns=empStaged[code];
-const rec={id:old?old.id:uid(),studentCode:code,date,status:ns.status,notes:ns.notes,by:currentUser.name};
-return{id:rec.id,before:old?clone(old):null,after:rec}});
-recordAction('batch','attendance',entries,entries,'حضور يوم '+date+' ('+entries.length+' طالب)');
-entries.forEach(en=>{const i=DB.attendance.findIndex(a=>a.id===en.id);if(i>-1)DB.attendance[i]=en.after;else DB.attendance.push(en.after)});
-empStaged={};saveDB();renderEmpAtt();renderAttendance();showToast('✅ اتحفظ — ظهر في «حضور هذا الشهر» عند ولي الأمر',true)}
 
-/* ================================================================
-   ====== مصفوفة SECTIONS كاملة من assessment.html ======
-   ====== (ضرورية لعرض التقييمات لولي الأمر) ======
-   ================================================================ */
+/* ===== تعديل بيانات الطالب + حساب العمر تلقائياً ===== */
+function fillStudentEditFields(){
+const code=$('reportStudent').value;
+const s=DB.students.find(x=>x.code===code);
+if(!s)return;
+$('edit_stu_name').value=s.name||'';
+$('edit_stu_dob').value=s.dob||'';
+$('edit_stu_age').value=s.age?s.age+' سنين':'';
+$('edit_stu_gender').value=s.gender||'';
+$('edit_stu_class').value=s.class||'';
+$('edit_stu_parent').value=s.parent||'';
+}
+function updateStudentAge(){
+const dob=$('edit_stu_dob').value;
+if(!dob){$('edit_stu_age').value='';return}
+const birth=new Date(dob);
+const now=new Date();
+let years=now.getFullYear()-birth.getFullYear();
+let months=now.getMonth()-birth.getMonth();
+if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;
+if(months<0)months+=12;
+if(now.getDate()<birth.getDate())months--;
+if(months<0){years--;months+=12}
+$('edit_stu_age').value=years+' سنة و '+months+' شهر';
+}
+function saveStudentEdits(){
+const code=$('reportStudent').value;
+const s=DB.students.find(x=>x.code===code);
+if(!s)return showToast('⚠️ اختاري طالب الأول');
+const old=clone(s);
+const name=$('edit_stu_name').value.trim();
+const dob=$('edit_stu_dob').value;
+const gender=$('edit_stu_gender').value;
+const cls=$('edit_stu_class').value.trim();
+const parent=$('edit_stu_parent').value.trim();
+if(!name)return showToast('⚠️ الاسم مطلوب');
+s.name=name;
+if(dob)s.dob=dob;
+const ageText=$('edit_stu_age').value;
+if(ageText){const m=ageText.match(/(\d+)/);if(m)s.age=+m[1]}
+if(gender)s.gender=gender;
+if(cls)s.class=cls;
+if(parent)s.parent=parent;
+recordAction('edit','students',s,old,'تعديل بيانات الطالب: '+name);
+saveDB();renderStudents();populateStudentSelect();
+showToast('✅ اتحفظت التعديلات',true);
+}
+function cancelStudentEdits(){fillStudentEditFields();showToast('↩️ اتلغت التعديلات')}
+
+/* ===== مصفوفة SECTIONS كاملة ===== */
 const SECTIONS=[
 {id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',desc:'الهدف: قياس قدرة الطفل على استقبال المثيرات والانتباه لها والمحافظة على التركيز وتوجيه الانتباه عند تغيير المهمة.',skills:[
 {id:'v_att',title:'1- الانتباه البصري',items:[
@@ -1492,148 +1324,141 @@ const SECTIONS=[
 ];
 
 /* ================= ولي الأمر ================= */
-/* ===== التعديل 3: إضافة renderParentAssessments في initParent ===== */
 function initParent(){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}
 function renderChildAtt(){const cm=thisMonth();const recs=DB.attendance.filter(a=>a.studentCode===currentUser.studentCode&&a.date.startsWith(cm));
 const p=recs.filter(r=>r.status!=='absent').length;$('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—'}
-
-/* ===== التعديل 4: تقارير يومية بشكل Accordion بالتاريخ ===== */
 function toggleReport(date){
-  const body=document.getElementById('report-date-'+date);
-  if(!body)return;
-  const head=body.previousElementSibling;
-  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
-  else{body.classList.add('open');head.classList.add('open');}
+const body=document.getElementById('report-date-'+date);
+if(!body)return;const head=body.previousElementSibling;
+if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+else{body.classList.add('open');head.classList.add('open');}
 }
 function renderParentReports(){
-  const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
-  const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
-  const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
-  const el=$('parentReportsList');
-  if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';scheduleRail();return}
-  el.innerHTML=dates.map(date=>{
-    const reports=byDate[date];const isToday=date===today();
-    const dateLabel=isToday?`<span class="chip" style="background:#dcfce7;color:#166534">اليوم</span>`:`<span class="chip" style="background:#e0f2fe;color:#075985">${date}</span>`;
-    return `<div class="card overflow-hidden fade-in">
-      <div class="acc-head" onclick="toggleReport('${date}')" style="background:linear-gradient(100deg,#eef2ff,transparent)">
-        <div class="acc-ico" style="background:linear-gradient(135deg,var(--amber),var(--magenta))">📅</div>
-        <div class="flex-1 min-w-0">
-          <div class="acc-title">تقرير يوم ${date}</div>
-          <div class="acc-sub">${reports.length} تقرير • ${reports[0].studentName}</div>
-        </div>
-        <div class="flex items-center gap-2">${dateLabel}<i class="fas fa-chevron-down acc-chev"></i></div>
-      </div>
-      <div class="acc-body" id="report-date-${date}">
-        ${reports.map(r=>renderParentReport(r)).join('')}
-      </div>
-    </div>`;
-  }).join('');
-  scheduleRail();
+const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
+const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
+const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
+const el=$('parentReportsList');
+if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';scheduleRail();return}
+el.innerHTML=dates.map(date=>{
+const reports=byDate[date];const isToday=date===today();
+const dateLabel=isToday?`<span class="chip" style="background:#dcfce7;color:#166534">اليوم</span>`:`<span class="chip" style="background:#e0f2fe;color:#075985">${date}</span>`;
+return `<div class="card overflow-hidden fade-in">
+<div class="acc-head" onclick="toggleReport('${date}')" style="background:linear-gradient(100deg,#eef2ff,transparent)">
+<div class="acc-ico" style="background:linear-gradient(135deg,var(--amber),var(--magenta))">📅</div>
+<div class="flex-1 min-w-0">
+<div class="acc-title">تقرير يوم ${date}</div>
+<div class="acc-sub">${reports.length} تقرير • ${reports[0].studentName}</div>
+</div>
+<div class="flex items-center gap-2">${dateLabel}<i class="fas fa-chevron-down acc-chev"></i></div>
+</div>
+<div class="acc-body" id="report-date-${date}">
+${reports.map(r=>renderParentReport(r)).join('')}
+</div>
+</div>`;
+}).join('');
+scheduleRail();
 }
-
-/* ===== التعديل 5: دوال التقييمات ===== */
 function toggleAssessment(date){
-  const body=document.getElementById('assess-date-'+date);
-  if(!body)return;const head=body.previousElementSibling;
-  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
-  else{body.classList.add('open');head.classList.add('open');}
+const body=document.getElementById('assess-date-'+date);
+if(!body)return;const head=body.previousElementSibling;
+if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+else{body.classList.add('open');head.classList.add('open');}
 }
 function toggleAssessSection(secId){
-  const body=document.getElementById('assess-sec-'+secId);
-  if(!body)return;const head=body.previousElementSibling;
-  if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
-  else{body.classList.add('open');head.classList.add('open');}
+const body=document.getElementById('assess-sec-'+secId);
+if(!body)return;const head=body.previousElementSibling;
+if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open');}
+else{body.classList.add('open');head.classList.add('open');}
 }
 function renderParentAssessments(){
-  const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
-  const a=DB.assessments&&DB.assessments[code];const el=$('parentAssessmentsList');
-  if(!a){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم شاملة</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';scheduleRail();return}
-  let totalSkills=0,answeredSkills=0,yesCount=0,noCount=0,partialCount=0;const sectionStats=[];
-  SECTIONS.forEach(sec=>{let secTotal=0,secDone=0,secYes=0;
-    sec.skills.forEach(sk=>sk.items.forEach(it=>{secTotal++;totalSkills++;const r=a.responses&&a.responses[it.id];
-      if(r&&r.answer){secDone++;answeredSkills++;if(r.answer==='نعم'){secYes++;yesCount++;}else if(r.answer==='لا')noCount++;else partialCount++;}}));
-    sectionStats.push({sec,total:secTotal,done:secDone,yes:secYes,pct:secTotal?Math.round(secDone/secTotal*100):0})});
-  const totalPct=totalSkills?Math.round(answeredSkills/totalSkills*100):0;
-  let html=`
-  <div class="card p-5 fade-in">
-    <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
-      <div><h3 class="text-xl font-extrabold" style="color:var(--primary)">📋 استمارة التقييم الشاملة</h3>
-      <p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p></div>
-      <div class="text-center rounded-2xl p-3" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
-        <div class="text-[10px] font-extrabold" style="color:var(--primary)">نسبة الإنجاز</div>
-        <div class="text-2xl font-extrabold" style="color:var(--violet)">${totalPct}%</div>
-      </div>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:2px solid #86efac"><div class="text-[10px] font-bold text-gray-400">✅ نعم (أتقن)</div><div class="text-xl font-extrabold" style="color:#166534">${yesCount}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:2px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">◐ جزئياً</div><div class="text-xl font-extrabold" style="color:#92400e">${partialCount}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:2px solid #fca5a5"><div class="text-[10px] font-bold text-gray-400">✗ لا</div><div class="text-xl font-extrabold" style="color:#991b1b">${noCount}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#e0f2fe;border:2px solid #7dd3fc"><div class="text-[10px] font-bold text-gray-400">📝 مقيّم</div><div class="text-xl font-extrabold" style="color:#075985">${answeredSkills}/${totalSkills}</div></div>
-    </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">تاريخ الميلاد</div><div class="text-sm font-extrabold" style="color:var(--primary)">${a.birthDate||'—'}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">العمر الزمني</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.age||'—')}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">النوع</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.gender||'—')}</div></div>
-      <div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">الأخصائي</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.specialist||'—')}</div></div>
-    </div>
-    ${a.reason?`<div class="rounded-xl p-3 mb-3" style="background:#fffbeb;border:1px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">سبب الإحالة</div><div class="font-bold text-sm">${esc(a.reason)}</div></div>`:''}
-    ${a.diagnosis?`<div class="rounded-xl p-3 mb-3" style="background:#fce7f3;border:1px solid #fbcfe8"><div class="text-[10px] font-bold text-gray-400">التشخيص السابق</div><div class="font-bold text-sm">${esc(a.diagnosis)}</div></div>`:''}
-    ${a.level?`<div class="rounded-xl p-3 mb-3" style="background:#ecfdf5;border:1px solid #a7f3d0"><div class="text-[10px] font-bold text-gray-400">مستوى الأداء الحالي</div><div class="font-bold text-sm">${esc(a.level)}</div></div>`:''}
-  </div>
-  <div class="card p-5 fade-in">
-    <h4 class="font-extrabold text-sm mb-3" style="color:var(--primary)">📊 ملخص الأداء حسب الأقسام</h4>
-    <div class="space-y-2">
-      ${sectionStats.map(({sec,total,done,yes,pct})=>`
-        <div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid var(--line)">
-          <div class="flex justify-between items-center mb-1.5">
-            <div class="text-xs font-extrabold">${sec.icon} ${esc(sec.title)}</div>
-            <div class="text-[10px] font-bold" style="color:${pct>=70?'var(--emerald)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</div>
-          </div>
-          <div class="progress-bar" style="background:#eceafd"><div class="progress-fill" style="width:${pct}%;background:${pct>=70?'linear-gradient(90deg,#059669,#34d399)':pct>=40?'linear-gradient(90deg,#d97706,#fbbf24)':'linear-gradient(90deg,#dc2626,#f87171)'}"></div></div>
-          <div class="text-[10px] text-gray-500 mt-1">✅ أتقن: ${yes} • 📝 مقيّم: ${done}/${total}</div>
-        </div>`).join('')}
-    </div>
-  </div>`;
-  SECTIONS.forEach(sec=>{const secItems=[];sec.skills.forEach(sk=>sk.items.forEach(it=>{const r=a.responses&&a.responses[it.id];if(r&&r.answer)secItems.push({sk:sk.title,it,r})}));
-    if(!secItems.length)return;
-    html+=`<div class="card overflow-hidden fade-in">
-      <div class="acc-head" onclick="toggleAssessSection('${sec.id}')" style="background:linear-gradient(100deg,${sec.color}15,transparent)">
-        <div class="acc-ico" style="background:linear-gradient(135deg,${sec.color},${sec.color}cc)">${sec.icon}</div>
-        <div class="flex-1 min-w-0"><div class="acc-title">${esc(sec.title)}</div><div class="acc-sub">${esc(sec.desc)}</div></div>
-        <span class="acc-badge">${secItems.length} مهارة</span>
-        <i class="fas fa-chevron-down acc-chev"></i>
-      </div>
-      <div class="acc-body" id="assess-sec-${sec.id}">
-        <div class="space-y-2">
-          ${secItems.map(({sk,it,r})=>{const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
-            return `<div class="p-item"><div class="flex-1 min-w-0">
-              <div class="text-xs font-bold truncate">${esc(it.s)}</div>
-              <div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>
-              ${r.notes?`<div class="text-[10px] mt-0.5" style="color:var(--violet)">📝 ${esc(r.notes)}</div>`:''}
-            </div><span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span></div>`}).join('')}
-        </div>
-      </div>
-    </div>`});
-  if(a.final){const f=a.final;
-    html+=`<div class="card p-5 fade-in"><h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة العلاجية</h4>
-      <div class="space-y-2 text-xs">
-        ${f.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ المهارات التي أتقنها:</b> ${esc(f.mastered)}</div>`:''}
-        ${f.assisted?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">💪 يؤديها بمساعدة:</b> ${esc(f.assisted)}</div>`:''}
-        ${f.foundation?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> ${esc(f.foundation)}</div>`:''}
-        ${f.notyet?`<div class="rounded-lg p-2.5" style="background:#f3e8ff"><b style="color:var(--violet)">🔍 لم تظهر بعد:</b> ${esc(f.notyet)}</div>`:''}
-        ${f.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> ${esc(f.needtrain)}</div>`:''}
-        ${f.acquired?`<div class="rounded-lg p-2.5" style="background:#ecfdf5"><b style="color:var(--emerald)">📚 المهارات المكتسبة:</b> ${esc(f.acquired)}</div>`:''}
-        ${f.stilltrain?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">🔄 ما زالت تحتاج تدريب:</b> ${esc(f.stilltrain)}</div>`:''}
-        ${f.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--primary)">💡 توصيات الأخصائي:</b> ${esc(f.recommend)}</div>`:''}
-        ${f.specialist?`<div class="text-[10px] text-gray-500 mt-2">👩‍⚕️ المشرف: ${esc(f.specialist)}</div>`:''}
-      </div></div>`}
-  html+=`<div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
-    <div class="text-3xl mb-1.5">💕</div>
-    <div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(s?s.name:'الطفل')} بواسطة ${esc(a.specialist||'الأخصائي')}</div>
-    <div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy — بإشراف د.منى المصري 🎨</div></div>`;
-  el.innerHTML=html;scheduleRail();
+const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
+const a=DB.assessments&&DB.assessments[code];const el=$('parentAssessmentsList');
+if(!a){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم شاملة</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';scheduleRail();return}
+let totalSkills=0,answeredSkills=0,yesCount=0,noCount=0,partialCount=0;const sectionStats=[];
+SECTIONS.forEach(sec=>{let secTotal=0,secDone=0,secYes=0;
+sec.skills.forEach(sk=>sk.items.forEach(it=>{secTotal++;totalSkills++;const r=a.responses&&a.responses[it.id];
+if(r&&r.answer){secDone++;answeredSkills++;if(r.answer==='نعم'){secYes++;yesCount++;}else if(r.answer==='لا')noCount++;else partialCount++;}}));
+sectionStats.push({sec,total:secTotal,done:secDone,yes:secYes,pct:secTotal?Math.round(secDone/secTotal*100):0})});
+const totalPct=totalSkills?Math.round(answeredSkills/totalSkills*100):0;
+let html=`
+<div class="card p-5 fade-in">
+<div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+<div><h3 class="text-xl font-extrabold" style="color:var(--primary)">📋 استمارة التقييم الشاملة</h3>
+<p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p></div>
+<div class="text-center rounded-2xl p-3" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
+<div class="text-[10px] font-extrabold" style="color:var(--primary)">نسبة الإنجاز</div>
+<div class="text-2xl font-extrabold" style="color:var(--violet)">${totalPct}%</div>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+<div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:2px solid #86efac"><div class="text-[10px] font-bold text-gray-400">✅ نعم (أتقن)</div><div class="text-xl font-extrabold" style="color:#166534">${yesCount}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:2px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">◐ جزئياً</div><div class="text-xl font-extrabold" style="color:#92400e">${partialCount}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:2px solid #fca5a5"><div class="text-[10px] font-bold text-gray-400">✗ لا</div><div class="text-xl font-extrabold" style="color:#991b1b">${noCount}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#e0f2fe;border:2px solid #7dd3fc"><div class="text-[10px] font-bold text-gray-400">📝 مقيّم</div><div class="text-xl font-extrabold" style="color:#075985">${answeredSkills}/${totalSkills}</div></div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+<div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">تاريخ الميلاد</div><div class="text-sm font-extrabold" style="color:var(--primary)">${a.birthDate||'—'}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">العمر الزمني</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.age||'—')}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">النوع</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.gender||'—')}</div></div>
+<div class="rounded-xl p-3 text-center" style="background:#f6f4ff;border:2px solid #dfe3ff"><div class="text-[10px] font-bold text-gray-400">الأخصائي</div><div class="text-sm font-extrabold" style="color:var(--primary)">${esc(a.specialist||'—')}</div></div>
+</div>
+${a.reason?`<div class="rounded-xl p-3 mb-3" style="background:#fffbeb;border:1px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">سبب الإحالة</div><div class="font-bold text-sm">${esc(a.reason)}</div></div>`:''}
+${a.diagnosis?`<div class="rounded-xl p-3 mb-3" style="background:#fce7f3;border:1px solid #fbcfe8"><div class="text-[10px] font-bold text-gray-400">التشخيص السابق</div><div class="font-bold text-sm">${esc(a.diagnosis)}</div></div>`:''}
+${a.level?`<div class="rounded-xl p-3 mb-3" style="background:#ecfdf5;border:1px solid #a7f3d0"><div class="text-[10px] font-bold text-gray-400">مستوى الأداء الحالي</div><div class="font-bold text-sm">${esc(a.level)}</div></div>`:''}
+</div>
+<div class="card p-5 fade-in">
+<h4 class="font-extrabold text-sm mb-3" style="color:var(--primary)">📊 ملخص الأداء حسب الأقسام</h4>
+<div class="space-y-2">
+${sectionStats.map(({sec,total,done,yes,pct})=>`
+<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid var(--line)">
+<div class="flex justify-between items-center mb-1.5">
+<div class="text-xs font-extrabold">${sec.icon} ${esc(sec.title)}</div>
+<div class="text-[10px] font-bold" style="color:${pct>=70?'var(--emerald)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</div>
+</div>
+<div class="progress-bar" style="background:#eceafd"><div class="progress-fill" style="width:${pct}%;background:${pct>=70?'linear-gradient(90deg,#059669,#34d399)':pct>=40?'linear-gradient(90deg,#d97706,#fbbf24)':'linear-gradient(90deg,#dc2626,#f87171)'}"></div></div>
+<div class="text-[10px] text-gray-500 mt-1">✅ أتقن: ${yes} • 📝 مقيّم: ${done}/${total}</div>
+</div>`).join('')}
+</div>
+</div>`;
+SECTIONS.forEach(sec=>{const secItems=[];sec.skills.forEach(sk=>sk.items.forEach(it=>{const r=a.responses&&a.responses[it.id];if(r&&r.answer)secItems.push({sk:sk.title,it,r})}));
+if(!secItems.length)return;
+html+=`<div class="card overflow-hidden fade-in">
+<div class="acc-head" onclick="toggleAssessSection('${sec.id}')" style="background:linear-gradient(100deg,${sec.color}15,transparent)">
+<div class="acc-ico" style="background:linear-gradient(135deg,${sec.color},${sec.color}cc)">${sec.icon}</div>
+<div class="flex-1 min-w-0"><div class="acc-title">${esc(sec.title)}</div><div class="acc-sub">${esc(sec.desc)}</div></div>
+<span class="acc-badge">${secItems.length} مهارة</span>
+<i class="fas fa-chevron-down acc-chev"></i>
+</div>
+<div class="acc-body" id="assess-sec-${sec.id}">
+<div class="space-y-2">
+${secItems.map(({sk,it,r})=>{const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
+return `<div class="p-item"><div class="flex-1 min-w-0">
+<div class="text-xs font-bold truncate">${esc(it.s)}</div>
+<div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>
+${r.notes?`<div class="text-[10px] mt-0.5" style="color:var(--violet)">📝 ${esc(r.notes)}</div>`:''}
+</div><span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span></div>`}).join('')}
+</div>
+</div>
+</div>`});
+if(a.final){const f=a.final;
+html+=`<div class="card p-5 fade-in"><h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة العلاجية</h4>
+<div class="space-y-2 text-xs">
+${f.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ المهارات التي أتقنها:</b> ${esc(f.mastered)}</div>`:''}
+${f.assisted?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">💪 يؤديها بمساعدة:</b> ${esc(f.assisted)}</div>`:''}
+${f.foundation?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> ${esc(f.foundation)}</div>`:''}
+${f.notyet?`<div class="rounded-lg p-2.5" style="background:#f3e8ff"><b style="color:var(--violet)">🔍 لم تظهر بعد:</b> ${esc(f.notyet)}</div>`:''}
+${f.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> ${esc(f.needtrain)}</div>`:''}
+${f.acquired?`<div class="rounded-lg p-2.5" style="background:#ecfdf5"><b style="color:var(--emerald)">📚 المهارات المكتسبة:</b> ${esc(f.acquired)}</div>`:''}
+${f.stilltrain?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">🔄 ما زالت تحتاج تدريب:</b> ${esc(f.stilltrain)}</div>`:''}
+${f.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--primary)">💡 توصيات الأخصائي:</b> ${esc(f.recommend)}</div>`:''}
+${f.specialist?`<div class="text-[10px] text-gray-500 mt-2">👩‍⚕️ المشرف: ${esc(f.specialist)}</div>`:''}
+</div></div>`}
+html+=`<div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
+<div class="text-3xl mb-1.5">💕</div>
+<div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(s?s.name:'الطفل')} بواسطة ${esc(a.specialist||'الأخصائي')}</div>
+<div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy 🎨</div></div>`;
+el.innerHTML=html;scheduleRail();
 }
-
 function renderParentPayments(){const l=DB.payments.filter(p=>p.studentCode===currentUser.studentCode).sort((a,b)=>b.month.localeCompare(a.month));
 $('parentPaymentInfo').innerHTML=l.length?l.map(p=>{p.status=payStatus(p);const m=PAY_META[p.status];const pct=Math.round(p.paid/p.required*100);const rem=p.required-p.paid;
 return `<div class="rounded-2xl p-4" style="background:linear-gradient(110deg,#ecfdf5,#f0fdfa);border:1.5px solid #a7f3d0">
