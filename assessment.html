@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KIM KIM — د.منى المصري | استمارة التقييم</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-600-normal.css">
@@ -73,13 +75,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .p-hero{border-radius:1.2rem;padding:1.1rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fbbf24);box-shadow:0 8px 20px -4px rgba(245,158,11,.4)}
 .p-item{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.75rem .9rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .p-tag{padding:.25rem .7rem;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}
+.conn-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap}
 @media print{.topbar,.fab,.no-print,.modal{display:none!important}.acc-body{display:block!important}.sk{break-inside:avoid;border:1px solid #000;box-shadow:none}}
 @media(max-width:768px){.field{font-size:16px;padding:.95rem}.btn{min-height:48px}.acc-head{padding:1.1rem}.sk{padding:1rem}.resp-btn{min-height:52px;font-size:.9rem}}
 </style>
 </head>
 <body>
-
-<!-- LOGIN -->
 <div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
 <div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade-in">
 <div class="text-center mb-5">
@@ -102,8 +103,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </div>
-
-<!-- STAFF -->
 <div id="staffView" class="hidden-view min-h-screen">
 <div class="topbar">
 <div class="max-w-5xl mx-auto flex justify-between items-center p-3 gap-2">
@@ -115,12 +114,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 <div class="flex items-center gap-1.5">
+<span class="conn-badge offline" id="connBadge">🔴</span>
 <a href="index.html" class="btn px-2.5 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-home"></i></a>
 <button onclick="logout()" class="btn px-2.5 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
 </div>
 </div>
 </div>
-
 <div class="max-w-5xl mx-auto p-3 md:p-5 space-y-4">
 <div id="studentsList" class="space-y-3">
 <div class="flex justify-between items-center flex-wrap gap-2">
@@ -132,7 +131,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 </div>
-
 <div id="assessmentForm" class="hidden-view space-y-3">
 <div class="card p-3 sticky top-[56px] z-30">
 <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -149,7 +147,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="prog-wrap mt-2"><div class="prog-fill" id="formProg" style="width:0%"></div></div>
 <div class="flex justify-between text-[10px] font-bold text-gray-500 mt-1"><span id="formProgText">0 من 0</span><span id="formProgPct">0%</span></div>
 </div>
-
 <div class="card">
 <div class="acc-head open" onclick="toggleAcc(this)">
 <div class="acc-ico" style="background:linear-gradient(135deg,var(--primary),var(--violet))"><i class="fas fa-user"></i></div>
@@ -170,9 +167,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </div>
-
 <div id="sectionsContainer" class="space-y-3"></div>
-
 <div class="card">
 <div class="acc-head" onclick="toggleAcc(this)">
 <div class="acc-ico" style="background:linear-gradient(135deg,var(--amber),var(--magenta))"><i class="fas fa-clipboard-list"></i></div>
@@ -197,7 +192,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </div>
-
 <div class="flex gap-2 flex-wrap pb-20">
 <button onclick="saveAssessment()" class="btn btn-primary px-5 py-3.5 rounded-xl font-extrabold flex-1 text-sm"><i class="fas fa-paper-plane ml-1"></i> حفظ الاستمارة</button>
 <button onclick="backToList()" class="btn px-5 py-3.5 rounded-xl font-bold text-sm" style="background:#eceafd;color:var(--ink-soft)">رجوع</button>
@@ -205,10 +199,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </div>
-
 <button class="fab no-print" onclick="openAddStudent()"><i class="fas fa-user-plus"></i></button>
-
-<!-- PARENT -->
 <div id="parentView" class="hidden-view min-h-screen" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
 <div class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-3xl mx-auto flex justify-between items-center p-3">
@@ -224,8 +215,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="parentAssessment"></div>
 </div>
 </div>
-
-<!-- ADD STUDENT -->
 <div id="addStudentModal" class="modal hidden-view">
 <div class="modal-card">
 <div class="flex justify-between items-center mb-4">
@@ -247,31 +236,90 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 </div>
-
 <div id="toast" class="toast"></div>
-
 <script>
+const firebaseConfig = {
+apiKey: "AIzaSyCCTqma3m5vj4ig9_VhZDQML5A4fzu8uU0",
+authDomain: "kimkim-a01dd.firebaseapp.com",
+databaseURL: "https://kimkim-a01dd-default-rtdb.firebaseio.com",
+projectId: "kimkim-a01dd",
+storageBucket: "kimkim-a01dd.firebasestorage.app",
+messagingSenderId: "813380733728",
+appId: "1:813380733728:web:fa68809eda0c0a2aad6545",
+measurementId: "G-TN8VN4CN1C"
+};
+let fbDb = null;
+let isRemoteUpdate = false;
+try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); } catch(e) { console.warn('Firebase init failed', e); }
 const DB_KEY='kimkim_db_v5', SES_KEY='kimkim_ses_v5';
 const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000'}catch(e){}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
 const today=()=>new Date().toISOString().slice(0,10);
-
-function loadDB(){const raw=Safe.get(DB_KEY);if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users){if(!p.assessments)p.assessments={};return p}}catch(e){}}
-return{users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف'}],
+function makeDefaultDB(){
+return {users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',passwordChanged:true},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',permissionLevel:'full_employee',passwordChanged:true}],
 students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
-assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
-let DB=loadDB();
-function saveDB(){Safe.set(DB_KEY,JSON.stringify(DB))}
+assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}
+}
+async function loadDB(){
+if(fbDb){
+try{
+const snap = await fbDb.ref(DB_KEY).once('value');
+const val = snap.val();
+if(val){
+const d = makeDefaultDB();
+Object.keys(val).forEach(k=>d[k]=val[k]);
+try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+setConnState('online');
+return d;
+}
+}catch(e){ console.warn('Firebase load failed, using localStorage', e); }
+}
+const raw=Safe.get(DB_KEY);
+if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users){if(!p.assessments)p.assessments={};return p}}catch(e){}}
+return makeDefaultDB();
+}
+let DB=makeDefaultDB();
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+if(fbDb && !isRemoteUpdate){ fbDb.ref(DB_KEY).set(DB).catch(err=>console.warn('Firebase save error:',err)); }
+}
+function setupFirebaseListener(){
+if(!fbDb) return;
+fbDb.ref(DB_KEY).on('value', snap=>{
+const val = snap.val();
+if(val && !isRemoteUpdate){
+isRemoteUpdate = true;
+const d = makeDefaultDB();
+Object.keys(val).forEach(k=>d[k]=val[k]);
+DB = d;
+try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+isRemoteUpdate = false;
+setConnState('online');
+if(currentUser){
+if(currentUser.role==='parent') renderParentAssessment();
+else renderStudentsList();
+}
+}
+}, err=>{ console.warn('Firebase listener error:', err); setConnState('offline'); });
+fbDb.ref('.info/connected').on('value', snap=>{
+setConnState(snap.val()===true?'online':'offline');
+});
+}
+function setConnState(state){
+const el = $('connBadge');
+if(!el) return;
+el.className = 'conn-badge '+state;
+el.textContent = state==='online'?'🟢':'🔴';
+}
 let currentUser=null,currentStudentCode=null;
-
 function doLogin(){const id=$('loginId').value.trim(),pw=$('loginPassword').value;
 const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
 if(!id)return fail('⚠️ أدخلي البريد أو رقم الطالب');if(!pw)return fail('⚠️ أدخلي كلمة المرور');
 let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
 if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code}}
 if(!u)return fail('❌ بيانات غير صحيحة');
+if(u.status==='inactive') return fail('❌ هذا الحساب معطّل');
 currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u)}
 function restoreSession(){const raw=Safe.get(SES_KEY);if(!raw)return;try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);if(!u&&s.role==='parent'){const st=DB.students.find(x=>x.code===s.studentCode);if(st)u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code}}if(u)enterSystem(u)}catch(e){}}
 function enterSystem(u){$('loginView').classList.add('hidden-view');
@@ -279,9 +327,7 @@ if(u.role==='parent'){$('parentView').classList.remove('hidden-view');const st=D
 else{$('staffView').classList.remove('hidden-view');$('staffName').textContent=u.name;renderStudentsList()}}
 function logout(){currentUser=null;currentStudentCode=null;Safe.set(SES_KEY,'');location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-
 function toggleAcc(head){head.classList.toggle('open');head.nextElementSibling.classList.toggle('open')}
-
 function renderStudentsList(){
 $('studentsList').classList.remove('hidden-view');$('assessmentForm').classList.add('hidden-view');
 const q=($('stuSearch').value||'').toLowerCase();
@@ -297,7 +343,6 @@ return `<div class="stu-card" onclick="openAssessment('${s.code}')">
 <div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">${pct}% مكتمل</span>
 ${a?`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534">✅ محفوظة</span>`:`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>`}</div>
 </div><i class="fas fa-chevron-left text-gray-300"></i></div>`}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب — اضغطي ➕ لإضافة طالب</p>'}
-
 function openAddStudent(){$('ns_name').value='';$('ns_age').value='';$('ns_parent').value='';$('ns_phone').value='';$('ns_notes').value='';$('addStudentModal').classList.remove('hidden-view')}
 function closeModal(id){$(id).classList.add('hidden-view')}
 function addNewStudent(){
@@ -307,7 +352,6 @@ let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;
 const s={id:uid(),code:String(n),name,age,parent,class:$('ns_class').value,fees:500,phone:$('ns_phone').value.trim(),notes:$('ns_notes').value.trim()};
 DB.students.push(s);saveDB();closeModal('addStudentModal');
 showToast('✅ اتضاف '+name+' — رقمه: '+n);setTimeout(()=>openAssessment(s.code),400)}
-
 function openAssessment(code){
 currentStudentCode=code;const s=DB.students.find(x=>x.code===code);if(!s)return;
 $('studentsList').classList.add('hidden-view');$('assessmentForm').classList.remove('hidden-view');
@@ -326,10 +370,7 @@ $('as_level').value=saved.level||'';
 $('fin_redate').value=(saved.final&&saved.final.redate)||'';
 $('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';
 renderSections(saved.responses||{});updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
-
 function backToList(){currentStudentCode=null;$('assessmentForm').classList.add('hidden-view');renderStudentsList()}
-
-/* حساب العمر تلقائياً من تاريخ الميلاد */
 function calcAgeFromDOB(){
 const dob=$('as_birthDate').value;
 if(!dob){$('as_age').value='';return}
@@ -343,12 +384,8 @@ if(now.getDate()<birth.getDate())months--;
 if(months<0){years--;months+=12}
 $('as_age').value=years+' سنة و '+months+' شهر';
 }
-
-/* ============ بيانات الاستمارة — حرفياً من الصور ============ */
 const SECTIONS=[
-{id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',
-desc:'الهدف: قياس قدرة الطفل على استقبال المثيرات والانتباه لها والمحافظة على التركيز وتوجيه الانتباه عند تغيير المهمة.',
-skills:[
+{id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',desc:'الهدف: قياس قدرة الطفل على استقبال المثيرات والانتباه لها والمحافظة على التركيز وتوجيه الانتباه عند تغيير المهمة.',skills:[
 {id:'v_att',title:'1- الانتباه البصري',items:[
 {id:'va1',s:'تثبيت النظر على مثير واحد',e:'النظر الى الكرة أمامه'},
 {id:'va2',s:'متابعة مثير متحرك',e:'متابعة كرة تتحرك يميناً ويساراً'},
@@ -376,9 +413,7 @@ skills:[
 {id:'sa4',s:'الانتقال بين نشاطين',e:'ينتقل من تركيب المكعبات إلى المطابقة'},
 {id:'sa5',s:'الانتقال وفق قاعدة جديدة',e:'يفرز الأشكال حسب اللون ثم حسب الشكل'},
 {id:'sa6',s:'إنهاء المهمة قبل الانتقال',e:'يكمل البازل ثم يبدأ نشاطاً آخر'}]}]},
-{id:'s2',title:'القسم الثاني: الإدراك البصري والتمييز البصري',icon:'🎨',color:'#db2777',
-desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات البصرية وتحليلها ومقارنتها وتنظيمها واكتشاف العلاقات بين الأشكال والصور.',
-skills:[
+{id:'s2',title:'القسم الثاني: الإدراك البصري والتمييز البصري',icon:'🎨',color:'#db2777',desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات البصرية وتحليلها ومقارنتها وتنظيمها واكتشاف العلاقات بين الأشكال والصور.',skills:[
 {id:'vm',title:'1- المطابقة البصرية',items:[
 {id:'vm1',s:'مطابقة مجسم بمجسم',e:'وضع مكعب أحمر بجوار مكعب مطابق له'},
 {id:'vm2',s:'مطابقة صورة بمجسم',e:'مطابقة صورة كرة بالكرة الحقيقية'},
@@ -470,9 +505,7 @@ skills:[
 {id:'vme9',s:'تذكر شكل بعد إخفائه',e:'عرض شكل هندسي ثم رسمه من الذاكرة'},
 {id:'vme10',s:'التعرف على صورة سبق عرضها',e:'اختيار الصورة التي ظهرت سابقا من بين مشتتات'},
 {id:'vme11',s:'تذكر تسلسل بصري مركب',e:'إعادة ترتيب سلسلة من الأشكال بعد إخفائها'}]}]},
-{id:'s3',title:'القسم الثالث: الإدراك السمعي والتمييز السمعي',icon:'👂',color:'#0284c7',
-desc:'الهدف: تقييم قدرة الطفل على استقبال الأصوات وتمييزها وتحليلها والاحتفاظ بها.',
-skills:[
+{id:'s3',title:'القسم الثالث: الإدراك السمعي والتمييز السمعي',icon:'👂',color:'#0284c7',desc:'الهدف: تقييم قدرة الطفل على استقبال الأصوات وتمييزها وتحليلها والاحتفاظ بها.',skills:[
 {id:'ad',title:'التمييز السمعي',items:[
 {id:'ad1',s:'تمييز الصوت عن الصمت',e:'تحديد وقت سماع الصوت'},
 {id:'ad2',s:'تمييز الأصوات البيئية',e:'صوت جرس، باب، سيارة'},
@@ -492,9 +525,7 @@ skills:[
 {id:'ad16',s:'تحديد كلمة لا تبدأ بنفس الصوت',e:'تمييز كلمة لا تنتهي بنفس الصوت'},
 {id:'ad17',s:'اكتشاف الكلمة المناسبة',e:'التصفيف مرتين ثم لمس الرأس'},
 {id:'ad18',s:'الوعي بالقافية',e:'تنفيذ تسلسل سمعي'}]}]},
-{id:'s4',title:'القسم الرابع: الذاكرة بأنواعها',icon:'🧠',color:'#7c3aed',
-desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات والاحتفاظ بها واسترجاعها واستخدامها أثناء أداء المهام.',
-skills:[
+{id:'s4',title:'القسم الرابع: الذاكرة بأنواعها',icon:'🧠',color:'#7c3aed',desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات والاحتفاظ بها واسترجاعها واستخدامها أثناء أداء المهام.',skills:[
 {id:'stm',title:'1- الذاكرة السمعية قصيرة المدى',items:[
 {id:'stm1',s:'تذكر وحدة سمعية',e:'تكرار كلمة قطة'},
 {id:'stm2',s:'تذكر وحدتين',e:'تكرار باب، قلم'},
@@ -531,9 +562,7 @@ skills:[
 {id:'vsm8',s:'إعادة بناء نموذج',e:'تركيب نموذج مكعبات بعد مشاهدته'},
 {id:'vsm9',s:'تذكر نموذج ثنائي الأبعاد',e:'تذكر ترتيب أشكال على ورقة بعد إخفائها'},
 {id:'vsm10',s:'تذكر شكل مركب',e:'تذكر عدد المثلثات داخل شكل كبير'}]}]},
-{id:'s5',title:'القسم الخامس: المعرفة والمعلومات العامة',icon:'📚',color:'#059669',
-desc:'الهدف: قياس حصيلة الطفل المعرفية، ومدى فهمه للمعلومات التي اكتسبها من البيئة والخبرات والتعلم السابق، وقدرته على استدعائها واستخدامها.',
-skills:[
+{id:'s5',title:'القسم الخامس: المعرفة والمعلومات العامة',icon:'📚',color:'#059669',desc:'الهدف: قياس حصيلة الطفل المعرفية، ومدى فهمه للمعلومات التي اكتسبها من البيئة والخبرات والتعلم السابق، وقدرته على استدعائها واستخدامها.',skills:[
 {id:'pe',title:'1- المعرفة بالأشخاص والبيئة',items:[
 {id:'pe1',s:'التعرف على أجزاء الجسم',e:'تحديد الرأس واليد والقدم'},
 {id:'pe2',s:'معرفة وظائف أجزاء الجسم',e:'نستخدم العين في الرؤية'},
@@ -574,9 +603,7 @@ skills:[
 {id:'agk7',s:'الربط بين المعلومات المكتسبة',e:'ربط معلومات'},
 {id:'agk8',s:'استدعاء المعلومات عند تغيير طريقة السؤال',e:'استدعاء'},
 {id:'agk9',s:'تطبيق المعرفة في مواقف حياتية جديدة',e:'تطبيق المعرفة'}]}]},
-{id:'s6',title:'القسم السادس: الاستدلال المنطقي وحل المشكلات',icon:'🤔',color:'#b45309',
-desc:'الهدف: قياس قدرة الطفل على اكتشاف العلاقات والقواعد والاستنتاج وحل المشكلات الجديدة.',
-skills:[
+{id:'s6',title:'القسم السادس: الاستدلال المنطقي وحل المشكلات',icon:'🤔',color:'#b45309',desc:'الهدف: قياس قدرة الطفل على اكتشاف العلاقات والقواعد والاستنتاج وحل المشكلات الجديدة.',skills:[
 {id:'rel',title:'1- إدراك العلاقات',items:[
 {id:'rel1',s:'إدراك العلاقة بين شيئين',e:'القلم والقص'},
 {id:'rel2',s:'إدراك علاقة الوظيفة',e:'الفرشاة والأسنان'},
@@ -630,9 +657,7 @@ skills:[
 {id:'la2',s:'اكتشاف خطأ في وظيفة شيء',e:'نستخدم الحذاء لشرب الماء'},
 {id:'la3',s:'اكتشاف تناقض في المعلومات',e:'استيقظ الطفل ثم ذهب للنوم قبل أن ينام'},
 {id:'la4',s:'اكتشاف خطأ في تسلسل الأحداث',e:'أكل الطفل الطعام قبل طهيه ثم يطلب الطهي'}]}]},
-{id:'s7',title:'القسم السابع: الاستدلال الكمي',icon:'🔢',color:'#0d9488',
-desc:'الهدف: تقييم قدرة الطفل على فهم الكميات والعلاقات العددية والتفكير الرياضي وحل المشكلات الكمية.',
-skills:[
+{id:'s7',title:'القسم السابع: الاستدلال الكمي',icon:'🔢',color:'#0d9488',desc:'الهدف: تقييم قدرة الطفل على فهم الكميات والعلاقات العددية والتفكير الرياضي وحل المشكلات الكمية.',skills:[
 {id:'qty',title:'1- إدراك الكثرة والقلة',items:[
 {id:'qty1',s:'إدراك كمية واحدة',e:'إعطاء مكعب واحد'},
 {id:'qty2',s:'إدراك الكثرة والقلة',e:'مقارنة مجموعة كبيرة وأخرى صغيرة'}]},
@@ -654,9 +679,7 @@ skills:[
 {id:'con4',s:'مطابقة عدد بكمية',e:'وضع ثلاثة مكعبات أمام الرقم ٣'},
 {id:'con5',s:'تقدير الكمية',e:'تحديد المجموعة التي تحتوي على أشياء أكثر دون عد'},
 {id:'con6',s:'مقارنة كميات مختلفة',e:'تحديد الفرق بين ٣ و٥ عناصر'}]}]},
-{id:'s8',title:'القسم الثامن: الإدراك المكاني والبصري المكاني',icon:'📐',color:'#4f46e5',
-desc:'الهدف: تقييم فهم الطفل للمواقع والاتجاهات والعلاقات المكانية والقدرة على تصور الأشكال وتحريكها ذهنيا.',
-skills:[
+{id:'s8',title:'القسم الثامن: الإدراك المكاني والبصري المكاني',icon:'📐',color:'#4f46e5',desc:'الهدف: تقييم فهم الطفل للمواقع والاتجاهات والعلاقات المكانية والقدرة على تصور الأشكال وتحريكها ذهنيا.',skills:[
 {id:'bs',title:'1- المفاهيم المكانية الأساسية',items:[
 {id:'bs1',s:'فوق',e:'وضع الكرة فوق الصندوق'},
 {id:'bs2',s:'تحت',e:'وضع الكرة تحت الصندوق'},
@@ -698,9 +721,7 @@ skills:[
 {id:'mr6',s:'تخيل المجسم',e:'معرفة شكل المكعب عند النظر إليه من زوايا مختلفة'},
 {id:'mr7',s:'إدراك العلاقات ثلاثية الأبعاد',e:'تحديد أوجه المكعب'},
 {id:'mr8',s:'إكمال النمط المكاني',e:'توقع ترتيب مكعبات بعد تغيير اتجاهها'}]}]},
-{id:'s9',title:'القسم التاسع: التسلسل والتصنيف وإدراك العلاقات',icon:'🔗',color:'#db2777',
-desc:'الهدف: قياس قدرة الطفل على ترتيب الأشياء وفهم العلاقات بينها وتصنيفها وفق قواعد مختلفة.',
-skills:[
+{id:'s9',title:'القسم التاسع: التسلسل والتصنيف وإدراك العلاقات',icon:'🔗',color:'#db2777',desc:'الهدف: قياس قدرة الطفل على ترتيب الأشياء وفهم العلاقات بينها وتصنيفها وفق قواعد مختلفة.',skills:[
 {id:'sq',title:'التسلسل والتصنيف',items:[
 {id:'sq1',s:'ترتيب حسب الحجم',e:'صغير ثم كبير'},
 {id:'sq2',s:'ترتيب ثلاثة أحجام',e:'صغير، متوسط، كبير'},
@@ -715,9 +736,7 @@ skills:[
 {id:'sq11',s:'ترتيب وفق معيارين',e:'تصنيف حسب الشكل ثم اللون'},
 {id:'sq12',s:'الانتقال بين قواعد التصنيف',e:'تصنيف حسب الشكل ثم الوظيفة'},
 {id:'sq13',s:'اكتشاف العلاقة غير المباشرة',e:'تحديد الرابط المشترك بين عدة أشياء'}]}]},
-{id:'s10',title:'القسم العاشر: المفاهيم الزمنية والوعي بالوقت',icon:'⏰',color:'#7c3aed',
-desc:'الهدف: تقييم فهم الطفل للزمن والتسلسل الزمني وتنظيم الأحداث.',
-skills:[
+{id:'s10',title:'القسم العاشر: المفاهيم الزمنية والوعي بالوقت',icon:'⏰',color:'#7c3aed',desc:'الهدف: تقييم فهم الطفل للزمن والتسلسل الزمني وتنظيم الأحداث.',skills:[
 {id:'tc',title:'المفاهيم الزمنية',items:[
 {id:'tc1',s:'صباح ومساء',e:'متى نستيقظ؟'},
 {id:'tc2',s:'نهار وليل',e:'متى تظهر الشمس؟'},
@@ -731,9 +750,7 @@ skills:[
 {id:'tc10',s:'قراءة الساعة',e:'تحديد الساعة الكاملة ثم النصف'},
 {id:'tc11',s:'تقدير الزمن',e:'توقع الوقت اللازم لإنهاء نشاط'},
 {id:'tc12',s:'تنظيم الأحداث زمنيا',e:'إعداد جدول يومي مرتب'}]}]},
-{id:'s11',title:'القسم الحادي عشر: التقليد والمحاكاة والتعلم بالملاحظة',icon:'🎭',color:'#059669',
-desc:'الهدف: قياس قدرة الطفل على التقليد والتعلم من خلال مراقبة الآخرين.',
-skills:[
+{id:'s11',title:'القسم الحادي عشر: التقليد والمحاكاة والتعلم بالملاحظة',icon:'🎭',color:'#059669',desc:'الهدف: قياس قدرة الطفل على التقليد والتعلم من خلال مراقبة الآخرين.',skills:[
 {id:'im',title:'التقليد والمحاكاة',items:[
 {id:'im1',s:'تقليد حركة واحدة',e:'رفع اليد'},
 {id:'im2',s:'تقليد حركتين',e:'تصفيق ثم رفع اليد'},
@@ -744,9 +761,7 @@ skills:[
 {id:'im7',s:'تقليد رسم شكل',e:'رسم دائرة بعد مشاهدة نموذج'},
 {id:'im8',s:'التعلم بالملاحظة',e:'مشاهدة طريقة تركيب لعبة ثم تنفيذها'},
 {id:'im9',s:'إعادة تنفيذ نشاط متعلم',e:'تقليد خطوات سبق عرضها'}]}]},
-{id:'s12',title:'القسم الثاني عشر: المهارات الحركية الدقيقة والتآزر البصري الحركي',icon:'✋',color:'#b45309',
-desc:'الهدف: تقييم المهارات الحركية الدقيقة والتآزر بين العين واليد.',
-skills:[
+{id:'s12',title:'القسم الثاني عشر: المهارات الحركية الدقيقة والتآزر البصري الحركي',icon:'✋',color:'#b45309',desc:'الهدف: تقييم المهارات الحركية الدقيقة والتآزر بين العين واليد.',skills:[
 {id:'fm',title:'المهارات الحركية الدقيقة',items:[
 {id:'fm1',s:'التقاط الأشياء الكبيرة',e:'التقاط كرة'},
 {id:'fm2',s:'التقاط الأشياء الصغيرة',e:'التقاط خرزة كبيرة'},
@@ -763,9 +778,7 @@ skills:[
 {id:'fm13',s:'التلوين داخل الحدود',e:'رسم منزل بعد إخفاء النموذج'},
 {id:'fm14',s:'رسم أشكال من الذاكرة',e:'تثبيت الورقة والقص باليد الأخرى'},
 {id:'fm15',s:'تنسيق اليدين',e:'استخدام طريقة التركيب مع لعبة مختلفة'}]}]},
-{id:'s13',title:'القسم الثالث عشر: المهارات الاجتماعية والتواصل الوظيفي',icon:'👥',color:'#0d9488',
-desc:'الهدف: تقييم قدرة الطفل على التفاعل الاجتماعي والتواصل الفعال.',
-skills:[
+{id:'s13',title:'القسم الثالث عشر: المهارات الاجتماعية والتواصل الوظيفي',icon:'👥',color:'#0d9488',desc:'الهدف: تقييم قدرة الطفل على التفاعل الاجتماعي والتواصل الفعال.',skills:[
 {id:'sc',title:'التواصل الوظيفي',items:[
 {id:'sc1',s:'التواصل البصري الوظيفي',e:'توجيه النظر أثناء التفاعل'},
 {id:'sc2',s:'الالتفات عند مناداته',e:'الالتفات عند مناداته'},
@@ -780,9 +793,7 @@ skills:[
 {id:'sc11',s:'حل الخلافات',e:'اقتراح طريقة لتبادل الألعاب'},
 {id:'sc12',s:'فهم المواقف الاجتماعية',e:'ماذا تفعل إذا سقط زميلك؟'},
 {id:'sc13',s:'فهم التلميحات البسيطة',e:'إدراك أن الشخص يحتاج للمساعدة من موقفه'}]}]},
-{id:'s14',title:'القسم الرابع عشر: مهارات الاستقلالية والتكيف الوظيفي',icon:'🎯',color:'#4f46e5',
-desc:'الهدف: قياس قدرة الطفل على الاعتماد على نفسه والتكيف مع البيئة.',
-skills:[
+{id:'s14',title:'القسم الرابع عشر: مهارات الاستقلالية والتكيف الوظيفي',icon:'🎯',color:'#4f46e5',desc:'الهدف: قياس قدرة الطفل على الاعتماد على نفسه والتكيف مع البيئة.',skills:[
 {id:'ind',title:'الاستقلالية والتكيف',items:[
 {id:'ind1',s:'تناول الطعام',e:'استخدام الملعقة'},
 {id:'ind2',s:'الشرب',e:'استخدام الكوب'},
@@ -797,7 +808,6 @@ skills:[
 {id:'ind11',s:'السلامة الشخصية',e:'عدم الابتعاد عن الممر'},
 {id:'ind12',s:'التعامل مع المواقف الطارئة',e:'طلب المساعدة عند الحاجة'}]}]}
 ];
-
 function renderSections(responses){
 const container=$('sectionsContainer');
 container.innerHTML=SECTIONS.map(sec=>{
@@ -832,11 +842,9 @@ return `<div class="sk ${ans?'answered':''}" id="sk-${it.id}">
 <button class="note-toggle" onclick="toggleNote('${it.id}')"><i class="fas fa-sticky-note"></i> ملاحظة ${r.notes?'✓':''}</button>
 <div class="note-row ${r.notes?'open':''}" id="nr-${it.id}">
 <textarea class="note-input" id="nt-${it.id}" placeholder="اكتبي ملاحظة..." onchange="setNote('${it.id}',this.value)">${esc(r.notes||'')}</textarea></div>
-</div>`}).join('')}</div></div>`}).join('')}</div></div>`}).join('')}
-
+</div>`}).join('')}</div></div>`}).join('')}</div></div>`}).join('');
+}
 function toggleNote(id){$('nr-'+id).classList.toggle('open');if($('nr-'+id).classList.contains('open'))$('nt-'+id).focus()}
-
-/* ===== زر التراجع لكل سؤال ===== */
 function undoResp(id,btn){
 if(!DB.assessments)DB.assessments={};
 if(!DB.assessments[currentStudentCode])DB.assessments[currentStudentCode]={responses:{}};
@@ -853,7 +861,6 @@ const noteToggle=sk.querySelector('.note-toggle');
 if(noteToggle)noteToggle.innerHTML='<i class="fas fa-sticky-note"></i> ملاحظة';
 saveDB();updateProgress();
 showToast('↩️ تم التراجع عن الإجابة')}
-
 function getRespObj(id){
 if(!DB.assessments)DB.assessments={};
 if(!DB.assessments[currentStudentCode])DB.assessments[currentStudentCode]={responses:{}};
@@ -866,13 +873,11 @@ const sk=btn.closest('.sk');sk.querySelectorAll('.resp-btn').forEach(b=>b.classL
 btn.classList.add('active');sk.classList.add('answered');saveDB();updateProgress()}
 function setNote(id,note){const r=getRespObj(id);r.notes=note;saveDB();
 const tg=document.querySelector(`#sk-${id} .note-toggle`);if(tg)tg.innerHTML=`<i class="fas fa-sticky-note"></i> ملاحظة ${note?'✓':''}`}
-
 function calcPct(responses){const total=SECTIONS.reduce((s,sec)=>s+sec.skills.reduce((ss,sk)=>ss+sk.items.length,0),0);
 const done=SECTIONS.reduce((s,sec)=>s+sec.skills.reduce((ss,sk)=>ss+sk.items.filter(it=>responses[it.id]&&responses[it.id].answer).length,0),0);
 return{done,total,pct:total?Math.round(done/total*100):0}}
 function updateProgress(){const a=DB.assessments[currentStudentCode]||{};const c=calcPct(a.responses||{});
 $('formProg').style.width=c.pct+'%';$('formProgText').textContent=c.done+' من '+c.total;$('formProgPct').textContent=c.pct+'%'}
-
 function saveAssessment(){if(!currentStudentCode)return;
 if(!DB.assessments)DB.assessments={};
 const prev=DB.assessments[currentStudentCode]||{};
@@ -884,10 +889,8 @@ final:{mastered:$('fin_mastered').value,assisted:$('fin_assisted').value,foundat
 updatedAt:new Date().toISOString(),updatedBy:currentUser?currentUser.name:'—'};
 saveDB();const c=calcPct(DB.assessments[currentStudentCode].responses);
 showToast('✅ تم الحفظ — نسبة الإنجاز: '+c.pct+'%')}
-
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2500)}
 function printAssessment(){document.querySelectorAll('.acc-head').forEach(h=>h.classList.add('open'));document.querySelectorAll('.acc-body').forEach(b=>b.classList.add('open'));setTimeout(()=>window.print(),300)}
-
 function renderParentAssessment(){
 const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
 const a=DB.assessments&&DB.assessments[code];
@@ -898,7 +901,6 @@ $('parentAssessment').innerHTML=`
 <div><div class="text-[10px] font-extrabold">تاريخ التقييم</div><div class="text-lg font-extrabold">${a.evalDate||'—'}</div></div>
 <div class="text-center"><div class="text-[10px] font-extrabold">نسبة الإنجاز</div><div class="text-2xl font-extrabold">${c.pct}%</div></div></div>
 <div class="prog-wrap mt-2" style="background:rgba(255,255,255,.4)"><div class="prog-fill" style="width:${c.pct}%;background:#78350f"></div></div></div>
-
 <div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--primary)">📊 ملخص الأداء حسب الأقسام</h4>
 <div class="space-y-2">${SECTIONS.map(sec=>{
 const total=sec.skills.reduce((s,sk)=>s+sk.items.length,0);
@@ -909,7 +911,6 @@ return `<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid v
 <div class="flex justify-between items-center mb-1.5"><div class="text-xs font-extrabold">${sec.icon} ${esc(sec.title)}</div><div class="text-[10px] font-bold" style="color:${pct>=70?'var(--emerald)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</div></div>
 <div class="prog-wrap" style="background:#eceafd"><div class="prog-fill" style="width:${pct}%;background:${pct>=70?'linear-gradient(90deg,#059669,#34d399)':pct>=40?'linear-gradient(90deg,#d97706,#fbbf24)':'linear-gradient(90deg,#dc2626,#f87171)'}"></div></div>
 <div class="text-[10px] text-gray-500 mt-1">✅ أتقن: ${yes} • 📝 مقيّم: ${done}/${total}</div></div>`}).join('')}</div></div>
-
 ${a.final?`<div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة</h4>
 <div class="space-y-2 text-xs">
 ${a.final.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> ${esc(a.final.mastered)}</div>`:''}
@@ -919,7 +920,6 @@ ${a.final.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b
 ${a.final.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--primary)">💡 توصيات:</b> ${esc(a.final.recommend)}</div>`:''}
 ${a.final.specialist?`<div class="text-[10px] text-gray-500 mt-2">👩‍⚕️ المشرف: ${esc(a.final.specialist)}</div>`:''}
 </div></div>`:''}
-
 <div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--violet)">📋 التفاصيل الكاملة</h4>
 <div class="space-y-3">${SECTIONS.map(sec=>{
 const items=[];sec.skills.forEach(sk=>sk.items.forEach(it=>{const r=a.responses&&a.responses[it.id];if(r&&r.answer)items.push({sk:sk.title,it,r})}));
@@ -929,13 +929,15 @@ return `<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid v
 ${items.map(({sk,it,r})=>{const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
 return `<div class="p-item"><div class="flex-1 min-w-0"><div class="text-xs font-bold truncate">${esc(it.s)}</div><div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>${r.notes?`<div class="text-[10px] text-gray-500 mt-0.5">📝 ${esc(r.notes)}</div>`:''}</div>
 <span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span></div>`}).join('')}</div>`}).join('')}</div></div>
-
 <div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
 <div class="text-3xl mb-1.5">💕</div>
 <div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(s.name)} بواسطة د.منى المصري</div>
 <div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy 🎨</div></div>`}
-
+(async()=>{
+DB = await loadDB();
 restoreSession();
+setupFirebaseListener();
+})();
 </script>
 </body>
 </html>
