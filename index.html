@@ -13,12 +13,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--amber-deep:#b45309;--emerald:#059669;--emerald-soft:#d7f5e9;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--surface:#ffffff;--line:#e6e3f5;--warm:#fff7ed;--scrim:rgba(30,20,70,.55);--rail-w:26px}
-*{font-family:'Cairo',sans-serif;box-sizing:border-box}
-html{scroll-behavior:smooth}
-html,body{overflow-x:hidden}
-body{margin:0;background:var(--bg);color:var(--ink)}
-body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-gradient(600px 400px at 85% -5%,rgba(124,58,237,.14),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(219,39,119,.10),transparent 60%),radial-gradient(600px 500px at 60% 110%,rgba(245,158,11,.12),transparent 60%),radial-gradient(500px 400px at 20% 80%,rgba(2,132,199,.08),transparent 60%)}
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
 .hidden-view{display:none!important}
 .fade-in{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -127,7 +124,7 @@ const thisMonth = () => today().slice(0, 7);
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ═══════════════════════════════════════════════════════
-   DEFAULT DATABASE — نفس البيانات الأصلية + الحساب الجديد
+   DEFAULT DATABASE — نفس البيانات الأصلية + الحسابات الجديدة
    ═══════════════════════════════════════════════════════ */
 function makeDefaultDB() {
   const cm = thisMonth(), y = new Date().getFullYear();
@@ -187,7 +184,7 @@ function makeDefaultDB() {
     systemLocked: false,
     users: [
       { id: 1, loginId: 'admin3@kimkim.com', password: '102030', role: 'admin', name: 'المدير', passwordChanged: true, status: 'active' },
-      { id: 2, loginId: 'em@kimkim.com', password: '102030', role: 'data_entry', name: 'مدير إدخال البيانات', passwordChanged: true, status: 'active' },
+      { id: 2, loginId: 'em@kimkim.com', password: '708090', role: 'data_entry', name: 'مدير إدخال البيانات', passwordChanged: true, status: 'active' },
       { id: 3, loginId: 'admin1@kimkim.com', password: '123456', role: 'admin', name: 'المدير القديم', passwordChanged: true, status: 'active' },
       { id: 4, loginId: 'emp1@kimkim.com', password: '123456', role: 'employee', name: 'الموظف', permissionLevel: 'full_employee', passwordChanged: true, status: 'active' }
     ],
@@ -232,6 +229,15 @@ async function loadDB() {
       if (val) {
         const d = makeDefaultDB();
         Object.keys(val).forEach(k => d[k] = val[k]);
+        
+        // 🔧 إصلاح: تحويل arrays من object إلى array (مشكلة Firebase)
+        const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
+        arrayFields.forEach(field => {
+          if(d[field] && !Array.isArray(d[field])){
+            d[field] = Object.values(d[field]);
+          }
+        });
+        
         DB = d;
         try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
         return d;
@@ -245,6 +251,15 @@ async function loadDB() {
       if (p.users && p.students) {
         const d = makeDefaultDB();
         Object.keys(p).forEach(k => d[k] = p[k]);
+        
+        // 🔧 نفس الإصلاح هنا
+        const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
+        arrayFields.forEach(field => {
+          if(d[field] && !Array.isArray(d[field])){
+            d[field] = Object.values(d[field]);
+          }
+        });
+        
         DB = d;
         return d;
       }
@@ -271,6 +286,15 @@ function setupFirebaseListener() {
       isRemoteUpdate = true;
       const d = makeDefaultDB();
       Object.keys(val).forEach(k => d[k] = val[k]);
+      
+      // 🔧 نفس الإصلاح هنا
+      const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
+      arrayFields.forEach(field => {
+        if(d[field] && !Array.isArray(d[field])){
+          d[field] = Object.values(d[field]);
+        }
+      });
+      
       DB = d;
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       isRemoteUpdate = false;
