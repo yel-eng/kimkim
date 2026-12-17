@@ -111,6 +111,9 @@ let fbDb = null;
 let isRemoteUpdate = false;
 try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); } catch(e) { console.warn('Firebase init failed', e); }
 
+/* ═══════════════════════════════════════════════════════
+   CONSTANTS & UTILS
+   ═══════════════════════════════════════════════════════ */
 const DB_KEY = 'kimkim_db_v5';
 const SES_KEY = 'kimkim_ses_v5';
 const $ = id => document.getElementById(id);
@@ -122,7 +125,7 @@ const shiftDays = n => { const d = new Date(); d.setDate(d.getDate() + n); retur
 const shiftMonths = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
 
 /* ═══════════════════════════════════════════════════════
-   DEFAULT DATABASE — نفس البيانات الأصلية + الحسابات الجديدة
+   DEFAULT DATABASE
    ═══════════════════════════════════════════════════════ */
 function makeDefaultDB() {
   const cm = thisMonth();
@@ -136,11 +139,11 @@ function makeDefaultDB() {
   const expenses = [], income = [];
   for (let i = 5; i >= 0; i--) {
     const m = shiftMonths(-i);
-    expenses.push({ id: uid() + i, date: m + '-01', desc: 'إيجار المقر — ' + m, category: 'إيجار', amount: 3000 });
-    expenses.push({ id: uid() + i + 50, date: m + '-06', desc: 'خامات وأنشطة الشهر', category: 'مواد تعليمية', amount: 700 + i * 60 });
-    expenses.push({ id: uid() + i + 90, date: m + '-12', desc: 'حملة فيسبوك وإنستجرام', category: 'تسويق وإعلانات', amount: 450 });
-    income.push({ id: uid() + i + 130, date: m + '-03', desc: 'اشتراكات ' + m, source: 'اشتراكات شهرية', amount: 41000 + i * 900 });
-    if (i % 2 === 0) income.push({ id: uid() + i + 170, date: m + '-18', desc: 'ورشة عمل فنية', source: 'ورش عمل', amount: 2600 });
+    expenses.push({ id: uid() + i, date: m + '-01', desc: 'إيجار المقر — ' + m, category: 'إيجار', amount: 3000, enteredBy: 'admin3@kimkim.com', enteredByName: 'المدير' });
+    expenses.push({ id: uid() + i + 50, date: m + '-06', desc: 'خامات وأنشطة الشهر', category: 'مواد تعليمية', amount: 700 + i * 60, enteredBy: 'em@kimkim.com', enteredByName: 'مدير إدخال البيانات' });
+    expenses.push({ id: uid() + i + 90, date: m + '-12', desc: 'حملة فيسبوك وإنستجرام', category: 'تسويق وإعلانات', amount: 450, enteredBy: 'admin3@kimkim.com', enteredByName: 'المدير' });
+    income.push({ id: uid() + i + 130, date: m + '-03', desc: 'اشتراكات ' + m, source: 'اشتراكات شهرية', amount: 41000 + i * 900, enteredBy: 'admin3@kimkim.com', enteredByName: 'المدير' });
+    if (i % 2 === 0) income.push({ id: uid() + i + 170, date: m + '-18', desc: 'ورشة عمل فنية', source: 'ورش عمل', amount: 2600, enteredBy: 'em@kimkim.com', enteredByName: 'مدير إدخال البيانات' });
   }
   return {
     systemLocked: false,
@@ -155,10 +158,10 @@ function makeDefaultDB() {
     expenses,
     income,
     invoices: [
-      { id: uid() + 30, type: 'كهرباء', month: cm, amount: 480, status: 'paid' },
-      { id: uid() + 31, type: 'إنترنت', month: cm, amount: 300, status: 'paid' },
-      { id: uid() + 32, type: 'مياه', month: cm, amount: 130, status: 'pending' },
-      { id: uid() + 33, type: 'غاز', month: cm, amount: 90, status: 'pending' }
+      { id: uid() + 30, type: 'كهرباء', month: cm, amount: 480, status: 'paid', enteredBy: 'admin3@kimkim.com', enteredByName: 'المدير' },
+      { id: uid() + 31, type: 'إنترنت', month: cm, amount: 300, status: 'paid', enteredBy: 'admin3@kimkim.com', enteredByName: 'المدير' },
+      { id: uid() + 32, type: 'مياه', month: cm, amount: 130, status: 'pending', enteredBy: 'em@kimkim.com', enteredByName: 'مدير إدخال البيانات' },
+      { id: uid() + 33, type: 'غاز', month: cm, amount: 90, status: 'pending', enteredBy: 'em@kimkim.com', enteredByName: 'مدير إدخال البيانات' }
     ],
     salaries: [
       { id: uid() + 40, name: 'معلمة فنون', role: 'معلمة فنون', amount: 3200 },
@@ -166,7 +169,7 @@ function makeDefaultDB() {
       { id: uid() + 42, name: 'مشرفة أنشطة', role: 'مشرفة أنشطة', amount: 2500 }
     ],
     partners: ['الشريك الأول', 'الشريك الثاني', 'الشريك الثالث'],
-    messages: [],
+    messages: [{ id: uid() + 60, from: 'أحمد محمد', studentCode: '1001', subject: 'شكراً على التقرير', body: 'التقرير اليومي مريح جداً، شكراً 💛', date: new Date().toISOString() }],
     payments: [],
     attendance: [],
     actionHistory: [],
@@ -176,7 +179,7 @@ function makeDefaultDB() {
 }
 
 /* ═══════════════════════════════════════════════════════
-   🔧 إصلاح مشكلة Firebase Arrays + إضافة الحسابات الناقصة
+   🔧 إصلاح مشكلة Firebase Arrays
    ═══════════════════════════════════════════════════════ */
 function fixFirebaseArrays(d) {
   const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners','notifications'];
@@ -191,6 +194,9 @@ function fixFirebaseArrays(d) {
   return d;
 }
 
+/* ═══════════════════════════════════════════════════════
+   🔧 إضافة الحسابات المطلوبة تلقائياً
+   ═══════════════════════════════════════════════════════ */
 function ensureRequiredAccounts(d) {
   const required = [
     { id: 1, loginId: 'admin3@kimkim.com', password: '102030', role: 'admin', name: 'المدير', passwordChanged: true, status: 'active' },
@@ -203,17 +209,14 @@ function ensureRequiredAccounts(d) {
       d.users.push(req);
       changed = true;
       console.log('✅ تم إضافة الحساب:', req.loginId);
-    } else {
-      // تأكد إن كلمة المرور صح
-      if (existing.password !== req.password) {
-        existing.password = req.password;
-        existing.role = req.role;
-        changed = true;
-        console.log('🔄 تم تحديث كلمة المرور لـ:', req.loginId);
-      }
+    } else if (existing.password !== req.password || existing.role !== req.role) {
+      existing.password = req.password;
+      existing.role = req.role;
+      existing.status = 'active';
+      changed = true;
+      console.log('🔄 تم تحديث الحساب:', req.loginId);
     }
   });
-  if (changed) saveDB();
   return d;
 }
 
@@ -232,8 +235,8 @@ async function loadDB() {
         Object.keys(val).forEach(k => d[k] = val[k]);
         fixFirebaseArrays(d);
         ensureRequiredAccounts(d);
+        try { localStorage.setItem(DB_KEY, JSON.stringify(d)); } catch(e) {}
         DB = d;
-        try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
         return d;
       }
     } catch(e) { console.warn('Firebase load failed', e); }
@@ -242,7 +245,7 @@ async function loadDB() {
   if (raw) {
     try {
       const p = JSON.parse(raw);
-      if (p.users) {
+      if (p.users && p.students) {
         const d = makeDefaultDB();
         Object.keys(p).forEach(k => d[k] = p[k]);
         fixFirebaseArrays(d);
@@ -262,6 +265,9 @@ function saveDB() {
   }
 }
 
+/* ═══════════════════════════════════════════════════════
+   FIREBASE LISTENER
+   ═══════════════════════════════════════════════════════ */
 function setupFirebaseListener() {
   if (!fbDb) return;
   fbDb.ref(DB_KEY).on('value', snap => {
@@ -288,11 +294,14 @@ function setupFirebaseListener() {
 }
 
 /* ═══════════════════════════════════════════════════════
-   SESSION
+   SESSION MANAGEMENT
    ═══════════════════════════════════════════════════════ */
 function saveSession(u) {
   localStorage.setItem(SES_KEY, JSON.stringify({
-    loginId: u.loginId, role: u.role, name: u.name, studentCode: u.studentCode || null
+    loginId: u.loginId,
+    role: u.role,
+    name: u.name,
+    studentCode: u.studentCode || null
   }));
 }
 
@@ -311,7 +320,7 @@ function restoreSession() {
 }
 
 /* ═══════════════════════════════════════════════════════
-   LOGIN
+   LOGIN SYSTEM
    ═══════════════════════════════════════════════════════ */
 function togglePass() {
   const i = $('loginPassword'), ic = $('passIcon');
@@ -332,15 +341,18 @@ function doLogin() {
   if (!id) return fail('⚠️ أدخلي البريد أو رقم الطالب');
   if (!pw) return fail('⚠️ أدخلي كلمة المرور');
 
+  // 🔒 Check system lock
   if (DB.systemLocked) {
     const adminUser = DB.users.find(u => u.loginId === id && u.role === 'admin');
     if (!adminUser) {
-      return fail('🔒 النظام مقفول حالياً — للأدمن فقط.');
+      return fail('🔒 النظام مقفول حالياً — للأدمن فقط. تواصلي مع الإدارة.');
     }
   }
 
+  // Find user
   let u = DB.users.find(x => x.loginId === id && x.password === pw);
 
+  // Parent login by student code
   if (!u) {
     const st = DB.students.find(s => s.code === id);
     if (st && pw === '123456') {
@@ -359,14 +371,21 @@ function doLogin() {
 }
 
 function enterSystem(u) {
-  if (u.role === 'parent') window.location.href = 'parent.html';
-  else if (u.role === 'data_entry') window.location.href = 'data-entry.html';
-  else window.location.href = 'admin.html';
+  if (u.role === 'parent') {
+    window.location.href = 'parent.html';
+  } else if (u.role === 'data_entry') {
+    window.location.href = 'data-entry.html';
+  } else {
+    window.location.href = 'admin.html';
+  }
 }
 
 $('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('loginId').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPassword').focus(); });
 
+/* ═══════════════════════════════════════════════════════
+   LOCK STATUS DISPLAY
+   ═══════════════════════════════════════════════════════ */
 function updateLockStatus() {
   const el = $('lockStatus');
   if (!el) return;
@@ -379,6 +398,9 @@ function updateLockStatus() {
   }
 }
 
+/* ═══════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════ */
 let toastT;
 function showToast(msg) {
   $('toastText').textContent = msg;
@@ -387,12 +409,15 @@ function showToast(msg) {
   toastT = setTimeout(() => $('toast').classList.remove('show'), 2800);
 }
 
+/* ═══════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════ */
 (async () => {
   DB = await loadDB();
   updateLockStatus();
   restoreSession();
   setupFirebaseListener();
-  console.log('✅ الحسابات المتاحة:', DB.users.map(u => u.loginId));
+  console.log('✅ الحسابات المتاحة:', DB.users.map(u => u.loginId + ' / ' + u.password));
 })();
 </script>
 </body>
