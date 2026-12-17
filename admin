@@ -1,0 +1,824 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <style>
+                body {
+                  background-color: white; /* Ensure the iframe has a white background */
+                }
+
+                
+              </style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM Academy — تسجيل الدخول</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
+.hidden-view{display:none!important}
+.fade-in{animation:fadeUp .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%);position:relative;overflow:hidden}
+.gradient-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(600px 400px at 85% -5%,rgba(251,191,36,.25),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(244,114,182,.25),transparent 60%),radial-gradient(600px 500px at 60% 110%,rgba(56,189,248,.2),transparent 60%)}
+.login-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.06)}}
+.field{width:100%;padding:.9rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfaff;outline:none;font-size:16px;transition:.2s}
+.field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
+.lbl{display:block;font-size:.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:.4rem}
+.btn{transition:.15s;cursor:pointer;border:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.btn-primary:hover{box-shadow:0 10px 24px rgba(219,39,119,.4);filter:brightness(1.06)}
+.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
+.pwd-field-wrap{position:relative}
+.pwd-toggle{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--ink-soft);cursor:pointer;font-size:.9rem;padding:.3rem}
+.conn-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap}
+.conn-badge.online{background:#dcfce7;color:#166534}
+.conn-badge.offline{background:#fee2e2;color:#991b1b}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:768px){.field{font-size:16px;padding:.95rem}.btn{min-height:48px}}
+</style>
+</head>
+<body>
+<div class="gradient-bg min-h-screen flex items-center justify-center p-4">
+<div class="login-orb" style="width:220px;height:220px;background:#fbbf24;top:8%;right:12%"></div>
+<div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
+<div class="login-orb" style="width:90px;height:90px;background:#38bdf8;top:55%;right:6%;animation-delay:-6s"></div>
+
+<div class="bg-white/95 backdrop-blur p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-md fade-in relative z-10">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">🎨</div>
+<h1 class="text-2xl font-extrabold" style="background:linear-gradient(90deg,var(--primary),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent">KIM KIM Academy</h1>
+<p class="text-gray-500 text-sm mt-1">نظام إدارة تطوير مهارات الأطفال</p>
+<div class="brand-badge mt-2">👩‍⚕️ بإشراف د.منى المصري</div>
+</div>
+
+<div class="rounded-xl p-3 mb-4 text-center text-sm font-bold" style="background:#eef2ff;color:var(--primary);border:1px solid #dfe3ff">
+<i class="fas fa-shield-alt ml-1"></i> أدخلي بياناتك للمتابعة
+</div>
+
+<div class="space-y-4">
+<div>
+<label class="lbl"><i class="fas fa-user ml-1" style="color:var(--violet)"></i> البريد الإلكتروني أو رقم الطالب</label>
+<input id="loginId" class="field" placeholder="admin3@kimkim.com" autocomplete="username">
+</div>
+
+<div>
+<label class="lbl"><i class="fas fa-lock ml-1" style="color:var(--violet)"></i> كلمة المرور</label>
+<div class="pwd-field-wrap">
+<input type="password" id="loginPassword" class="field pl-11" placeholder="••••••••" autocomplete="current-password">
+<button type="button" onclick="togglePass()" class="pwd-toggle"><i class="fas fa-eye" id="passIcon"></i></button>
+</div>
+</div>
+
+<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold">
+<i class="fas fa-exclamation-circle ml-1"></i><span id="loginErrorText"></span>
+</div>
+
+<button onclick="doLogin()" class="btn btn-primary w-full p-3.5 rounded-xl font-extrabold flex items-center justify-center gap-2 text-base">
+<i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+</button>
+</div>
+
+<div class="mt-3 flex items-center justify-center gap-2 text-xs text-gray-400">
+<span class="conn-badge offline" id="connBadge">🔴 أوفلاين</span>
+<span>•</span>
+<span id="lockStatus" class="font-bold" style="color:var(--emerald)">🔓 النظام مفتوح</span>
+</div>
+</div>
+</div>
+
+<div id="toast" class="toast"><i class="fas fa-check-circle ml-1" style="color:#34d399"></i><span id="toastText"></span></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCCTqma3m5vj4ig9_VhZDQML5A4fzu8uU0",
+  authDomain: "kimkim-a01dd.firebaseapp.com",
+  databaseURL: "https://kimkim-a01dd-default-rtdb.firebaseio.com",
+  projectId: "kimkim-a01dd",
+  storageBucket: "kimkim-a01dd.firebasestorage.app",
+  messagingSenderId: "813380733728",
+  appId: "1:813380733728:web:fa68809eda0c0a2aad6545",
+  measurementId: "G-TN8VN4CN1C"
+};
+
+let fbDb = null;
+let isRemoteUpdate = false;
+try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); } catch(e) { console.warn('Firebase init failed', e); }
+
+const DB_KEY = 'kimkim_db_v6';
+const SES_KEY = 'kimkim_ses_v6';
+const $ = id => document.getElementById(id);
+const uid = () => Date.now() + Math.floor(Math.random() * 1e5);
+const today = () => new Date().toISOString().slice(0, 10);
+
+function makeDefaultDB() {
+  return {
+    systemLocked: false,
+    users: [
+      { id: 1, loginId: 'admin3@kimkim.com', password: '102030', role: 'admin', name: 'المدير', passwordChanged: true, status: 'active' },
+      { id: 2, loginId: 'em@kimkim.com', password: '102030', role: 'data_entry', name: 'مدير إدخال البيانات', passwordChanged: true, status: 'active' }
+    ],
+    students: [],
+    assessments: {},
+    reports: [],
+    expenses: [],
+    income: [],
+    invoices: [],
+    salaries: [],
+    partners: [],
+    messages: [],
+    payments: [],
+    attendance: [],
+    actionHistory: [],
+    notifications: []
+  };
+}
+
+let DB = makeDefaultDB();
+
+async function loadDB() {
+  if (fbDb) {
+    try {
+      const snap = await fbDb.ref(DB_KEY).once('value');
+      const val = snap.val();
+      if (val) {
+        const d = makeDefaultDB();
+        Object.keys(val).forEach(k => d[k] = val[k]);
+        DB = d;
+        try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+        return d;
+      }
+    } catch(e) { console.warn('Firebase load failed', e); }
+  }
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      if (p.users && p.students) {
+        const d = makeDefaultDB();
+        Object.keys(p).forEach(k => d[k] = p[k]);
+        DB = d;
+        return d;
+      }
+    } catch(e) {}
+  }
+  return makeDefaultDB();
+}
+
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+  if (fbDb && !isRemoteUpdate) {
+    fbDb.ref(DB_KEY).set(DB).catch(err => console.warn('Firebase save error:', err));
+  }
+}
+
+function setupFirebaseListener() {
+  if (!fbDb) return;
+  fbDb.ref(DB_KEY).on('value', snap => {
+    const val = snap.val();
+    if (val && !isRemoteUpdate) {
+      isRemoteUpdate = true;
+      const d = makeDefaultDB();
+      Object.keys(val).forEach(k => d[k] = val[k]);
+      DB = d;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      isRemoteUpdate = false;
+      updateLockStatus();
+    }
+  });
+  fbDb.ref('.info/connected').on('value', snap => {
+    const badge = $('connBadge');
+    if (badge) {
+      badge.className = 'conn-badge ' + (snap.val() ? 'online' : 'offline');
+      badge.textContent = snap.val() ? '🟢 متصل' : '🔴 أوفلاين';
+    }
+  });
+}
+
+function saveSession(u) {
+  localStorage.setItem(SES_KEY, JSON.stringify({
+    loginId: u.loginId,
+    role: u.role,
+    name: u.name,
+    studentCode: u.studentCode || null
+  }));
+}
+
+function restoreSession() {
+  const raw = localStorage.getItem(SES_KEY);
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    let u = DB.users.find(x => x.loginId === s.loginId);
+    if (!u && s.role === 'parent') {
+      const st = DB.students.find(x => x.code === s.studentCode);
+      if (st) u = { loginId: st.code, role: 'parent', name: st.parent, studentCode: st.code };
+    }
+    if (u) enterSystem(u);
+  } catch(e) {}
+}
+
+function togglePass() {
+  const i = $('loginPassword'), ic = $('passIcon');
+  if (i.type === 'password') { i.type = 'text'; ic.className = 'fas fa-eye-slash'; }
+  else { i.type = 'password'; ic.className = 'fas fa-eye'; }
+}
+
+function doLogin() {
+  const id = $('loginId').value.trim();
+  const pw = $('loginPassword').value;
+  const err = $('loginError');
+
+  const fail = m => {
+    err.classList.remove('hidden-view');
+    $('loginErrorText').textContent = m;
+  };
+
+  if (!id) return fail('⚠️ أدخلي البريد أو رقم الطالب');
+  if (!pw) return fail('⚠️ أدخلي كلمة المرور');
+
+  if (DB.systemLocked) {
+    const adminUser = DB.users.find(u => u.loginId === id && u.role === 'admin');
+    if (!adminUser) {
+      return fail('🔒 النظام مقفول حالياً — للأدمن فقط. تواصلي مع الإدارة.');
+    }
+  }
+
+  let u = DB.users.find(x => x.loginId === id && x.password === pw);
+
+  if (!u) {
+    const st = DB.students.find(s => s.code === id);
+    if (st && pw === '123456') {
+      u = { loginId: st.code, role: 'parent', name: st.parent, studentCode: st.code };
+    }
+  }
+
+  if (!u) return fail('❌ بيانات الدخول غير صحيحة');
+  if (u.status === 'inactive') return fail('❌ هذا الحساب معطّل. تواصلي مع المدير.');
+
+  u.lastLogin = new Date().toISOString();
+  saveDB();
+  saveSession(u);
+  enterSystem(u);
+  showToast('أهلاً 👋 ' + u.name);
+}
+
+function enterSystem(u) {
+  if (u.role === 'parent') {
+    window.location.href = 'parent.html';
+  } else if (u.role === 'data_entry') {
+    window.location.href = 'data-entry.html';
+  } else {
+    window.location.href = 'admin.html';
+  }
+}
+
+$('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('loginId').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPassword').focus(); });
+
+function updateLockStatus() {
+  const el = $('lockStatus');
+  if (!el) return;
+  if (DB.systemLocked) {
+    el.textContent = '🔒 النظام مقفول';
+    el.style.color = 'var(--red)';
+  } else {
+    el.textContent = '🔓 النظام مفتوح';
+    el.style.color = 'var(--emerald)';
+  }
+}
+
+let toastT;
+function showToast(msg) {
+  $('toastText').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => $('toast').classList.remove('show'), 2800);
+}
+
+(async () => {
+  DB = await loadDB();
+  updateLockStatus();
+  restoreSession();
+  setupFirebaseListener();
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM Academy — لوحة تحكم الأدمن</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hidden-view{display:none!important}
+.fade-in{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.app-sidebar.open{transform:none}
+@media(min-width:1024px){.app-sidebar{transform:none}}
+.app-main{min-width:0}
+@media(min-width:1024px){.app-main{margin-right:17rem}}
+.side-link{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;padding:.72rem .9rem;border-radius:.85rem;font-size:.86rem;font-weight:700;color:#e9e4ff;border-right:4px solid transparent;transition:.2s;cursor:pointer;background:transparent;border-top:0;border-left:0;border-bottom:0}
+.side-link:hover{background:rgba(255,255,255,.12);padding-right:1.15rem}
+.side-link.active{background:rgba(255,255,255,.18);border-right-color:#fbbf24;color:#fff}
+.glass-header{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.btn{transition:.18s;cursor:pointer;border:none}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.field{width:100%;padding:.7rem .85rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;transition:.2s;outline:none}
+.field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-bottom:.35rem}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+thead th{background:#f6f4ff;color:var(--ink-soft);font-size:.72rem;font-weight:800;padding:.7rem .8rem;text-align:right;white-space:nowrap;border-bottom:2px solid var(--line)}
+tbody td{padding:.7rem .8rem;font-size:.83rem;border-top:1px solid #f0eefc;vertical-align:middle}
+tbody tr:hover{background:#faf8ff}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .65rem;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-card{background:#fff;border-radius:1.3rem;width:100%;box-shadow:0 30px 70px rgba(20,10,60,.45);max-height:90vh;overflow-y:auto;border-top:5px solid var(--violet);padding:1.5rem}
+.conn-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .65rem;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap}
+.conn-badge.online{background:#dcfce7;color:#166534}
+.conn-badge.offline{background:#fee2e2;color:#991b1b}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
+</style>
+</head>
+<body>
+<div id="adminView">
+<aside id="adminSidebar" class="app-sidebar">
+<div class="p-5 border-b border-white/10 flex items-center gap-3">
+<div class="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center text-2xl">🎨</div>
+<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة تحكم المدير</div></div>
+</div>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<div class="p-4 border-t border-white/10">
+<div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86">👑</div>
+<div class="min-w-0"><div class="text-sm font-extrabold truncate" id="adminName">—</div>
+<div class="text-[11px] text-indigo-200 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> حفظ تلقائي</div></div>
+</div>
+</div>
+</aside>
+<div class="app-main flex flex-col min-h-screen">
+<header class="glass-header sticky top-0 z-40 border-b" style="border-color:var(--line)">
+<div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
+<div class="flex items-center gap-3 min-w-0">
+<h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
+</div>
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="conn-badge offline" id="connBadge">🔴 أوفلاين</span>
+<button onclick="backupData()" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#e0f2fe;color:#075985" title="💾 نسخ احتياطي"><i class="fas fa-download"></i></button>
+<button onclick="logout()" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">خروج</span></button>
+</div>
+</div>
+</header>
+<main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
+<div id="tab-dashboard" class="admin-tab space-y-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="dashStats"></div>
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور</h3><div id="inboxAdmin" class="space-y-2"></div></div>
+</div>
+<div id="tab-students" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">👨‍🎓 إدارة الطلاب</h2>
+<button onclick="openStudentModal()" class="btn btn-primary px-4 py-2.5 rounded-xl text-sm font-bold"><i class="fas fa-plus ml-1"></i> إضافة طالب</button>
+</div>
+<div class="card overflow-hidden fade-in">
+<div class="p-4 border-b" style="border-color:var(--line)"><input id="studentSearch" oninput="renderStudents()" class="field" placeholder="🔍 ابحثي بالاسم أو الرقم..."></div>
+<div class="tbl-wrap"><table class="min-w-[680px]">
+<thead><tr><th>الرقم</th><th>الاسم</th><th>العمر</th><th>الفصل</th><th>ولي الأمر</th><th>الرسوم</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="studentsTable"></tbody></table></div>
+</div>
+</div>
+<div id="tab-accounts" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">👤 إدارة الحسابات</h2>
+<button onclick="openAccountModal()" class="btn btn-primary px-4 py-2.5 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة حساب</button>
+</div>
+<div class="card overflow-hidden fade-in">
+<div class="tbl-wrap"><table class="min-w-[760px]">
+<thead><tr><th>المستخدم</th><th>الاسم</th><th>الدور</th><th>الحالة</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="accountsTable"></tbody></table></div>
+</div>
+</div>
+</main>
+<footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy</footer>
+</div>
+</div>
+<div id="studentModal" class="modal hidden-view"><div class="modal-card max-w-md">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="studentModalTitle">➕ إضافة طالب</h3><button onclick="closeModal('studentModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editStudentId">
+<div><label class="lbl">اسم الطالب</label><input id="newStudentName" class="field"></div>
+<div><label class="lbl">العمر</label><input type="number" id="newStudentAge" class="field" min="2" max="12"></div>
+<div><label class="lbl">الفصل</label><select id="newStudentClass" class="field"><option>الفنون والإبداع</option><option>الموسيقى</option><option>الرياضة</option><option>اللغات</option><option>البرمجة</option></select></div>
+<div><label class="lbl">اسم ولي الأمر</label><input id="newStudentParent" class="field"></div>
+<div><label class="lbl">الرسوم الشهرية (ج.م)</label><input type="number" id="newStudentFees" class="field" value="500"></div>
+<button onclick="saveStudent()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button></div>
+</div></div>
+<div id="accountModal" class="modal hidden-view"><div class="modal-card max-w-md">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="accountModalTitle">➕ إضافة حساب</h3><button onclick="closeModal('accountModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="accEditId">
+<div><label class="lbl">المعرّف (بريد إلكتروني)</label><input id="accLoginId" class="field" placeholder="newadmin@kimkim.com"></div>
+<div><label class="lbl">الاسم الكامل</label><input id="accName" class="field"></div>
+<div><label class="lbl">الدور</label><select id="accRole" class="field">
+<option value="admin">👑 مدير (صلاحيات كاملة)</option>
+<option value="data_entry">📝 مدير إدخال البيانات</option>
+<option value="employee">👨‍🏫 موظف</option></select></div>
+<div><label class="lbl">الحالة</label><select id="accStatus" class="field"><option value="active">نشط ✅</option><option value="inactive">موقوف ⛔</option></select></div>
+<div><label class="lbl">كلمة المرور * (6 أحرف على الأقل)</label><input type="password" id="accPass" class="field"></div>
+<button onclick="saveAccount()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button></div>
+</div></div>
+<div id="toast" class="toast"><i class="fas fa-check-circle ml-1" style="color:#34d399"></i><span id="toastText"></span></div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCCTqma3m5vj4ig9_VhZDQML5A4fzu8uU0",
+  authDomain: "kimkim-a01dd.firebaseapp.com",
+  databaseURL: "https://kimkim-a01dd-default-rtdb.firebaseio.com",
+  projectId: "kimkim-a01dd",
+  storageBucket: "kimkim-a01dd.firebasestorage.app",
+  messagingSenderId: "813380733728",
+  appId: "1:813380733728:web:fa68809eda0c0a2aad6545",
+  measurementId: "G-TN8VN4CN1C"
+};
+
+let fbDb = null;
+let isRemoteUpdate = false;
+try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); } catch(e) { console.warn('Firebase init failed', e); }
+
+const DB_KEY = 'kimkim_db_v6';
+const SES_KEY = 'kimkim_ses_v6';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('ar-EG');
+const uid = () => Date.now() + Math.floor(Math.random() * 1e5);
+const clone = o => JSON.parse(JSON.stringify(o));
+const today = () => new Date().toISOString().slice(0, 10);
+
+let currentUser = null;
+let DB = {
+  systemLocked: false,
+  users: [
+    { id: 1, loginId: 'admin3@kimkim.com', password: '102030', role: 'admin', name: 'المدير', passwordChanged: true, status: 'active' },
+    { id: 2, loginId: 'em@kimkim.com', password: '102030', role: 'data_entry', name: 'مدير إدخال البيانات', passwordChanged: true, status: 'active' }
+  ],
+  students: [],
+  reports: [],
+  expenses: [],
+  income: [],
+  invoices: [],
+  salaries: [],
+  partners: [],
+  messages: [],
+  payments: [],
+  attendance: [],
+  actionHistory: [],
+  notifications: []
+};
+
+async function loadDB() {
+  if (fbDb) {
+    try {
+      const snap = await fbDb.ref(DB_KEY).once('value');
+      const val = snap.val();
+      if (val) {
+        const d = clone(DB);
+        Object.keys(val).forEach(k => d[k] = val[k]);
+        DB = d;
+        try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+        return d;
+      }
+    } catch(e) { console.warn('Firebase load failed', e); }
+  }
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      const d = clone(DB);
+      Object.keys(p).forEach(k => d[k] = p[k]);
+      DB = d;
+      return d;
+    } catch(e) {}
+  }
+  return DB;
+}
+
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+  if (fbDb && !isRemoteUpdate) {
+    fbDb.ref(DB_KEY).set(DB).catch(err => console.warn('Firebase save error:', err));
+  }
+}
+
+function setupFirebaseListener() {
+  if (!fbDb) return;
+  fbDb.ref(DB_KEY).on('value', snap => {
+    const val = snap.val();
+    if (val && !isRemoteUpdate) {
+      isRemoteUpdate = true;
+      const d = clone(DB);
+      Object.keys(val).forEach(k => d[k] = val[k]);
+      DB = d;
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      isRemoteUpdate = false;
+      if (currentUser) refreshAll();
+    }
+  });
+  fbDb.ref('.info/connected').on('value', snap => {
+    const badge = $('connBadge');
+    if (!badge) return;
+    if (snap.val() === true) { badge.className = 'conn-badge online'; badge.textContent = '🟢 متصل'; }
+    else { badge.className = 'conn-badge offline'; badge.textContent = '🔴 أوفلاين'; }
+  });
+}
+
+function saveSession(u) {
+  localStorage.setItem(SES_KEY, JSON.stringify({ loginId: u.loginId, role: u.role, name: u.name }));
+}
+
+function restoreSession() {
+  const raw = localStorage.getItem(SES_KEY);
+  if (!raw) return;
+  try {
+    const s = JSON.parse(raw);
+    let u = DB.users.find(x => x.loginId === s.loginId);
+    if (u) enterSystem(u);
+  } catch(e) {}
+}
+
+function enterSystem(u) {
+  currentUser = u;
+  $('adminName').textContent = u.name;
+  $('sidebarRole').textContent = 'لوحة تحكم المدير';
+  $('adminView').classList.remove('hidden-view');
+  buildMenu();
+  initAdmin();
+  const firstBtn = document.querySelector('#sidebarMenu .side-link');
+  if (firstBtn) showAdminTab('dashboard', firstBtn);
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem(SES_KEY);
+  window.location.href = 'login.html';
+}
+
+const TITLES = { dashboard: '📊 لوحة المعلومات', students: '👨‍🎓 إدارة الطلاب', accounts: '👥 إدارة الحسابات' };
+
+function buildMenu() {
+  const items = [['dashboard', 'fa-chart-line', 'لوحة المعلومات'], ['students', 'fa-user-graduate', 'الطلاب'], ['accounts', 'fa-users-cog', 'إدارة الحسابات']];
+  $('sidebarMenu').innerHTML = items.map(([k, i, l]) => `<button data-tab="${k}" onclick="showAdminTab('${k}',this)" class="side-link"><i class="fas ${i} w-5 text-center"></i> ${l}</button>`).join('');
+}
+
+function initAdmin() {
+  renderDashStats();
+  renderStudents();
+  renderAccounts();
+}
+
+function showAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden-view'));
+  $('tab-' + tab).classList.remove('hidden-view');
+  document.querySelectorAll('.side-link').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  $('pageTitle').textContent = TITLES[tab] || '';
+  if (tab === 'dashboard') renderDashStats();
+  if (tab === 'students') renderStudents();
+  if (tab === 'accounts') renderAccounts();
+}
+
+function statCard(icon, label, val, color) {
+  return `<div class="card p-4 flex items-center justify-between gap-2" style="border-right:5px solid ${color}">
+<div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">${label}</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:${color}">${val}</div></div>
+<div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background:${color}1c;color:${color}">${icon}</div></div>`;
+}
+
+function renderDashStats() {
+  const y = new Date().getFullYear();
+  const inc = DB.income.filter(i => i.date && i.date.startsWith(y)).reduce((s, i) => s + +i.amount, 0);
+  const ex = DB.expenses.filter(e => e.date && e.date.startsWith(y)).reduce((s, e) => s + +e.amount, 0);
+  const net = inc - ex;
+  $('dashStats').innerHTML = statCard('💵', 'إيرادات ' + y, fmt(inc) + ' ج.م', '#059669') + statCard('💸', 'مصروفات ' + y, fmt(ex) + ' ج.م', '#dc2626') + statCard('📊', 'صافي الربح', fmt(net) + ' ج.م', '#4f46e5') + statCard('👨‍🎓', 'عدد الطلاب', DB.students.length, '#7c3aed');
+  renderInbox();
+}
+
+function renderInbox() {
+  const l = [...DB.messages].reverse().slice(0, 8);
+  $('inboxAdmin').innerHTML = l.length ? l.map(m => `<div class="rounded-xl p-3 flex items-start gap-3" style="background:#fbfaff;border:1px solid var(--line)">
+<div class="w-9 h-9 rounded-full flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--sky),var(--violet))"><i class="fas fa-envelope text-xs"></i></div>
+<div class="min-w-0"><div class="text-sm font-extrabold">${esc(m.subject)} <span class="text-[10px] text-gray-400 font-bold">— ${esc(m.from)}</span></div>
+<div class="text-xs text-gray-500 mt-0.5">${esc(m.body)}</div></div></div>`).join('') : '<p class="text-xs text-gray-400">مفيش رسائل لسه</p>';
+}
+
+function renderStudents() {
+  const q = ($('studentSearch').value || '').toLowerCase();
+  const l = DB.students.filter(s => !q || s.name.toLowerCase().includes(q) || s.code.includes(q));
+  $('studentsTable').innerHTML = l.map(s => `<tr><td class="font-mono font-extrabold" style="color:var(--primary)">${s.code}</td><td class="font-bold">${esc(s.name)}</td><td>${s.age || '—'} سنين</td><td>${esc(s.class)}</td><td>${esc(s.parent)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(s.fees)} ج.م</td>
+<td class="text-center whitespace-nowrap"><button onclick="editStudent(${s.id})" class="btn w-8 h-8 rounded-lg" style="background:#e0f2fe;color:#075985" title="تعديل"><i class="fas fa-edit text-xs"></i></button> <button onclick="delStudent(${s.id})" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b" title="حذف"><i class="fas fa-trash text-xs"></i></button></td></tr>`).join('') || '<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش طلاب</td></tr>';
+}
+
+function openStudentModal() {
+  $('studentModalTitle').textContent = '➕ إضافة طالب';
+  $('editStudentId').value = '';
+  ['newStudentName', 'newStudentAge', 'newStudentParent'].forEach(i => $(i).value = '');
+  $('newStudentFees').value = 500;
+  openModal('studentModal');
+}
+
+function editStudent(id) {
+  const s = DB.students.find(x => x.id === id);
+  if (!s) return;
+  $('studentModalTitle').textContent = '✏️ تعديل طالب';
+  $('editStudentId').value = id;
+  $('newStudentName').value = s.name;
+  $('newStudentAge').value = s.age;
+  $('newStudentClass').value = s.class;
+  $('newStudentParent').value = s.parent;
+  $('newStudentFees').value = s.fees;
+  openModal('studentModal');
+}
+
+function saveStudent() {
+  const name = $('newStudentName').value.trim(), age = +$('newStudentAge').value, parent = $('newStudentParent').value.trim(), cls = $('newStudentClass').value, fees = +$('newStudentFees').value || 500, eid = $('editStudentId').value;
+  if (!name || !age || !parent) return showToast('⚠️ كمّلي الاسم والعمر وولي الأمر');
+  if (eid) {
+    const s = DB.students.find(x => x.id == eid);
+    Object.assign(s, { name, age, parent, class: cls, fees });
+    showToast('✅ اتعدل');
+  } else {
+    let n = 1001;
+    while (DB.students.some(s => s.code === String(n))) n++;
+    const s = { id: uid(), code: String(n), name, age, parent, class: cls, fees };
+    DB.students.push(s);
+    showToast('✅ اتضاف برقم ' + n);
+  }
+  saveDB();
+  closeModal('studentModal');
+  renderStudents();
+}
+
+function delStudent(id) {
+  if (!confirm('هل أنتِ متأكدة من حذف هذا الطالب؟')) return;
+  DB.students = DB.students.filter(x => x.id !== id);
+  saveDB();
+  renderStudents();
+  showToast('🗑️ اتحذف');
+}
+
+function renderAccounts() {
+  const list = DB.users;
+  $('accountsTable').innerHTML = list.map(u => {
+    const roleLabel = { admin: '👑 مدير', data_entry: '📝 مدير إدخال', employee: '👨‍🏫 موظف' }[u.role] || u.role;
+    const statusBadge = u.status === 'inactive' ? '<span class="chip" style="background:#fee2e2;color:#991b1b">معطّل</span>' : '<span class="chip" style="background:#dcfce7;color:#166534">نشط</span>';
+    return `<tr>
+<td class="font-mono font-extrabold" style="color:var(--primary)">${esc(u.loginId)}</td>
+<td class="font-bold">${esc(u.name || '—')}</td>
+<td>${roleLabel}</td>
+<td>${statusBadge}</td>
+<td class="text-center whitespace-nowrap">
+<button onclick="openAccountModal('${esc(u.loginId)}')" class="btn w-8 h-8 rounded-lg" style="background:#e0f2fe;color:#075985" title="تعديل"><i class="fas fa-edit text-xs"></i></button>
+${u.loginId !== currentUser.loginId ? `<button onclick="deleteAccount('${esc(u.loginId)}')" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b" title="حذف"><i class="fas fa-trash text-xs"></i></button>` : ''}
+</td>
+</tr>`;
+  }).join('') || '<tr><td colspan="5" class="text-center text-gray-400 py-8">مفيش حسابات</td></tr>';
+}
+
+function openAccountModal(loginId) {
+  const isEdit = !!loginId;
+  const u = isEdit ? DB.users.find(x => x.loginId === loginId) : null;
+  $('accountModalTitle').textContent = isEdit ? '✏️ تعديل حساب' : '➕ حساب جديد';
+  $('accEditId').value = loginId || '';
+  $('accLoginId').value = u ? u.loginId : '';
+  $('accLoginId').readOnly = isEdit;
+  $('accName').value = u ? u.name || '' : '';
+  $('accPass').value = '';
+  $('accRole').value = u ? u.role : 'admin';
+  $('accStatus').value = u ? u.status || 'active' : 'active';
+  openModal('accountModal');
+}
+
+function saveAccount() {
+  const loginId = $('accLoginId').value.trim();
+  const name = $('accName').value.trim();
+  const password = $('accPass').value;
+  const role = $('accRole').value;
+  const status = $('accStatus').value;
+  const editId = $('accEditId').value;
+  if (!loginId) return showToast('⚠️ اسم المستخدم مطلوب');
+  if (!name) return showToast('⚠️ الاسم مطلوب');
+  const dup = DB.users.find(u => u.loginId === loginId && u.loginId !== editId);
+  if (dup) return showToast('❌ اسم المستخدم موجود بالفعل');
+  if (editId) {
+    const u = DB.users.find(x => x.loginId === editId);
+    if (!u) return showToast('❌ الحساب غير موجود');
+    u.name = name;
+    if (password) {
+      if (password.length < 6) return showToast('❌ كلمة المرور 6 أحرف على الأقل');
+      u.password = password;
+    }
+    u.role = role;
+    u.status = status;
+    showToast('✅ تم التعديل');
+  } else {
+    if (!password) return showToast('⚠️ كلمة المرور مطلوبة');
+    if (password.length < 6) return showToast('❌ كلمة المرور 6 أحرف على الأقل');
+    const newU = { id: uid(), loginId, name, password, role, status, passwordChanged: false, createdAt: new Date().toISOString() };
+    DB.users.push(newU);
+    showToast('✅ تم إضافة الحساب');
+  }
+  saveDB();
+  closeModal('accountModal');
+  renderAccounts();
+}
+
+function deleteAccount(loginId) {
+  const u = DB.users.find(x => x.loginId === loginId);
+  if (!u) return;
+  if (u.loginId === currentUser.loginId) return showToast('❌ لا يمكن حذف حسابك');
+  if (!confirm('هل أنتِ متأكدة من حذف حساب ' + u.name + '؟')) return;
+  DB.users = DB.users.filter(x => x.loginId !== loginId);
+  saveDB();
+  renderAccounts();
+  showToast('🗑️ تم الحذف');
+}
+
+function openModal(id) { $(id).classList.remove('hidden-view'); }
+function closeModal(id) { $(id).classList.add('hidden-view'); }
+
+let toastT;
+function showToast(msg) {
+  $('toastText').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => $('toast').classList.remove('show'), 2800);
+}
+
+function backupData() {
+  const data = JSON.stringify(DB, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kimkim-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ تم تحميل النسخة الاحتياطية');
+}
+
+function refreshAll() {
+  renderDashStats();
+  renderStudents();
+  renderAccounts();
+}
+
+(async () => {
+  DB = await loadDB();
+  restoreSession();
+  setupFirebaseListener();
+})();
+</script>
+</body>
+</html>
+
+
+              <script>
+                                 localStorage.clear(); location.reload();
+   
+
+              </script>
+                        </body>
+                        </html>
+                    
