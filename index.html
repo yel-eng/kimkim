@@ -94,7 +94,7 @@ body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
 
 <script>
 /* ═══════════════════════════════════════════════════════
-   FIREBASE CONFIG — نفس الإعدادات في كل الصفحات
+   FIREBASE CONFIG
    ═══════════════════════════════════════════════════════ */
 const firebaseConfig = {
   apiKey: "AIzaSyCCTqma3m5vj4ig9_VhZDQML5A4fzu8uU0",
@@ -111,9 +111,6 @@ let fbDb = null;
 let isRemoteUpdate = false;
 try { firebase.initializeApp(firebaseConfig); fbDb = firebase.database(); } catch(e) { console.warn('Firebase init failed', e); }
 
-/* ═══════════════════════════════════════════════════════
-   CONSTANTS & UTILS
-   ═══════════════════════════════════════════════════════ */
 const DB_KEY = 'kimkim_db_v5';
 const SES_KEY = 'kimkim_ses_v5';
 const $ = id => document.getElementById(id);
@@ -121,13 +118,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const uid = () => Date.now() + Math.floor(Math.random() * 1e5);
 const today = () => new Date().toISOString().slice(0, 10);
 const thisMonth = () => today().slice(0, 7);
-const clone = o => JSON.parse(JSON.stringify(o));
+const shiftDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const shiftMonths = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); };
 
 /* ═══════════════════════════════════════════════════════
    DEFAULT DATABASE — نفس البيانات الأصلية + الحسابات الجديدة
    ═══════════════════════════════════════════════════════ */
 function makeDefaultDB() {
-  const cm = thisMonth(), y = new Date().getFullYear();
+  const cm = thisMonth();
   const students = [
     { id: 1, code: '1001', name: 'سارة أحمد', age: 6, class: 'الفنون والإبداع', parent: 'أحمد محمد', fees: 500 },
     { id: 2, code: '1002', name: 'عمر خالد', age: 7, class: 'الموسيقى', parent: 'خالد إبراهيم', fees: 550 },
@@ -144,42 +142,6 @@ function makeDefaultDB() {
     income.push({ id: uid() + i + 130, date: m + '-03', desc: 'اشتراكات ' + m, source: 'اشتراكات شهرية', amount: 41000 + i * 900 });
     if (i % 2 === 0) income.push({ id: uid() + i + 170, date: m + '-18', desc: 'ورشة عمل فنية', source: 'ورش عمل', amount: 2600 });
   }
-  const reports = [
-    { id: uid(), studentCode: '1001', studentName: 'سارة أحمد', date: today(), mood: 'happy', rating: 5,
-      psychology: { wakeup: 'great', confidence: 'high', teacher: 'excellent', notes: 'سألت عن ماما مرة واحدة بس وكمّلت لعب عادي 💛' },
-      education: { activity: 'حرف الألف + العد من 1 لـ 10', understanding: 'excellent', learned: 'كتبت حرف الألف 5 مرات وعدّت لحد 10 لوحدها', creative: 'لوحة ألوان مائية عن الشمس والبحر' },
-      skills: { motor: ['drawing', 'building'], social: ['sharing', 'helping'], new: 'مسك القلم بالطريقة الصحيحة' },
-      nutrition: { breakfast: 'all', lunch: 'most', water: 'good' },
-      health: { nap: 'good', bathroom: 'independent', notes: 'كل شيء تمام الحمد لله' },
-      teacherMessage: 'سارة كانت نجمة الفصل النهارده! ساعدت زميلتها في ترتيب الألوان وشاركت في كل الأنشطة بحماس. فخورة بيها جداً 💕', files: [] },
-    { id: uid() + 1, studentCode: '1001', studentName: 'سارة أحمد', date: shiftDays(-1), mood: 'excited', rating: 4,
-      psychology: { wakeup: 'good', confidence: 'medium', teacher: 'good', notes: '' },
-      education: { activity: 'قصة «الأرنب والسلحفاة»', understanding: 'good', learned: 'حكت نهاية القصة بطريقتها', creative: 'رسمت الأرنب بالقطن' },
-      skills: { motor: ['cutting'], social: ['playing'], new: 'القص على الخط المستقيم' },
-      nutrition: { breakfast: 'most', lunch: 'all', water: 'ok' },
-      health: { nap: 'short', bathroom: 'independent', notes: '' },
-      teacherMessage: 'يوم جميل! سارة حبت قصة النهارده وطلبت نعيدها تاني 😄', files: [] },
-    { id: uid() + 2, studentCode: '1002', studentName: 'عمر خالد', date: today(), mood: 'normal', rating: 4,
-      psychology: { wakeup: 'normal', confidence: 'medium', teacher: 'good', notes: 'هادئ الصبح وبعدين اندمج مع الجروب' },
-      education: { activity: 'إيقاعات بالطبلة + أغنية الحروف', understanding: 'good', learned: 'حفظ إيقاعين جداد', creative: 'تلوين الطبلة بألوان مبهجة' },
-      skills: { motor: ['running'], social: ['playing', 'leading'], new: 'قاد فقرة الإيقاع قدام أصحابه' },
-      nutrition: { breakfast: 'some', lunch: 'all', water: 'good' },
-      health: { nap: 'good', bathroom: 'helped', notes: '' },
-      teacherMessage: 'عمر قاد فقرة Musik النهارده 👏 بيكبر قدام عنينا!', files: [] }
-  ];
-  const payments = [
-    { id: uid() + 10, studentCode: '1001', month: cm, required: 500, paid: 200, status: 'partial', transactions: [{ amount: 200, method: 'فودافون كاش', date: shiftDays(-3), notes: 'دفعة أولى' }] },
-    { id: uid() + 11, studentCode: '1002', month: cm, required: 550, paid: 550, status: 'paid', transactions: [{ amount: 550, method: 'نقداً في الحضانة', date: shiftDays(-5), notes: '' }] },
-    { id: uid() + 12, studentCode: '1003', month: cm, required: 500, paid: 0, status: 'unpaid', transactions: [] },
-    { id: uid() + 13, studentCode: '1004', month: cm, required: 450, paid: 500, status: 'overpaid', transactions: [{ amount: 500, method: 'إنستاباي', date: shiftDays(-2), notes: 'دفع زيادة 50 للشهر الجاي' }] },
-    { id: uid() + 14, studentCode: '1005', month: cm, required: 600, paid: 300, status: 'partial', transactions: [{ amount: 300, method: 'فوري', date: shiftDays(-1), notes: '' }] }
-  ];
-  const attendance = [
-    { id: uid() + 20, studentCode: '1001', date: today(), status: 'present', notes: '' },
-    { id: uid() + 21, studentCode: '1002', date: today(), status: 'present', notes: '' },
-    { id: uid() + 22, studentCode: '1003', date: today(), status: 'late', notes: 'وصل 9:20 — زحمة' },
-    { id: uid() + 23, studentCode: '1004', date: today(), status: 'absent', notes: 'إجازة مرضية بإبلاغ الأم' }
-  ];
   return {
     systemLocked: false,
     users: [
@@ -189,7 +151,7 @@ function makeDefaultDB() {
       { id: 4, loginId: 'emp1@kimkim.com', password: '123456', role: 'employee', name: 'الموظف', permissionLevel: 'full_employee', passwordChanged: true, status: 'active' }
     ],
     students,
-    reports,
+    reports: [],
     expenses,
     income,
     invoices: [
@@ -204,17 +166,56 @@ function makeDefaultDB() {
       { id: uid() + 42, name: 'مشرفة أنشطة', role: 'مشرفة أنشطة', amount: 2500 }
     ],
     partners: ['الشريك الأول', 'الشريك الثاني', 'الشريك الثالث'],
-    messages: [{ id: uid() + 60, from: 'أحمد محمد', studentCode: '1001', subject: 'شكراً على التقرير', body: 'التقرير اليومي مريح جداً، شكراً 💛', date: new Date().toISOString() }],
-    payments,
-    attendance,
+    messages: [],
+    payments: [],
+    attendance: [],
     actionHistory: [],
     assessments: {},
     notifications: []
   };
 }
 
-function shiftDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-function shiftMonths(n) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 7); }
+/* ═══════════════════════════════════════════════════════
+   🔧 إصلاح مشكلة Firebase Arrays + إضافة الحسابات الناقصة
+   ═══════════════════════════════════════════════════════ */
+function fixFirebaseArrays(d) {
+  const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners','notifications'];
+  arrayFields.forEach(field => {
+    if (d[field] && !Array.isArray(d[field])) {
+      d[field] = Object.values(d[field]);
+    }
+    if (!Array.isArray(d[field])) {
+      d[field] = [];
+    }
+  });
+  return d;
+}
+
+function ensureRequiredAccounts(d) {
+  const required = [
+    { id: 1, loginId: 'admin3@kimkim.com', password: '102030', role: 'admin', name: 'المدير', passwordChanged: true, status: 'active' },
+    { id: 2, loginId: 'em@kimkim.com', password: '708090', role: 'data_entry', name: 'مدير إدخال البيانات', passwordChanged: true, status: 'active' }
+  ];
+  let changed = false;
+  required.forEach(req => {
+    const existing = d.users.find(u => u.loginId === req.loginId);
+    if (!existing) {
+      d.users.push(req);
+      changed = true;
+      console.log('✅ تم إضافة الحساب:', req.loginId);
+    } else {
+      // تأكد إن كلمة المرور صح
+      if (existing.password !== req.password) {
+        existing.password = req.password;
+        existing.role = req.role;
+        changed = true;
+        console.log('🔄 تم تحديث كلمة المرور لـ:', req.loginId);
+      }
+    }
+  });
+  if (changed) saveDB();
+  return d;
+}
 
 /* ═══════════════════════════════════════════════════════
    DATABASE LOAD/SAVE
@@ -229,15 +230,8 @@ async function loadDB() {
       if (val) {
         const d = makeDefaultDB();
         Object.keys(val).forEach(k => d[k] = val[k]);
-        
-        // 🔧 إصلاح: تحويل arrays من object إلى array (مشكلة Firebase)
-        const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
-        arrayFields.forEach(field => {
-          if(d[field] && !Array.isArray(d[field])){
-            d[field] = Object.values(d[field]);
-          }
-        });
-        
+        fixFirebaseArrays(d);
+        ensureRequiredAccounts(d);
         DB = d;
         try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
         return d;
@@ -248,18 +242,11 @@ async function loadDB() {
   if (raw) {
     try {
       const p = JSON.parse(raw);
-      if (p.users && p.students) {
+      if (p.users) {
         const d = makeDefaultDB();
         Object.keys(p).forEach(k => d[k] = p[k]);
-        
-        // 🔧 نفس الإصلاح هنا
-        const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
-        arrayFields.forEach(field => {
-          if(d[field] && !Array.isArray(d[field])){
-            d[field] = Object.values(d[field]);
-          }
-        });
-        
+        fixFirebaseArrays(d);
+        ensureRequiredAccounts(d);
         DB = d;
         return d;
       }
@@ -275,9 +262,6 @@ function saveDB() {
   }
 }
 
-/* ═══════════════════════════════════════════════════════
-   FIREBASE LISTENER
-   ═══════════════════════════════════════════════════════ */
 function setupFirebaseListener() {
   if (!fbDb) return;
   fbDb.ref(DB_KEY).on('value', snap => {
@@ -286,15 +270,8 @@ function setupFirebaseListener() {
       isRemoteUpdate = true;
       const d = makeDefaultDB();
       Object.keys(val).forEach(k => d[k] = val[k]);
-      
-      // 🔧 نفس الإصلاح هنا
-      const arrayFields = ['users','students','reports','expenses','income','invoices','salaries','payments','attendance','messages','actionHistory','partners'];
-      arrayFields.forEach(field => {
-        if(d[field] && !Array.isArray(d[field])){
-          d[field] = Object.values(d[field]);
-        }
-      });
-      
+      fixFirebaseArrays(d);
+      ensureRequiredAccounts(d);
       DB = d;
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       isRemoteUpdate = false;
@@ -311,14 +288,11 @@ function setupFirebaseListener() {
 }
 
 /* ═══════════════════════════════════════════════════════
-   SESSION MANAGEMENT
+   SESSION
    ═══════════════════════════════════════════════════════ */
 function saveSession(u) {
   localStorage.setItem(SES_KEY, JSON.stringify({
-    loginId: u.loginId,
-    role: u.role,
-    name: u.name,
-    studentCode: u.studentCode || null
+    loginId: u.loginId, role: u.role, name: u.name, studentCode: u.studentCode || null
   }));
 }
 
@@ -337,7 +311,7 @@ function restoreSession() {
 }
 
 /* ═══════════════════════════════════════════════════════
-   LOGIN SYSTEM
+   LOGIN
    ═══════════════════════════════════════════════════════ */
 function togglePass() {
   const i = $('loginPassword'), ic = $('passIcon');
@@ -358,18 +332,15 @@ function doLogin() {
   if (!id) return fail('⚠️ أدخلي البريد أو رقم الطالب');
   if (!pw) return fail('⚠️ أدخلي كلمة المرور');
 
-  // 🔒 Check system lock
   if (DB.systemLocked) {
     const adminUser = DB.users.find(u => u.loginId === id && u.role === 'admin');
     if (!adminUser) {
-      return fail('🔒 النظام مقفول حالياً — للأدمن فقط. تواصلي مع الإدارة.');
+      return fail('🔒 النظام مقفول حالياً — للأدمن فقط.');
     }
   }
 
-  // Find user
   let u = DB.users.find(x => x.loginId === id && x.password === pw);
 
-  // Parent login by student code
   if (!u) {
     const st = DB.students.find(s => s.code === id);
     if (st && pw === '123456') {
@@ -383,26 +354,19 @@ function doLogin() {
   u.lastLogin = new Date().toISOString();
   saveDB();
   saveSession(u);
-  enterSystem(u);
   showToast('أهلاً 👋 ' + u.name);
+  setTimeout(() => enterSystem(u), 400);
 }
 
 function enterSystem(u) {
-  if (u.role === 'parent') {
-    window.location.href = 'parent.html';
-  } else if (u.role === 'data_entry') {
-    window.location.href = 'data-entry.html';
-  } else {
-    window.location.href = 'admin.html';
-  }
+  if (u.role === 'parent') window.location.href = 'parent.html';
+  else if (u.role === 'data_entry') window.location.href = 'data-entry.html';
+  else window.location.href = 'admin.html';
 }
 
 $('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
 $('loginId').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPassword').focus(); });
 
-/* ═══════════════════════════════════════════════════════
-   LOCK STATUS DISPLAY
-   ═══════════════════════════════════════════════════════ */
 function updateLockStatus() {
   const el = $('lockStatus');
   if (!el) return;
@@ -415,9 +379,6 @@ function updateLockStatus() {
   }
 }
 
-/* ═══════════════════════════════════════════════════════
-   TOAST
-   ═══════════════════════════════════════════════════════ */
 let toastT;
 function showToast(msg) {
   $('toastText').textContent = msg;
@@ -426,14 +387,12 @@ function showToast(msg) {
   toastT = setTimeout(() => $('toast').classList.remove('show'), 2800);
 }
 
-/* ═══════════════════════════════════════════════════════
-   INIT
-   ═══════════════════════════════════════════════════════ */
 (async () => {
   DB = await loadDB();
   updateLockStatus();
   restoreSession();
   setupFirebaseListener();
+  console.log('✅ الحسابات المتاحة:', DB.users.map(u => u.loginId));
 })();
 </script>
 </body>
