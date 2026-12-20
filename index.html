@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM Academy — نظام الإدارة المتكامل</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="kimkim-config.js"></script>
+<style>
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--amber-deep:#b45309;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--surface:#ffffff;--line:#e6e3f5;--scrim:rgba(30,20,70,.55)}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hidden-view{display:none!important}
+.fade-in{animation:fadeUp .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#eceafd}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--primary),var(--violet));border-radius:8px;border:2px solid #eceafd}
+#rail{position:fixed;left:8px;top:74px;bottom:14px;width:26px;z-index:70;display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none}
+#rail .rail-btn{width:26px;height:26px;border-radius:50%;border:2px solid var(--primary);background:#fff;color:var(--primary);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.2s;box-shadow:0 3px 10px rgba(79,70,229,.25);flex-shrink:0}
+#rail .rail-btn:hover{background:var(--primary);color:#fff;transform:scale(1.12)}
+#railTrack{position:relative;flex:1;width:12px;border-radius:8px;background:repeating-linear-gradient(to bottom,rgba(79,70,237,.28) 0 1px,transparent 1px 10px),linear-gradient(180deg,#e7e4fb,#efe9fb);border:1px solid #d9d4f5;cursor:pointer;touch-action:none}
+#railThumb{position:absolute;left:50%;transform:translateX(-50%);width:16px;min-height:38px;border-radius:9px;cursor:grab;touch-action:none;background:linear-gradient(180deg,var(--primary),var(--violet) 60%,var(--magenta));box-shadow:0 4px 14px rgba(124,58,237,.5)}
+#railPct{position:fixed;left:42px;background:var(--ink);color:#ffd76a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;z-index:71;opacity:0;transition:opacity .25s;pointer-events:none}
+#railPct.show{opacity:1}
+#progressBar{position:fixed;top:0;right:0;height:4px;width:0;z-index:90;background:linear-gradient(90deg,var(--amber),var(--magenta),var(--violet))}
+#toTop{position:fixed;left:46px;bottom:20px;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;z-index:69;color:#fff;font-size:16px;background:linear-gradient(135deg,var(--amber),var(--magenta));box-shadow:0 6px 18px rgba(219,39,119,.45);opacity:0;pointer-events:none;transition:.3s;transform:translateY(10px)}
+#toTop.show{opacity:1;pointer-events:auto;transform:none}
+@media(max-width:640px){#rail{left:4px;top:64px}#railPct{left:34px}#toTop{left:36px;bottom:14px;width:40px;height:40px}}
+.app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+.app-sidebar.open{transform:none}
+@media(min-width:1024px){.app-sidebar{transform:none}}
+.app-main{min-width:0}
+@media(min-width:1024px){.app-main{margin-right:17rem}}
+.side-link{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;padding:.72rem .9rem;border-radius:.85rem;font-size:.86rem;font-weight:700;color:#e9e4ff;border-right:4px solid transparent;transition:.2s;cursor:pointer;background:transparent;border-top:0;border-left:0;border-bottom:0}
+.side-link:hover{background:rgba(255,255,255,.12);padding-right:1.15rem}
+.side-link.active{background:rgba(255,255,255,.18);border-right-color:#fbbf24;color:#fff}
+.glass-header{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.card-hover{transition:.25s}
+.card-hover:hover{transform:translateY(-3px);box-shadow:0 14px 30px -10px rgba(79,70,229,.22)}
+.btn{transition:.18s;cursor:pointer;border:none;font-family:inherit}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.btn-primary:hover{box-shadow:0 10px 24px rgba(219,39,119,.4);filter:brightness(1.06)}
+input,select,textarea{font-size:15px;color:var(--ink);font-family:inherit}
+.field{width:100%;padding:.7rem .85rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;transition:.2s;outline:none}
+.field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-bottom:.35rem}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+thead th{background:#f6f4ff;color:var(--ink-soft);font-size:.72rem;font-weight:800;padding:.7rem .8rem;text-align:right;white-space:nowrap;border-bottom:2px solid var(--line)}
+tbody td{padding:.7rem .8rem;font-size:.83rem;border-top:1px solid #f0eefc;vertical-align:middle}
+tbody tr{transition:.15s}
+tbody tr:hover{background:#faf8ff}
+.chip{display:inline-flex;align-items:center;gap:.3rem;padding:.22rem .65rem;border-radius:99px;font-size:.7rem;font-weight:800;white-space:nowrap}
+.modal{position:fixed;inset:0;z-index:80;background:var(--scrim);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal-card{background:#fff;border-radius:1.3rem;width:100%;box-shadow:0 30px 70px rgba(20,10,60,.45);max-height:90vh;overflow-y:auto;border-top:5px solid var(--violet)}
+.tab-btn{border:2px solid var(--line);background:#fff;color:var(--ink-soft);font-weight:800;font-size:.8rem;padding:.55rem 1.05rem;border-radius:.9rem;white-space:nowrap;cursor:pointer;transition:.2s;font-family:inherit}
+.tab-btn:hover{border-color:var(--violet);color:var(--violet)}
+.tab-btn.active{background:linear-gradient(100deg,var(--primary),var(--violet));border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(124,58,237,.35)}
+.stat-ico{width:46px;height:46px;border-radius:.9rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.login-orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-24px) scale(1.06)}}
+.report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
+.report-hero::before{content:'⭐';position:absolute;top:-26px;left:-14px;font-size:120px;opacity:.16;transform:rotate(-14deg)}
+.report-hero::after{content:'🌟';position:absolute;bottom:-34px;right:-14px;font-size:110px;opacity:.16;transform:rotate(18deg)}
+.mood-emoji{font-size:3.6rem;line-height:1;animation:bounce 2.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.msg-bubble{position:relative;background:linear-gradient(120deg,#eef2ff,#fce7f3);border:1px solid #e0d7fb;border-radius:1.1rem;padding:1rem 1.2rem}
+.msg-bubble::before{content:'';position:absolute;top:16px;right:-9px;border:9px solid transparent;border-left-color:#f3e2f7}
+.progress-bar{height:10px;border-radius:99px;background:#eceafd;overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.pf-paid{background:linear-gradient(90deg,#059669,#34d399)}.pf-partial{background:linear-gradient(90deg,#d97706,#fbbf24)}.pf-unpaid{background:linear-gradient(90deg,#dc2626,#f87171)}.pf-overpaid{background:linear-gradient(90deg,#0284c7,#38bdf8)}
+.pay-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .8rem;border-radius:99px;font-size:.72rem;font-weight:800;border:1.5px solid}
+.pc-paid{background:#dcfce7;color:#166534;border-color:#86efac}.pc-partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}.pc-unpaid{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.pc-overpaid{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+.att-btn{border:2px solid var(--line);background:#fbfaff;border-radius:.7rem;padding:.4rem .7rem;font-size:.75rem;font-weight:800;cursor:pointer;transition:.15s;color:var(--ink-soft);font-family:inherit}
+.att-btn:hover{transform:translateY(-2px)}
+.att-btn.on-present{background:#dcfce7;border-color:#059669;color:#166534}
+.att-btn.on-absent{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.att-btn.on-late{background:#fef3c7;border-color:#d97706;color:#92400e}
+.form-section{background:#fff;border:2px solid var(--line);border-radius:1.1rem;padding:1.2rem;transition:.25s}
+.form-section:hover{border-color:#c9bef7;box-shadow:0 8px 22px -8px rgba(124,58,237,.18)}
+.fs-title{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1rem;margin-bottom:.9rem}
+.fs-num{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.check-item{display:flex;align-items:center;gap:.5rem;background:#f8f6ff;border:1.5px solid var(--line);border-radius:.7rem;padding:.45rem .65rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s}
+.check-item:hover{border-color:var(--violet);background:#f1ecff}
+.check-item input{width:17px;height:17px;accent-color:var(--violet);cursor:pointer}
+.drop-zone{border:2.5px dashed #c9bef7;border-radius:1rem;padding:1.8rem 1rem;text-align:center;cursor:pointer;transition:.25s;background:#fbfaff}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--magenta);background:#fdf2f8;transform:scale(1.01)}
+.file-card{position:relative;border:2px solid var(--line);border-radius:.9rem;overflow:hidden;background:#fff}
+.file-card .media{aspect-ratio:16/10;background:#1e1b4b}
+.file-card img,.file-card video{width:100%;height:100%;object-fit:cover;display:block}
+.star-btn{background:none;border:none;font-size:1.9rem;cursor:pointer;transition:.15s;filter:grayscale(0)}
+.star-btn:hover{transform:scale(1.25) rotate(-8deg)}
+.history-panel{position:fixed;top:0;left:0;bottom:0;width:360px;max-width:92vw;background:#fff;z-index:85;transform:translateX(-100%);transition:transform .3s cubic-bezier(.2,.7,.3,1);box-shadow:8px 0 30px rgba(20,10,60,.3);display:flex;flex-direction:column}
+.history-panel.open{transform:none}
+.hist-item{display:flex;gap:.7rem;padding:.75rem;border-radius:.8rem;border:1px solid transparent;transition:.15s}
+.hist-item:hover{background:#faf8ff;border-color:var(--line)}
+.undo-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:1rem;z-index:95;display:flex;align-items:center;gap:.8rem;font-size:.82rem;font-weight:700;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
+.undo-toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.acc-head{display:flex;align-items:center;gap:.7rem;padding:1rem;cursor:pointer;user-select:none;transition:.2s}
+.acc-head:active{background:#faf8ff}
+.acc-ico{width:38px;height:38px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0}
+.acc-title{flex:1;min-width:0;font-weight:800;font-size:.95rem}
+.acc-sub{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:.1rem}
+.acc-badge{background:#eef2ff;color:var(--primary);font-size:.7rem;font-weight:800;padding:.25rem .6rem;border-radius:99px;white-space:nowrap}
+.acc-badge.done{background:#dcfce7;color:#166534}
+.acc-chev{color:#a8a3c7;font-size:.9rem;transition:transform .25s}
+.acc-body{display:none;padding:0 1rem 1rem;overflow:hidden}
+.acc-body.open{display:block;animation:fadeUp .3s ease both}
+.acc-head.open .acc-chev{transform:rotate(-90deg)}
+.p-item{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.75rem .9rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.p-tag{padding:.25rem .7rem;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}
+@media print{#rail,#toTop,#progressBar,.app-sidebar,header,.no-print{display:none!important}.app-main{margin:0!important}}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.acc-head{padding:1.1rem}}
+</style>
+</head>
+<body>
+<div id="progressBar"></div>
+<div id="rail" aria-label="مسطرة التمرير">
+<button class="rail-btn" id="railUp" title="أعلى"><i class="fas fa-chevron-up"></i></button>
+<div id="railTrack"><div id="railThumb" title="اسحبني لتحريك الصفحة"></div></div>
+<button class="rail-btn" id="railDown" title="أسفل"><i class="fas fa-chevron-down"></i></button>
+</div>
+<div id="railPct">0%</div>
+<button id="toTop" title="العودة للأعلى"><i class="fas fa-arrow-up"></i></button>
+<div id="historyPanel" class="history-panel">
+<div class="p-4 border-b flex items-center justify-between" style="border-color:var(--line)">
+<h3 class="font-extrabold flex items-center gap-2"><i class="fas fa-history" style="color:var(--violet)"></i> سجل الإجراءات</h3>
+<div class="flex gap-1">
+<button onclick="clearHistory()" class="btn text-red-500 hover:bg-red-50 w-9 h-9 rounded-lg" title="مسح السجل"><i class="fas fa-trash"></i></button>
+<button onclick="toggleHistory()" class="btn text-gray-400 hover:text-gray-700 w-9 h-9 rounded-lg"><i class="fas fa-times"></i></button>
+</div>
+</div>
+<div class="p-3 overflow-y-auto flex-1" id="historyList"></div>
+<div class="p-3 border-t text-[11px] text-gray-400" style="border-color:var(--line)">Ctrl+Z تراجع • Ctrl+Y إعادة</div>
+</div>
+<div id="historyBackdrop" class="hidden-view fixed inset-0 z-[84]" style="background:rgba(30,20,70,.35)" onclick="toggleHistory()"></div>
+
+<!-- LOGIN -->
+<div id="loginView" class="min-h-screen gradient-login relative flex items-center justify-center p-4 overflow-hidden">
+<div class="login-orb" style="width:220px;height:220px;background:#fbbf24;top:8%;right:12%"></div>
+<div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
+<div class="login-orb" style="width:90px;height:90px;background:#38bdf8;top:55%;right:6%;animation-delay:-6s"></div>
+<div class="bg-white/95 backdrop-blur p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-md fade-in relative">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">🎨</div>
+<h1 class="text-2xl font-extrabold" style="background:linear-gradient(90deg,var(--primary),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent">KIM KIM Academy</h1>
+<p class="text-gray-500 text-sm mt-1">نظام إدارة تطوير مهارات الأطفال</p>
+<p class="text-[10px] text-emerald-600 mt-1 font-bold">☁️ متصل بالسحابة — Firebase + Cloudinary</p>
+</div>
+<div class="space-y-4">
+<div><label class="lbl"><i class="fas fa-user ml-1" style="color:var(--violet)"></i> البريد الإلكتروني أو رقم الطالب</label>
+<input id="loginId" class="field" placeholder="admin1@kimkim.com أو 1001" autocomplete="username"></div>
+<div><label class="lbl"><i class="fas fa-lock ml-1" style="color:var(--violet)"></i> كلمة المرور</label>
+<div class="relative"><input type="password" id="loginPassword" class="field pl-11" placeholder="••••••••" autocomplete="current-password">
+<button type="button" onclick="togglePass()" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn"><i class="fas fa-eye" id="passIcon"></i></button></div></div>
+<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"><i class="fas fa-exclamation-circle ml-1"></i><span id="loginErrorText"></span></div>
+<button onclick="doLogin()" class="btn btn-primary w-full p-3.5 rounded-xl font-extrabold flex items-center justify-center gap-2 text-base"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+</div>
+<div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
+<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--primary)"><i class="fas fa-key" style="color:var(--amber)"></i> بيانات الدخول</div>
+<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--primary)">👑 المدير:</b> <span class="font-mono">admin1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--sky)">👨‍🏫 الموظف:</b> <span class="font-mono">emp1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--emerald)">👨‍👩‍👧 ولي الأمر:</b> <span class="font-mono">1001 / 123456</span></div>
+</div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminView" class="hidden-view">
+<aside id="adminSidebar" class="app-sidebar">
+<div class="p-5 border-b border-white/10 flex items-center gap-3">
+<div class="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center text-2xl">🎨</div>
+<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
+<button onclick="closeSidebar()" class="lg:hidden mr-auto text-white/70 hover:text-white btn"><i class="fas fa-times text-xl"></i></button>
+</div>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<div class="p-4 border-t border-white/10">
+<div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
+<div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
+<div class="min-w-0"><div class="text-sm font-extrabold truncate" id="adminName">—</div>
+<div class="text-[11px] text-indigo-200 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> حفظ تلقائي في السحابة ☁️</div></div>
+</div>
+</div>
+</aside>
+<div id="sidebarBackdrop" class="hidden-view fixed inset-0 z-[55] lg:hidden" style="background:rgba(30,20,70,.5)" onclick="closeSidebar()"></div>
+<div class="app-main flex flex-col min-h-screen">
+<header class="glass-header sticky top-0 z-40 border-b" style="border-color:var(--line)">
+<div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
+<div class="flex items-center gap-3 min-w-0">
+<button onclick="openSidebar()" class="lg:hidden w-10 h-10 rounded-xl btn-primary btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
+<h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
+</div>
+<div class="flex items-center gap-1.5">
+<button onclick="undoAction()" id="hUndo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#fef3c7;color:#b45309" title="تراجع"><i class="fas fa-undo"></i></button>
+<button onclick="redoAction()" id="hRedo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#e0f2fe;color:#075985" title="إعادة"><i class="fas fa-redo"></i></button>
+<button onclick="toggleHistory()" class="btn w-9 h-9 rounded-xl flex items-center justify-center relative" style="background:#dcfce7;color:#166534" title="سجل الإجراءات"><i class="fas fa-history"></i><span id="histBadge" class="hidden-view absolute -top-1 -right-1 text-[9px] font-extrabold text-white rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center" style="background:var(--magenta)">0</span></button>
+<a href="assessment.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--violet),var(--magenta))"><i class="fas fa-clipboard-list"></i><span class="hidden sm:inline">الاستمارة</span></a>
+<a href="report.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--magenta),var(--amber))"><i class="fas fa-camera"></i><span class="hidden sm:inline">التقرير</span></a>
+<a href="finance.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--emerald),var(--sky))"><i class="fas fa-coins"></i><span class="hidden sm:inline">المالية</span></a>
+<button onclick="logout()" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">خروج</span></button>
+</div>
+</div>
+</header>
+<main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="admin-tab hidden-view space-y-5">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="dashStats"></div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">📈 الإيرادات مقابل المصروفات</h3><div class="relative h-60"><canvas id="revenueChart"></canvas></div></div>
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">💸 توزيع المصروفات</h3><div class="relative h-60"><canvas id="expenseChart"></canvas></div></div>
+</div>
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور</h3><div id="inboxAdmin" class="space-y-2"></div></div>
+</div>
+
+<!-- STUDENTS -->
+<div id="tab-students" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">👨‍🎓 إدارة الطلاب</h2>
+<button onclick="openStudentModal()" class="btn btn-primary px-4 py-2.5 rounded-xl text-sm font-bold"><i class="fas fa-plus ml-1"></i> إضافة طالب</button>
+</div>
+<div class="card overflow-hidden fade-in">
+<div class="p-4 border-b" style="border-color:var(--line)"><input id="studentSearch" oninput="renderStudents()" class="field" placeholder="🔍 ابحثي بالاسم أو الرقم..."></div>
+<div class="tbl-wrap"><table class="min-w-[680px]">
+<thead><tr><th>الرقم</th><th>الاسم</th><th>العمر</th><th>الفصل</th><th>ولي الأمر</th><th>الرسوم</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="studentsTable"></tbody></table></div>
+</div>
+</div>
+
+<!-- PERMISSIONS -->
+<div id="tab-permissions" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">🔐 الصلاحيات والحسابات</h2>
+<button onclick="openAccModal()" class="btn btn-primary px-4 py-2.5 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة حساب</button>
+</div>
+<div class="card p-5 fade-in">
+<h3 class="font-extrabold mb-3 text-sm">👨‍🏫 حسابات موظفي الإدخال</h3>
+<div class="tbl-wrap"><table class="min-w-[600px]">
+<thead><tr><th>الاسم</th><th>البريد</th><th>كلمة المرور</th><th>الدور</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="empTbl"></tbody></table></div>
+</div>
+<div class="card p-5 fade-in">
+<h3 class="font-extrabold mb-2 text-sm">👨‍👩‍👧 حسابات أولياء الأمور</h3>
+<p class="text-xs text-gray-500 mb-3">💡 كل طالب له رقم دخول وكلمة مرور خاصة بولي أمره</p>
+<div class="tbl-wrap"><table class="min-w-[600px]">
+<thead><tr><th>الطالب</th><th>رقم الدخول</th><th>كلمة المرور</th><th>ولي الأمر</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="parTbl"></tbody></table></div>
+</div>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="tab-attendance" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">✅ الحضور والانصراف</h2>
+<div class="flex items-center gap-2"><label class="lbl !mb-0">التاريخ:</label><input type="date" id="attendanceDate" class="field !w-auto" onchange="stagedAtt={};renderAttendance()"></div>
+</div>
+<div class="grid grid-cols-3 gap-3" id="attStats"></div>
+<div class="card overflow-hidden fade-in">
+<div class="tbl-wrap"><table class="min-w-[680px]">
+<thead><tr><th>الطالب</th><th>الفصل</th><th class="text-center">الحالة</th><th>ملاحظة</th></tr></thead>
+<tbody id="attendanceTable"></tbody></table></div>
+<div class="p-4 flex gap-2 flex-wrap border-t" style="border-color:var(--line)">
+<button onclick="saveAttendance()" class="btn btn-primary px-5 py-2.5 rounded-xl font-bold text-sm"><i class="fas fa-save ml-1"></i> حفظ الحضور</button>
+<button onclick="markAllPresent()" class="btn px-5 py-2.5 rounded-xl font-bold text-sm" style="background:#e0f2fe;color:#075985"><i class="fas fa-check-double ml-1"></i> تحضير الجميع</button>
+</div>
+</div>
+</div>
+
+<!-- PAYMENTS -->
+<div id="tab-payments" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">💳 مدفوعات الطلاب</h2>
+<div class="flex items-center gap-2"><label class="lbl !mb-0">الشهر:</label><input type="month" id="paymentMonth" class="field !w-auto" onchange="renderStudentPayments()"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="payStats"></div>
+<div class="card overflow-hidden fade-in">
+<div class="tbl-wrap"><table class="min-w-[760px]">
+<thead><tr><th>الطالب</th><th>ولي الأمر</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th class="text-center">الحالة</th><th class="text-center">إجراءات</th></tr></thead>
+<tbody id="studentPaymentsTable"></tbody></table></div>
+</div>
+</div>
+
+</main>
+<footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة في السحابة ☁️ Firebase + Cloudinary</footer>
+</div>
+</div>
+
+<!-- PARENT VIEW -->
+<div id="parentView" class="hidden-view min-h-screen flex flex-col" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
+<nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
+<div class="max-w-4xl mx-auto flex justify-between items-center p-4">
+<div class="flex items-center gap-3"><span class="text-2xl">👶</span><div><div class="font-extrabold">بوابة ولي الأمر</div><div class="text-[11px] text-emerald-100">KIM KIM Academy</div></div></div>
+<div class="flex items-center gap-2"><span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName"></span><button onclick="logout()" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626"><i class="fas fa-sign-out-alt"></i></button></div>
+</div>
+</nav>
+<div class="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full space-y-5">
+<div class="card p-5 flex items-center gap-4 flex-wrap fade-in">
+<div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#34d399,#0d9488)">🧒</div>
+<div class="flex-1 min-w-0"><h2 class="text-lg md:text-xl font-extrabold truncate" id="childName">—</h2><p class="text-gray-500 text-sm">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p></div>
+<div class="text-left"><div class="text-[11px] text-gray-400 font-bold">حضور هذا الشهر</div><div class="font-extrabold text-lg" style="color:var(--emerald)" id="childAtt">—</div></div>
+</div>
+<div class="flex gap-2 overflow-x-auto pb-1">
+<button onclick="showParentTab('reports',this)" class="tab-btn active p-tab">📸 تقارير اليوم</button>
+<button onclick="showParentTab('assessments',this)" class="tab-btn p-tab">📋 التقييمات</button>
+<button onclick="showParentTab('payments',this)" class="tab-btn p-tab">💳 المدفوعات</button>
+<button onclick="showParentTab('contact',this)" class="tab-btn p-tab">💬 تواصلي معنا</button>
+</div>
+<div id="parent-reports" class="parent-tab"><div id="parentReportsList" class="space-y-4"></div></div>
+<div id="parent-assessments" class="parent-tab hidden-view"><div id="parentAssessmentsList" class="space-y-4"></div></div>
+<div id="parent-payments" class="parent-tab hidden-view"><div class="card p-5" style="border-right:5px solid var(--emerald)"><h3 class="font-extrabold text-lg mb-4" style="color:var(--emerald)">💳 حالة الاشتراك والدفعات</h3><div id="parentPaymentInfo" class="space-y-4"></div></div></div>
+<div id="parent-contact" class="parent-tab hidden-view card p-5">
+<h3 class="font-extrabold mb-4" style="color:var(--emerald)">💬 رسالة للإدارة والمعلمة</h3>
+<div class="space-y-3"><input id="msgSubject" class="field" placeholder="الموضوع"><textarea id="msgBody" rows="4" class="field" placeholder="اكتبي رسالتك..."></textarea>
+<button onclick="sendParentMessage()" class="btn text-white px-6 py-2.5 rounded-xl font-bold" style="background:var(--emerald)"><i class="fas fa-paper-plane ml-1"></i> إرسال</button></div>
+<div class="mt-5"><h4 class="font-extrabold text-sm mb-2 text-gray-500">رسائلك السابقة</h4><div id="parentMsgs" class="space-y-2"></div></div>
+</div>
+</div>
+</div>
+
+<!-- MODALS -->
+<div id="studentModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="studentModalTitle">➕ إضافة طالب</h3><button onclick="closeModal('studentModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editStudentId">
+<div><label class="lbl">اسم الطالب</label><input id="newStudentName" class="field"></div>
+<div><label class="lbl">العمر</label><input type="number" id="newStudentAge" class="field" min="2" max="12"></div>
+<div><label class="lbl">الفصل</label><select id="newStudentClass" class="field"><option>الفنون والإبداع</option><option>الموسيقى</option><option>الرياضة</option><option>اللغات</option><option>البرمجة</option></select></div>
+<div><label class="lbl">اسم ولي الأمر</label><input id="newStudentParent" class="field"></div>
+<div><label class="lbl">الرسوم الشهرية (ج.م)</label><input type="number" id="newStudentFees" class="field" value="500"></div>
+<button onclick="saveStudent()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button></div>
+</div></div>
+
+<div id="accModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="accModalTitle">➕ إضافة حساب</h3><button onclick="closeModal('accModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editAccId">
+<div><label class="lbl">نوع الحساب</label><select id="accType" class="field" onchange="toggleAccType()"><option value="employee">موظف إدخال</option><option value="parent">ولي أمر</option></select></div>
+<div id="empFields">
+<div><label class="lbl">الاسم</label><input id="empName" class="field"></div>
+<div><label class="lbl">البريد</label><input id="empEmail" class="field" type="email"></div>
+<div><label class="lbl">كلمة المرور</label><input id="empPass" class="field"></div>
+<div><label class="lbl">الدور</label><select id="empRole" class="field"><option value="employee">موظف</option><option value="admin">مدير</option></select></div>
+</div>
+<div id="parFields" class="hidden-view">
+<div><label class="lbl">اختر الطالب</label><select id="parStu" class="field" onchange="$('parCode').value=this.value"></select></div>
+<div><label class="lbl">رقم الدخول</label><input id="parCode" class="field" readonly style="background:#f0f0ff;font-weight:800"></div>
+<div><label class="lbl">كلمة المرور</label><input id="parPass" class="field" value="123456"></div>
+</div>
+<button onclick="saveAcc()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button></div>
+</div></div>
+
+<div id="payModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">💳 تسجيل دفعة</h3><button onclick="closeModal('payModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3">
+<div class="rounded-xl p-3" style="background:#f6f4ff"><div class="text-xs text-gray-500">الطالب</div><div class="font-extrabold" id="payStudentName">—</div></div>
+<div><label class="lbl">مبلغ الدفعة (ج.م)</label><input type="number" id="payAmount" class="field"></div>
+<div><label class="lbl">طريقة الدفع</label><select id="payMethod" class="field"><option>نقداً</option><option>فودافون كاش</option><option>إنستاباي</option><option>تحويل بنكي</option><option>فوري</option></select></div>
+<button onclick="submitPayment()" class="btn w-full py-3 rounded-xl font-extrabold text-white" style="background:linear-gradient(100deg,var(--emerald),#0d9488)">تأكيد الدفعة</button></div>
+</div></div>
+
+<div id="confirmModal" class="modal hidden-view" style="z-index:88"><div class="modal-card max-w-sm p-6 text-center" style="border-top-color:var(--red)">
+<div class="text-4xl mb-3">🗑️</div>
+<h3 class="font-extrabold text-lg mb-2" id="confirmTitle">تأكيد الحذف</h3>
+<p class="text-sm text-gray-500 mb-5" id="confirmMsg">هل أنتِ متأكدة؟</p>
+<div class="flex gap-2"><button id="confirmYes" class="btn flex-1 py-2.5 rounded-xl font-extrabold text-white" style="background:var(--red)">نعم، احذف</button>
+<button onclick="closeModal('confirmModal')" class="btn flex-1 py-2.5 rounded-xl font-bold" style="background:#eceafd;color:var(--ink-soft)">إلغاء</button></div>
+</div></div>
+
+<div id="toast" class="undo-toast"><i class="fas fa-check-circle" style="color:#34d399"></i><span id="toastText"></span><button id="toastUndo" class="hidden-view btn text-xs font-extrabold px-3 py-1 rounded-lg" style="background:#fbbf24;color:#3b2a86" onclick="undoAction();hideToast()">تراجع ↩</button></div>
+
+<script>
+const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
+const Safe={m:{},get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return this.m[k]??null},set(k,v){this.m[k]=v;try{localStorage.setItem(k,v)}catch(e){}},del(k){delete this.m[k];try{localStorage.removeItem(k)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const today=()=>new Date().toISOString().slice(0,10);
+const thisMonth=()=>today().slice(0,7);
+const shiftDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const shiftMonths=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
+
+function makeDB(){
+const cm=thisMonth();
+const students=[
+{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
+{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
+{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},
+{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
+{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}];
+const expenses=[],income=[];
+for(let i=5;i>=0;i--){const m=shiftMonths(-i);
+expenses.push({id:uid()+i,date:m+'-01',desc:'إيجار المقر — '+m,category:'إيجار',amount:3000});
+expenses.push({id:uid()+i+50,date:m+'-06',desc:'خامات وأنشطة الشهر',category:'مواد تعليمية',amount:700+i*60});
+expenses.push({id:uid()+i+90,date:m+'-12',desc:'حملة فيسبوك وإنستجرام',category:'تسويق وإعلانات',amount:450});
+income.push({id:uid()+i+130,date:m+'-03',desc:'اشتراكات '+m,source:'اشتراكات شهرية',amount:41000+i*900});
+if(i%2===0)income.push({id:uid()+i+170,date:m+'-18',desc:'ورشة عمل فنية',source:'ورش عمل',amount:2600});}
+const reports=[
+{id:uid(),studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'happy',rating:5,
+psychology:{wakeup:'great',confidence:'high',teacher:'excellent',notes:'سألت عن ماما مرة واحدة بس وكمّلت لعب عادي 💛'},
+education:{activity:'حرف الألف + العد من 1 لـ 10',understanding:'excellent',learned:'كتبت حرف الألف 5 مرات وعدّت لحد 10 لوحدها',creative:'لوحة ألوان مائية عن الشمس والبحر'},
+skills:{motor:['drawing','building'],social:['sharing','helping'],new:'مسك القلم بالطريقة الصحيحة'},
+nutrition:{breakfast:'all',lunch:'most',water:'good'},
+health:{nap:'good',bathroom:'independent',notes:'كل شيء تمام الحمد لله'},
+teacherMessage:'سارة كانت نجمة الفصل النهارده! ساعدت زميلتها في ترتيب الألوان وشاركت في كل الأنشطة بحماس. فخورة بيها جداً 💕',files:[]},
+{id:uid()+1,studentCode:'1001',studentName:'سارة أحمد',date:shiftDays(-1),mood:'excited',rating:4,
+psychology:{wakeup:'good',confidence:'medium',teacher:'good',notes:''},
+education:{activity:'قصة «الأرنب والسلحفاة»',understanding:'good',learned:'حكت نهاية القصة بطريقتها',creative:'رسمت الأرنب بالقطن'},
+skills:{motor:['cutting'],social:['playing'],new:'القص على الخط المستقيم'},
+nutrition:{breakfast:'most',lunch:'all',water:'ok'},
+health:{nap:'short',bathroom:'independent',notes:''},
+teacherMessage:'يوم جميل! سارة حبت قصة النهارده وطلبت نعيدها تاني 😄',files:[]},
+{id:uid()+2,studentCode:'1002',studentName:'عمر خالد',date:today(),mood:'normal',rating:4,
+psychology:{wakeup:'normal',confidence:'medium',teacher:'good',notes:'هادئ الصبح وبعدين اندمج مع الجروب'},
+education:{activity:'إيقاعات بالطبلة + أغنية الحروف',understanding:'good',learned:'حفظ إيقاعين جداد',creative:'تلوين الطبلة بألوان مبهجة'},
+skills:{motor:['running'],social:['playing','leading'],new:'قاد فقرة الإيقاع قدام أصحابه'},
+nutrition:{breakfast:'some',lunch:'all',water:'good'},
+health:{nap:'good',bathroom:'helped',notes:''},
+teacherMessage:'عمر قاد فقرة Musik النهارده 👏 بيكبر قدام عنينا!',files:[]}];
+const payments=[
+{id:uid()+10,studentCode:'1001',month:cm,required:500,paid:200,status:'partial',transactions:[{amount:200,method:'فودافون كاش',date:shiftDays(-3),notes:'دفعة أولى'}]},
+{id:uid()+11,studentCode:'1002',month:cm,required:550,paid:550,status:'paid',transactions:[{amount:550,method:'نقداً',date:shiftDays(-5),notes:''}]},
+{id:uid()+12,studentCode:'1003',month:cm,required:500,paid:0,status:'unpaid',transactions:[]},
+{id:uid()+13,studentCode:'1004',month:cm,required:450,paid:500,status:'overpaid',transactions:[{amount:500,method:'إنستاباي',date:shiftDays(-2),notes:'دفع زيادة 50'}]},
+{id:uid()+14,studentCode:'1005',month:cm,required:600,paid:300,status:'partial',transactions:[{amount:300,method:'فوري',date:shiftDays(-1),notes:''}]}];
+const attendance=[
+{id:uid()+20,studentCode:'1001',date:today(),status:'present',notes:''},
+{id:uid()+21,studentCode:'1002',date:today(),status:'present',notes:''},
+{id:uid()+22,studentCode:'1003',date:today(),status:'late',notes:'وصل 9:20'},
+{id:uid()+23,studentCode:'1004',date:today(),status:'absent',notes:'إجازة مرضية'}];
+return {
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},
+{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+employees:[],
+students,reports,expenses,income,
+invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'},{id:uid()+33,type:'غاز',month:cm,amount:90,status:'pending'}],
+salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900},{id:uid()+42,name:'مشرفة أنشطة',role:'مشرفة أنشطة',amount:2500}],
+partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
+messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً على التقرير',body:'التقرير اليومي مريح جداً، شكراً 💛',date:new Date().toISOString()}],
+payments,attendance,actionHistory:[],assessments:{}};
+}
+
+// ===== 🔥 تحميل من Firestore =====
+async function loadDB(){
+  if(window.KIMKIM){
+    const fbData=await window.KIMKIM.loadFromFirestore();
+    if(fbData&&fbData.students){
+      const d=makeDB();
+      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
+      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+      return d;
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}
+  return makeDB();
+}
+
+let DB=makeDB();
+
+// ===== 🔥 حفظ في Firestore =====
+async function saveDB(){
+  const j=JSON.stringify(DB);
+  try{localStorage.setItem(DB_KEY,j)}catch(e){}
+  if(window.KIMKIM){
+    window.KIMKIM.saveToFirestore(DB).then(ok=>{
+      if(ok)console.log('☁️ Synced to Firestore');
+    }).catch(e=>console.log('⚠️ Firestore failed:',e));
+  }
+}
+
+let currentUser=null,redoStack=[],stagedAtt={},payCtx=null,confirmCb=null;
+const MAXH=60;
+
+function saveSession(u){Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}))}
+
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);if(!raw)return;
+  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
+  if(!u&&s.role==='parent'){const st=DB.students.find(x=>x.code===s.studentCode);if(st)u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(u)enterSystem(u)}catch(e){}
+}
+
+function togglePass(){const i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
+
+// ===== 🔥 تسجيل دخول مع Firebase =====
+async function doLogin(){
+  const id=$('loginId').value.trim(),pw=$('loginPassword').value,err=$('loginError');
+  const fail=m=>{err.classList.remove('hidden-view');$('loginErrorText').textContent=m};
+  if(!id)return fail('⚠️ أدخلي البريد أو رقم الطالب الأول');
+  if(!pw)return fail('⚠️ أدخلي كلمة المرور');
+  
+  // Firebase Auth
+  if(window.fbAuth&&id.includes('@')){
+    try{
+      await window.fbAuth.signInWithEmailAndPassword(id,pw);
+      const userDoc=await window.fbDb.collection('users').doc(id).get();
+      if(userDoc.exists){const u=userDoc.data();saveSession(u);enterSystem(u);showToast('أهلاً 👋');return}
+    }catch(e){console.log('Firebase auth failed, trying local')}
+  }
+  
+  // Local fallback
+  let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+  if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(!u)return fail('❌ بيانات الدخول غير صحيحة');
+  saveSession(u);enterSystem(u);showToast('أهلاً 👋')
+}
+
+function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports'||p==='attendance';return false}
+
+function enterSystem(u){
+  currentUser=u;redoStack=[];
+  $('loginError').classList.add('hidden-view');$('loginView').classList.add('hidden-view');
+  if(u.role==='parent'){
+    $('parentName').textContent=u.name;
+    const st=DB.students.find(s=>s.code===u.studentCode);
+    if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
+    $('parentView').classList.remove('hidden-view');
+    initParent();
+    const pb=document.querySelector('#parentView .p-tab');if(pb)showParentTab('reports',pb);
+  }else{
+    $('adminName').textContent=u.name;
+    $('sidebarRole').textContent=u.role==='admin'?'لوحة تحكم المدير':'لوحة الموظف';
+    $('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
+    $('adminView').classList.remove('hidden-view');
+    buildMenu();initAdmin();
+    const firstBtn=document.querySelector('#sidebarMenu .side-link');if(firstBtn)showAdminTab(firstBtn.dataset.tab,firstBtn);
+  }
+  window.scrollTo(0,0);scheduleRail();
+}
+
+function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.del(SES_KEY);$('adminView').classList.add('hidden-view');$('parentView').classList.add('hidden-view');$('loginView').classList.remove('hidden-view');$('loginId').value='';$('loginPassword').value='';closeSidebar();window.scrollTo(0,0);scheduleRail()}
+
+$('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+const TITLES={dashboard:'📊 لوحة المعلومات',students:'👨‍🎓 إدارة الطلاب',permissions:'🔐 الصلاحيات',attendance:'✅ الحضور والانصراف',payments:'💳 مدفوعات الطلاب'};
+
+function buildMenu(){
+  const items=[['dashboard','fa-chart-line','لوحة المعلومات'],['students','fa-user-graduate','الطلاب'],['permissions','fa-user-shield','الصلاحيات'],['attendance','fa-clipboard-check','الحضور'],['payments','fa-credit-card','المدفوعات']];
+  $('sidebarMenu').innerHTML=items.filter(([k])=>hasPermission(k)).map(([k,i,l])=>`<button data-tab="${k}" onclick="showAdminTab('${k}',this)" class="side-link"><i class="fas ${i} w-5 text-center"></i> ${l}</button>`).join('')
+}
+
+async function initAdmin(){renderDashStats();renderStudents();renderEmp();renderPar();renderAttendance();renderStudentPayments();updateUndoUI();renderHistory()}
+
+function showAdminTab(tab,btn){
+  if(!hasPermission(tab)){showToast('⛔ الصفحة دي للمدير فقط');return}
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hidden-view'));$('tab-'+tab).classList.remove('hidden-view');
+  document.querySelectorAll('.side-link').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');
+  $('pageTitle').textContent=TITLES[tab]||'';if(innerWidth<1024)closeSidebar();
+  if(tab==='dashboard'){renderDashStats();initCharts();renderInbox('inboxAdmin')}
+  if(tab==='students')renderStudents();
+  if(tab==='permissions'){renderEmp();renderPar();populateParStu()}
+  if(tab==='attendance'){if(!$('attendanceDate').value)$('attendanceDate').value=today();stagedAtt={};renderAttendance()}
+  if(tab==='payments'){if(!$('paymentMonth').value)$('paymentMonth').value=thisMonth();renderStudentPayments()}
+  window.scrollTo({top:0,behavior:'smooth'});scheduleRail();
+}
+
+function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hidden-view')}
+function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hidden-view')}
+addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar();scheduleRail()});
+
+function showParentTab(t,btn){document.querySelectorAll('.parent-tab').forEach(x=>x.classList.add('hidden-view'));$('parent-'+t).classList.remove('hidden-view');document.querySelectorAll('.p-tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});scheduleRail()}
+
+// ===== ACTION HISTORY =====
+function recordAction(type,table,data,prev,desc){
+  DB.actionHistory.push({id:uid(),type,table,data:clone(data),prev:prev==null?null:clone(prev),desc,ts:new Date().toISOString(),user:currentUser?currentUser.name:'—'});
+  if(DB.actionHistory.length>MAXH)DB.actionHistory=DB.actionHistory.slice(-MAXH);
+  redoStack=[];saveDB();updateUndoUI();renderHistory();
+}
+
+function applySide(a,side){
+  const v=side==='prev'?a.prev:a.data,t=a.table;
+  if(t==='partners'){DB.partners=clone(v);return}
+  const arr=DB[t];if(!Array.isArray(arr))return;const id=(v&&v.id)??(a.prev&&a.prev.id);
+  if(a.type==='add'){if(side==='prev')DB[t]=arr.filter(x=>x.id!==id);else arr.push(clone(v))}
+  else if(a.type==='delete'){if(side==='prev')arr.push(clone(a.prev));else DB[t]=arr.filter(x=>x.id!==id)}
+  else{const i=arr.findIndex(x=>x.id===id);if(i>-1)arr[i]=clone(v)}
+}
+
+function undoAction(){const a=DB.actionHistory.pop();if(!a){showToast('مفيش إجراءات للتراجع');return}redoStack.push(a);applySide(a,'prev');saveDB();refreshAll();showToast('↩️ اتراجع عن: '+a.desc)}
+function redoAction(){const a=redoStack.pop();if(!a){showToast('مفيش إجراءات للإعادة');return}DB.actionHistory.push(a);applySide(a,'data');saveDB();refreshAll();showToast('↪️ اتعاد: '+a.desc)}
+function undoTo(id){const i=DB.actionHistory.findIndex(a=>String(a.id)===String(id));if(i<0)return;const chunk=DB.actionHistory.splice(i);for(let k=chunk.length-1;k>=0;k--){applySide(chunk[k],'prev');redoStack.push(chunk[k])}saveDB();refreshAll();showToast('↩️ اتراجع عن '+chunk.length+' إجراء')}
+function clearHistory(){askConfirm('مسح السجل','همسح كل سجل الإجراءات. تمام؟',()=>{DB.actionHistory=[];redoStack=[];saveDB();updateUndoUI();renderHistory();showToast('اتمسح السجل')})}
+
+function updateUndoUI(){const n=DB.actionHistory.length;$('hUndo').style.opacity=n?1:.4;$('hRedo').style.opacity=redoStack.length?1:.4;const b=$('histBadge');if(n){b.classList.remove('hidden-view');b.textContent=n}else b.classList.add('hidden-view')}
+
+function renderHistory(){
+  const h=[...DB.actionHistory].reverse();
+  const cfg={add:['fa-plus','#dcfce7','#166534','إضافة'],edit:['fa-edit','#e0f2fe','#075985','تعديل'],delete:['fa-trash','#fee2e2','#991b1b','حذف'],pay:['fa-check','#dcfce7','#166534','دفعة'],batch:['fa-layer-group','#fef3c7','#92400e','مجموعة']};
+  $('historyList').innerHTML=h.length?h.map(a=>{
+    const c=cfg[a.type]||['fa-circle','#eceafd','#5b5480',a.type];
+    const time=new Date(a.ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
+    return `<div class="hist-item"><div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:${c[1]};color:${c[2]}"><i class="fas ${c[0]} text-sm"></i></div>
+    <div class="flex-1 min-w-0"><div class="text-sm font-bold truncate">${esc(a.desc)}</div><div class="text-[11px] text-gray-400">${time} • ${esc(a.user)}</div></div>
+    <button onclick="undoTo('${a.id}')" class="btn self-center text-xs font-extrabold px-2 py-1 rounded-lg" style="background:#fef3c7;color:#b45309"><i class="fas fa-undo"></i></button></div>`;
+  }).join(''):'<div class="text-center text-gray-400 py-12"><i class="fas fa-inbox text-4xl mb-2 block"></i>لسه مفيش إجراءات</div>';
+}
+
+function toggleHistory(){$('historyPanel').classList.toggle('open');$('historyBackdrop').classList.toggle('hidden-view');renderHistory()}
+
+document.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(['input','textarea','select'].includes(tag))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoAction():undoAction()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redoAction()}
+});
+
+let toastT;
+function showToast(msg,undo){$('toastText').textContent=msg;$('toastUndo').classList.toggle('hidden-view',!undo);$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,undo?5000:2800)}
+function hideToast(){$('toast').classList.remove('show')}
+
+function openModal(id){$(id).classList.remove('hidden-view')}
+function closeModal(id){$(id).classList.add('hidden-view')}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m&&m.id!=='confirmModal')closeModal(m.id)})});
+
+function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
+$('confirmYes').addEventListener('click',()=>{closeModal('confirmModal');if(confirmCb){const f=confirmCb;confirmCb=null;f()}});
+
+async function refreshAll(){renderDashStats();renderStudents();renderAttendance();renderStudentPayments();renderEmp();renderPar();initCharts();renderInbox('inboxAdmin');if(currentUser&&currentUser.role==='parent'){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}updateUndoUI();renderHistory();scheduleRail()}
+
+// ===== DASHBOARD =====
+function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
+const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
+return{inc,ex,net:inc-ex}}
+
+function statCard(icon,label,val,color){return `<div class="card card-hover p-4 flex items-center justify-between gap-2" style="border-right:5px solid ${color}">
+<div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">${label}</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:${color}">${val}</div></div>
+<div class="stat-ico" style="background:${color}1c;color:${color}">${icon}</div></div>`}
+
+function renderDashStats(){
+  const y=new Date().getFullYear(),t=yearTotals(y);
+  $('dashStats').innerHTML=statCard('💵','إيرادات '+y,fmt(t.inc)+' ج.م','#059669')+statCard('💸','مصروفات '+y,fmt(t.ex)+' ج.م','#dc2626')+statCard('📊','صافي الربح',fmt(t.net)+' ج.م','#4f46e5')+statCard('👨‍🎓','الطلاب',DB.students.length,'#7c3aed');
+}
+
+let rc=null,ec=null;
+function initCharts(){
+  const y=new Date().getFullYear();
+  const L=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'],inc=[],ex=[];
+  L.forEach((_,i)=>{const mm=String(i+1).padStart(2,'0');
+  inc.push(DB.income.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0));
+  ex.push(DB.expenses.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0)+DB.invoices.filter(x=>x.month===y+'-'+mm).reduce((s,x)=>s+ +x.amount,0))});
+  if(rc)rc.destroy();if(ec)ec.destroy();
+  const font={family:'Cairo',weight:'700'};
+  rc=new Chart($('revenueChart'),{type:'line',data:{labels:L,datasets:[
+    {label:'الإيرادات',data:inc,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.14)',fill:true,tension:.42,borderWidth:3},
+    {label:'المصروفات',data:ex,borderColor:'#db2777',backgroundColor:'rgba(219,39,119,.12)',fill:true,tension:.42,borderWidth:3,borderDash:[6,3]}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font}}},scales:{x:{ticks:{font}},y:{ticks:{font,callback:v=>fmt(v)}}}}});
+  const cats={};DB.expenses.forEach(e=>cats[e.category]=(cats[e.category]||0)+ +e.amount);
+  const keys=Object.keys(cats);
+  ec=new Chart($('expenseChart'),{type:'doughnut',data:{labels:keys.length?keys:['لا بيانات'],datasets:[{data:keys.length?Object.values(cats):[1],backgroundColor:keys.length?['#4f46e5','#db2777','#f59e0b','#059669','#0284c7','#7c3aed','#dc2626','#0d9488']:['#e6e3f5'],borderColor:'#fff',borderWidth:3}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:10,weight:'700'}}}}}});
+}
+
+// ===== STUDENTS =====
+function renderStudents(){
+  const q=($('studentSearch').value||'').toLowerCase();
+  const l=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));
+  $('studentsTable').innerHTML=l.map(s=>`<tr><td class="font-mono font-extrabold" style="color:var(--primary)">${s.code}</td><td class="font-bold">${esc(s.name)}</td><td>${s.age||'—'} سنين</td><td>${esc(s.class)}</td><td>${esc(s.parent)}</td><td class="font-extrabold" style="color:var(--emerald)">${fmt(s.fees)} ج.م</td>
+<td class="text-center whitespace-nowrap"><button onclick="editStudent(${s.id})" class="btn w-8 h-8 rounded-lg" style="background:#e0f2fe;color:#075985"><i class="fas fa-edit text-xs"></i></button> <button onclick="delStudent(${s.id})" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash text-xs"></i></button></td></tr>`).join('')||'<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش نتايج</td></tr>';
+  scheduleRail();
+}
+
+function openStudentModal(){$('studentModalTitle').textContent='➕ إضافة طالب';$('editStudentId').value='';['newStudentName','newStudentAge','newStudentParent'].forEach(i=>$(i).value='');$('newStudentFees').value=500;openModal('studentModal')}
+function editStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;$('studentModalTitle').textContent='✏️ تعديل طالب';$('editStudentId').value=id;$('newStudentName').value=s.name;$('newStudentAge').value=s.age;$('newStudentClass').value=s.class;$('newStudentParent').value=s.parent;$('newStudentFees').value=s.fees;openModal('studentModal')}
+
+async function saveStudent(){
+  const name=$('newStudentName').value.trim(),age=+$('newStudentAge').value,parent=$('newStudentParent').value.trim(),cls=$('newStudentClass').value,fees=+$('newStudentFees').value||500,eid=$('editStudentId').value;
+  if(!name||!age||!parent)return showToast('⚠️ كمّلي الاسم والعمر وولي الأمر');
+  if(eid){const s=DB.students.find(x=>x.id==eid),old=clone(s);Object.assign(s,{name,age,parent,class:cls,fees});recordAction('edit','students',s,old,'تعديل الطالب: '+name);showToast('✅ اتعدل',true)}
+  else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:uid(),code:String(n),name,age,parent,class:cls,fees};DB.students.push(s);
+  DB.users.push({id:uid(),loginId:String(n),password:'123456',role:'parent',name:parent,studentCode:String(n),type:'parent'});
+  recordAction('add','students',s,null,'إضافة طالب: '+name+' ('+n+')');showToast('✅ اتضاف برقم '+n+' — دخول ولي الأمر: '+n+' / 123456',true)}
+  await saveDB();closeModal('studentModal');renderStudents();renderPar();
+}
+
+async function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);DB.users=DB.users.filter(u=>u.studentCode!==s.code);saveDB();renderStudents();renderPar();showToast('🗑️ اتحذف',true)})}
+
+// ===== PERMISSIONS =====
+function toggleAccType(){const t=$('accType').value;$('empFields').classList.toggle('hidden-view',t!=='employee');$('parFields').classList.toggle('hidden-view',t!=='parent')}
+
+function populateParStu(){$('parStu').innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(DB.students[0])$('parCode').value=DB.students[0].code}
+
+function openAccModal(){$('accModalTitle').textContent='➕ إضافة حساب';$('editAccId').value='';$('accType').value='employee';toggleAccType();
+['empName','empEmail','empPass'].forEach(i=>$(i).value='');$('empRole').value='employee';$('parPass').value='123456';populateParStu();openModal('accModal')}
+
+async function saveAcc(){
+  const t=$('accType').value,eid=$('editAccId').value;
+  if(t==='employee'){
+    const name=$('empName').value.trim(),email=$('empEmail').value.trim(),pass=$('empPass').value,role=$('empRole').value;
+    if(!name||!email||!pass)return showToast('⚠️ كمّلي الحقول');
+    if(eid){const a=DB.users.find(x=>x.id==eid);if(a)Object.assign(a,{name,loginId:email,password:pass,role,type:'employee'});showToast('✅ اتعدل')}
+    else{const id=uid();DB.users.push({id,loginId:email,password:pass,role,name,type:'employee'});DB.employees.push({id,name,email,password:pass,role,type:'employee'});showToast('✅ اتضاف')}
+  }else{
+    const code=$('parStu').value,pass=$('parPass').value;
+    const st=DB.students.find(s=>s.code===code);if(!st)return showToast('⚠️ اختاري طالب');
+    DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));
+    DB.users.push({id:uid(),loginId:code,password:pass,role:'parent',name:st.parent,studentCode:code,type:'parent'});
+    showToast('✅ حساب ولي الأمر: '+code+' / '+pass);
+  }
+  await saveDB();closeModal('accModal');renderEmp();renderPar();
+}
+
+function renderEmp(){
+  const emps=DB.users.filter(u=>u.type==='employee'||u.type==='admin');
+  $('empTbl').innerHTML=emps.length?emps.map(e=>`<tr><td class="font-bold">${esc(e.name)}</td><td class="font-mono text-xs">${esc(e.loginId)}</td><td class="font-mono text-xs">${esc(e.password)}</td><td><span class="chip" style="background:#eef2ff;color:var(--primary)">${e.role==='admin'?'مدير':'موظف'}</span></td><td class="text-center"><button onclick="editAcc('${e.loginId}')" class="btn w-8 h-8 rounded-lg" style="background:#e0f2fe;color:#075985"><i class="fas fa-edit text-xs"></i></button> <button onclick="delAcc('${e.loginId}')" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash text-xs"></i></button></td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش موظفين</td></tr>';
+}
+
+function renderPar(){
+  const pars=DB.users.filter(u=>u.type==='parent');
+  $('parTbl').innerHTML=pars.length?pars.map(p=>{const s=DB.students.find(x=>x.code===p.studentCode);
+  return `<tr><td class="font-bold">${s?esc(s.name):'—'}</td><td class="font-mono font-extrabold" style="color:var(--primary)">${p.loginId}</td><td class="font-mono text-xs">${esc(p.password)}</td><td>${esc(p.name)}</td><td class="text-center"><button onclick="editParAcc('${p.studentCode}')" class="btn w-8 h-8 rounded-lg" style="background:#e0f2fe;color:#075985"><i class="fas fa-edit text-xs"></i></button> <button onclick="delParAcc('${p.studentCode}')" class="btn w-8 h-8 rounded-lg" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash text-xs"></i></button></td></tr>`}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش حسابات</td></tr>';
+}
+
+function editAcc(loginId){const u=DB.users.find(x=>x.loginId===loginId);if(!u)return;
+$('accModalTitle').textContent='✏️ تعديل حساب';$('editAccId').value=u.id;$('accType').value='employee';toggleAccType();
+$('empName').value=u.name;$('empEmail').value=u.loginId;$('empPass').value=u.password;$('empRole').value=u.role;openModal('accModal')}
+
+function editParAcc(code){const u=DB.users.find(x=>x.type==='parent'&&x.studentCode===code);if(!u)return;
+$('accModalTitle').textContent='✏️ تعديل حساب ولي الأمر';$('editAccId').value=u.id;$('accType').value='parent';toggleAccType();
+populateParStu();$('parStu').value=code;$('parCode').value=code;$('parPass').value=u.password;openModal('accModal')}
+
+async function delAcc(loginId){if(!confirm('حذف الحساب؟'))return;DB.users=DB.users.filter(u=>u.loginId!==loginId);DB.employees=DB.employees.filter(e=>e.email!==loginId);await saveDB();renderEmp();showToast('🗑️ اتحذف')}
+async function delParAcc(code){if(!confirm('حذف حساب ولي الأمر؟'))return;DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));await saveDB();renderPar();showToast('🗑️ اتحذف')}
+
+// ===== ATTENDANCE =====
+function renderAttendance(){
+  const date=$('attendanceDate').value||today();
+  const att=DB.attendance.filter(a=>a.date===date);
+  const p=att.filter(a=>a.status==='present').length,a2=att.filter(a=>a.status==='absent').length,l=att.filter(a=>a.status==='late').length;
+  $('attStats').innerHTML=statCard('✅','حاضر',p,'#10b981')+statCard('❌','غائب',a2,'#ef4444')+statCard('⏰','متأخر',l,'#d97706');
+  $('attendanceTable').innerHTML=DB.students.map(s=>{
+    const rec=att.find(x=>x.studentCode===s.code);
+    const st=stagedAtt[s.code]||(rec?rec.status:'');
+    return `<tr><td class="font-bold">${esc(s.name)}</td><td>${esc(s.class)}</td><td class="text-center"><div class="flex gap-1 justify-center">${['present','absent','late'].map(k=>`<button class="att-btn ${st===k?'on-'+k:''}" onclick="stagedAtt['${s.code}']='${k}';renderAttendance()">${k==='present'?'✅':k==='absent'?'❌':'⏰'}</button>`).join('')}</div></td><td><input class="field !py-1 !text-xs" placeholder="ملاحظة..." value="${esc(rec?.notes||'')}" onchange="updateAttNote('${s.code}','${date}',this.value)"></td></tr>`;
+  }).join('');
+}
+
+function updateAttNote(code,date,note){const rec=DB.attendance.find(a=>a.studentCode===code&&a.date===date);if(rec)rec.notes=note}
+
+async function saveAttendance(){
+  const date=$('attendanceDate').value||today();
+  Object.keys(stagedAtt).forEach(code=>{
+    const st=stagedAtt[code];
+    const rec=DB.attendance.find(a=>a.studentCode===code&&a.date===date);
+    if(rec){const old=clone(rec);rec.status=st;recordAction('edit','attendance',rec,old,'حضور '+date)}
+    else{const nrec={id:uid(),studentCode:code,date,status:st,notes:''};DB.attendance.push(nrec);recordAction('add','attendance',nrec,null,'حضور '+date)}
+  });
+  await saveDB();stagedAtt={};renderAttendance();showToast('✅ اتحفظ الحضور',true);
+}
+
+function markAllPresent(){DB.students.forEach(s=>{stagedAtt[s.code]='present'});renderAttendance()}
+
+// ===== PAYMENTS =====
+const PAY_META={paid:['pc-paid','مدفوعة ✅','pf-paid'],partial:['pc-partial','جزئي','pf-partial'],unpaid:['pc-unpaid','غير مدفوعة','pf-unpaid'],overpaid:['pc-overpaid','زيادة','pf-overpaid']};
+function payStatus(p){const rem=p.required-p.paid;if(rem===0)return'paid';if(rem>0)return p.paid>0?'partial':'unpaid';return'overpaid'}
+
+function renderStudentPayments(){
+  const month=$('paymentMonth').value||thisMonth();
+  const l=DB.payments.filter(p=>p.month===month);
+  const total=l.reduce((s,p)=>s+p.required,0),paid=l.reduce((s,p)=>s+p.paid,0),rem=total-paid;
+  $('payStats').innerHTML=statCard('💰','المطلوب',fmt(total)+' ج.م','#6366f1')+statCard('✅','المدفوع',fmt(paid)+' ج.م','#10b981')+statCard('⏳','المتبقي',fmt(rem)+' ج.م','#d97706');
+  $('studentPaymentsTable').innerHTML=l.map(p=>{
+    const s=DB.students.find(x=>x.code===p.studentCode);if(!s)return'';
+    p.status=payStatus(p);const m=PAY_META[p.status];
+    return `<tr><td class="font-bold">${esc(s.name)}</td><td>${esc(s.parent)}</td><td>${fmt(p.required)}</td><td style="color:var(--emerald)">${fmt(p.paid)}</td><td style="color:var(--red)">${fmt(p.required-p.paid)}</td><td class="text-center"><span class="pay-chip ${m[0]}">${m[1]}</span></td><td class="text-center"><button onclick="openPayModal(${p.id})" class="btn text-xs px-2 py-1 rounded-lg" style="background:#e0f2fe;color:#075985"><i class="fas fa-credit-card"></i></button></td></tr>`;
+  }).join('')||'<tr><td colspan="7" class="text-center text-gray-400 py-8">مفيش دفعات</td></tr>';
+}
+
+function openPayModal(id){const p=DB.payments.find(x=>x.id===id);if(!p)return;payCtx=p;
+const s=DB.students.find(x=>x.code===p.studentCode);$('payStudentName').textContent=s?s.name+' — مطلوب: '+fmt(p.required-p.paid):'—';$('payAmount').value='';openModal('payModal')}
+
+async function submitPayment(){
+  if(!payCtx)return;
+  const amount=+$('payAmount').value;
+  if(!amount||amount<=0)return showToast('⚠️ مبلغ صحيح');
+  const old=clone(payCtx);
+  payCtx.paid+=amount;payCtx.status=payStatus(payCtx);
+  payCtx.transactions=payCtx.transactions||[];
+  payCtx.transactions.push({amount,method:$('payMethod').value,date:today()});
+  recordAction('pay','payments',payCtx,old,'دفعة '+fmt(amount)+' — '+payCtx.studentCode);
+  await saveDB();closeModal('payModal');renderStudentPayments();showToast('✅ اتسجلت الدفعة',true);
+}
+
+// ===== PARENT VIEW =====
+function initParent(){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}
+
+function renderChildAtt(){const cm=thisMonth();const recs=DB.attendance.filter(a=>a.studentCode===currentUser.studentCode&&a.date.startsWith(cm));
+const p=recs.filter(r=>r.status!=='absent').length;$('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—'}
+
+function toggleReport(date){const body=document.getElementById('report-date-'+date);if(!body)return;const head=body.previousElementSibling;
+if(body.classList.contains('open')){body.classList.remove('open');head.classList.remove('open')}else{body.classList.add('open');head.classList.add('open')}}
+
+function renderParentReports(){
+  const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
+  const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
+  const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
+  const el=$('parentReportsList');
+  if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p></div>';return}
+  el.innerHTML=dates.map(date=>{
+    const reports=byDate[date];const isToday=date===today();
+    const dateLabel=isToday?`<span class="chip" style="background:#dcfce7;color:#166534">اليوم</span>`:`<span class="chip" style="background:#e0f2fe;color:#075985">${date}</span>`;
+    return `<div class="card overflow-hidden fade-in">
+    <div class="acc-head" onclick="toggleReport('${date}')" style="background:linear-gradient(100deg,#eef2ff,transparent)">
+    <div class="acc-ico" style="background:linear-gradient(135deg,var(--amber),var(--magenta))">📅</div>
+    <div class="flex-1 min-w-0"><div class="acc-title">تقرير يوم ${date}</div><div class="acc-sub">${reports.length} تقرير • ${reports[0].studentName}</div></div>
+    ${dateLabel}<i class="fas fa-chevron-down acc-chev"></i></div>
+    <div class="acc-body" id="report-date-${date}">
+    ${reports.map(r=>{
+      const moodEmoji={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'}[r.mood]||'😐';
+      return `<div class="p-4 border-b" style="border-color:var(--line)">
+      <div class="flex items-center gap-3 mb-3"><div class="mood-emoji" style="font-size:2.5rem">${moodEmoji}</div><div><div class="font-extrabold">${esc(r.studentName)}</div><div class="text-xs text-gray-500">⭐ ${r.rating}/5</div></div></div>
+      ${r.psychology?.notes?`<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--magenta)">💖 ملاحظات نفسية</div><div class="text-sm">${esc(r.psychology.notes)}</div></div>`:''}
+      ${r.education?.learned?`<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">${esc(r.education.learned)}</div></div>`:''}
+      ${r.skills?.new?`<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--emerald)">✨ مهارة جديدة</div><div class="text-sm">${esc(r.skills.new)}</div></div>`:''}
+      ${r.teacherMessage?`<div class="msg-bubble"><div class="text-sm">${esc(r.teacherMessage)}</div></div>`:''}
+      ${r.files&&r.files.length?`<div class="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">${r.files.map(f=>f.url?`<a href="${f.url}" target="_blank" class="file-card"><div class="media">${f.type&&f.type.startsWith('video')?`<video src="${f.url}"></video>`:`<img src="${f.url}">`}</div></a>`:'').join('')}</div>`:''}
+      </div>`;
+    }).join('')}
+    </div></div>`;
+  }).join('');
+}
+
+function renderParentAssessments(){
+  const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
+  const a=DB.assessments&&DB.assessments[code];const el=$('parentAssessmentsList');
+  if(!a){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم</p></div>';return}
+  el.innerHTML=`<div class="card p-5"><h3 class="font-extrabold mb-2">📋 استمارة التقييم الشاملة</h3>
+  <p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p>
+  ${a.final?`<div class="mt-3 space-y-2 text-xs">
+  ${a.final.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b>✅ أتقن:</b> ${esc(a.final.mastered)}</div>`:''}
+  ${a.final.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b>🎯 يحتاج تدريب:</b> ${esc(a.final.needtrain)}</div>`:''}
+  ${a.final.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b>💡 توصيات:</b> ${esc(a.final.recommend)}</div>`:''}
+  </div>`:'<p class="text-sm text-gray-400 mt-3">لسه مفيش ملخص نهائي</p>'}
+  </div>`;
+}
+
+function renderParentPayments(){
+  const l=DB.payments.filter(p=>p.studentCode===currentUser.studentCode).sort((a,b)=>b.month.localeCompare(a.month));
+  $('parentPaymentInfo').innerHTML=l.length?l.map(p=>{
+    p.status=payStatus(p);const m=PAY_META[p.status];const pct=Math.round(p.paid/p.required*100);const rem=p.required-p.paid;
+    return `<div class="rounded-2xl p-4" style="background:linear-gradient(110deg,#ecfdf5,#f0fdfa);border:1.5px solid #a7f3d0">
+    <div class="flex justify-between items-start flex-wrap gap-2 mb-2"><div><div class="text-xs text-gray-400 font-bold">فاتورة شهر ${p.month}</div><div class="text-2xl font-extrabold">${fmt(p.required)} ج.م</div></div><span class="pay-chip ${m[0]}">${m[1]}</span></div>
+    <div class="flex justify-between text-xs font-bold text-gray-500 mb-1"><span>المدفوع: ${fmt(p.paid)} ج.م</span><span>${pct}%</span></div>
+    <div class="progress-bar"><div class="progress-fill ${m[2]}" style="width:${Math.min(pct,100)}%"></div></div>
+    ${rem>0?`<div class="text-xs font-extrabold mt-1.5" style="color:var(--red)">المتبقي: ${fmt(rem)} ج.م</div>`:rem<0?`<div class="text-xs font-extrabold mt-1.5" style="color:var(--sky)">💙 رصيد زيادة: ${fmt(-rem)} ج.م</div>`:'<div class="text-xs font-extrabold mt-1.5" style="color:var(--emerald)">✅ مسددة بالكامل</div>'}
+    </div>`;
+  }).join(''):'<div class="text-center text-gray-400 py-8">مفيش فواتير حالياً</div>';
+}
+
+function renderParentMsgs(){
+  const l=DB.messages.filter(m=>m.studentCode===currentUser.studentCode).slice(-5).reverse();
+  $('parentMsgs').innerHTML=l.length?l.map(m=>`<div class="rounded-xl p-3" style="background:#f6f4ff;border:1px solid var(--line)"><div class="text-sm font-extrabold">${esc(m.subject)}</div><div class="text-xs text-gray-500 mt-1">${esc(m.body)}</div></div>`).join(''):'<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';
+}
+
+async function sendParentMessage(){
+  const s=$('msgSubject').value.trim(),b=$('msgBody').value.trim();
+  if(!s||!b)return showToast('⚠️ اكتبي الموضوع والرسالة');
+  DB.messages.push({id:uid(),from:currentUser.name,studentCode:currentUser.studentCode,subject:s,body:b,date:new Date().toISOString()});
+  await saveDB();$('msgSubject').value='';$('msgBody').value='';renderParentMsgs();showToast('💌 وصلت رسالتك');
+}
+
+function renderInbox(elId){
+  const el=$(elId);if(!el)return;
+  const l=[...DB.messages].reverse().slice(0,8);
+  el.innerHTML=l.length?l.map(m=>`<div class="rounded-xl p-3 flex items-start gap-3" style="background:#fbfaff;border:1px solid var(--line)">
+  <div class="w-9 h-9 rounded-full flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--sky),var(--violet))"><i class="fas fa-envelope text-xs"></i></div>
+  <div class="min-w-0"><div class="text-sm font-extrabold">${esc(m.subject)} <span class="text-[10px] text-gray-400 font-bold">— ${esc(m.from)} (${m.studentCode})</span></div>
+  <div class="text-xs text-gray-500 mt-0.5">${esc(m.body)}</div></div></div>`).join(''):'<p class="text-xs text-gray-400">مفيش رسائل لسه</p>';
+}
+
+// ===== RAIL =====
+const rail={track:$('railTrack'),thumb:$('railThumb'),pct:$('railPct'),drag:false,grab:0,raf:0};
+function scrollTarget(){const max=document.documentElement.scrollHeight-innerHeight;return{top:scrollY,max,set:(t,b)=>window.scrollTo({top:t,behavior:b||'auto'})}}
+function updateRail(){rail.raf=0;const t=scrollTarget();const trackH=rail.track.clientHeight;if(trackH<10)return;
+const total=t.max+t.h;const ratio=t.max>0?t.top/t.max:0;
+const th=t.max>0?Math.max(38,Math.round(trackH*t.h/total)):trackH;
+const top=Math.round((trackH-th)*ratio);
+rail.thumb.style.height=th+'px';rail.thumb.style.top=top+'px';
+$('progressBar').style.width=(ratio*100)+'%';
+$('toTop').classList.toggle('show',t.top>260);
+const pctVal=t.max>0?Math.round(ratio*100):0;rail.pct.textContent=pctVal+'٪';
+const rr=rail.track.getBoundingClientRect();rail.pct.style.top=(rr.top+top+th/2-12)+'px';}
+function scheduleRail(){if(!rail.raf)rail.raf=requestAnimationFrame(updateRail)}
+let pctT;function flashPct(){rail.pct.classList.add('show');clearTimeout(pctT);pctT=setTimeout(()=>{if(!rail.drag)rail.pct.classList.remove('show')},900)}
+addEventListener('scroll',()=>{scheduleRail();flashPct()},{passive:true});
+addEventListener('resize',scheduleRail);
+new MutationObserver(scheduleRail).observe(document.body,{childList:true,subtree:true,attributes:true});
+rail.thumb.addEventListener('pointerdown',e=>{rail.drag=true;rail.thumb.setPointerCapture(e.pointerId);
+const tr=rail.track.getBoundingClientRect();rail.grab=e.clientY-(tr.top+parseFloat(rail.thumb.style.top||0));rail.pct.classList.add('show');e.preventDefault()});
+rail.thumb.addEventListener('pointermove',e=>{if(!rail.drag)return;const t=scrollTarget();const tr=rail.track.getBoundingClientRect();
+const th=rail.thumb.offsetHeight;const usable=tr.height-th;if(usable<=0)return;
+let top=e.clientY-tr.top-rail.grab;top=Math.max(0,Math.min(usable,top));t.set(top/usable*t.max);scheduleRail()});
+const endDrag=()=>{if(!rail.drag)return;rail.drag=false;flashPct()};
+rail.thumb.addEventListener('pointerup',endDrag);rail.thumb.addEventListener('pointercancel',endDrag);
+rail.track.addEventListener('pointerdown',e=>{if(e.target===rail.thumb)return;const t=scrollTarget();const tr=rail.track.getBoundingClientRect();
+const th=rail.thumb.offsetHeight;const usable=tr.height-th;if(usable<=0)return;
+const ratio=Math.max(0,Math.min(1,(e.clientY-tr.top-th/2)/usable));t.set(ratio*t.max,'smooth');flashPct()});
+$('railUp').addEventListener('click',()=>{const t=scrollTarget();t.set(Math.max(0,t.top-t.h*.85),'smooth')});
+$('railDown').addEventListener('click',()=>{const t=scrollTarget();t.set(Math.min(t.max,t.top+t.h*.85),'smooth')});
+$('toTop').addEventListener('click',()=>scrollTarget().set(0,'smooth'));
+
+restoreSession();
+requestAnimationFrame(updateRail);
+</script>
+</body>
+</html>
