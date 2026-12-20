@@ -50,14 +50,14 @@ body::before{content:'';position:fixed;inset:0;z-index:-2;background:radial-grad
 @media(min-width:1024px){.app-sidebar{transform:none}}
 .app-main{min-width:0}
 @media(min-width:1024px){.app-main{margin-right:17rem}}
-.side-link{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;padding:.72rem .9rem;border-radius:.85rem;font-size:.86rem;font-weight:700;color:#e9e4ff;border-right:4px solid transparent;transition:.2s;cursor:pointer;background:transparent;border-top:0;border-left:0;border-bottom:0}
+.side-link{display:flex;align-items:center;gap:.7rem;width:100%;text-align:right;padding:.72rem .9rem;border-radius:.85rem;font-size:.86rem;font-weight:700;color:#e9e4ff;border-right:4px solid transparent;transition:.2s;cursor:pointer;background:transparent;border-top:0;border-left:0;border-bottom:0;text-decoration:none}
 .side-link:hover{background:rgba(255,255,255,.12);padding-right:1.15rem}
 .side-link.active{background:rgba(255,255,255,.18);border-right-color:#fbbf24;color:#fff}
 .glass-header{background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
 .card-hover{transition:.25s}
 .card-hover:hover{transform:translateY(-3px);box-shadow:0 14px 30px -10px rgba(79,70,229,.22)}
-.btn{transition:.18s;cursor:pointer}
+.btn{transition:.18s;cursor:pointer;border:none;font-family:inherit}
 .btn:active{transform:scale(.96)}
 .btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
 .btn-primary:hover{box-shadow:0 10px 24px rgba(219,39,119,.4);filter:brightness(1.06)}
@@ -225,7 +225,9 @@ tbody tr:hover{background:#faf8ff}
 <button onclick="undoAction()" id="hUndo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#fef3c7;color:#b45309" title="تراجع Ctrl+Z"><i class="fas fa-undo"></i></button>
 <button onclick="redoAction()" id="hRedo" class="btn w-9 h-9 rounded-xl flex items-center justify-center" style="background:#e0f2fe;color:#075985" title="إعادة Ctrl+Y"><i class="fas fa-redo"></i></button>
 <button onclick="toggleHistory()" class="btn w-9 h-9 rounded-xl flex items-center justify-center relative" style="background:#dcfce7;color:#166534" title="سجل الإجراءات"><i class="fas fa-history"></i><span id="histBadge" class="hidden-view absolute -top-1 -right-1 text-[9px] font-extrabold text-white rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center" style="background:var(--magenta)">0</span></button>
+<a href="daily-evaluation.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--amber),var(--magenta))" title="التقييم اليومي - د. منى المصري"><i class="fas fa-clipboard-check"></i><span class="hidden sm:inline">التقييم اليومي</span></a>
 <a href="assessment.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--violet),var(--magenta))" title="استمارة التقييم الشاملة"><i class="fas fa-clipboard-list"></i><span class="hidden sm:inline">استمارة التقييم</span></a>
+<a href="report.html" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,var(--magenta),var(--amber))" title="التقرير اليومي"><i class="fas fa-camera"></i><span class="hidden sm:inline">التقرير</span></a>
 <button onclick="logout()" class="btn text-white px-3 md:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i><span class="hidden sm:inline">خروج</span></button>
 </div>
 </div>
@@ -251,6 +253,26 @@ tbody tr:hover{background:#faf8ff}
 <tbody id="studentsTable"></tbody></table></div>
 </div>
 <div class="card p-5 fade-in" id="inboxCard"><h3 class="font-extrabold mb-3">💌 رسائل أولياء الأمور الواردة</h3><div id="inboxStaff" class="space-y-2"></div></div>
+</div>
+<div id="tab-accounts" class="admin-tab hidden-view space-y-4">
+<div class="flex justify-between items-center flex-wrap gap-3">
+<h2 class="text-xl md:text-2xl font-extrabold">👥 إدارة الحسابات</h2>
+</div>
+<div class="card p-5 fade-in">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+<h3 class="font-extrabold">👨‍🏫 حسابات الموظفين</h3>
+<button onclick="openEmpModal()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة موظف</button>
+</div>
+<div class="tbl-wrap"><table class="min-w-[600px]"><thead><tr><th>الاسم</th><th>البريد</th><th>كلمة المرور</th><th>الدور</th><th class="text-center">إجراءات</th></tr></thead><tbody id="empTbl"></tbody></table></div>
+</div>
+<div class="card p-5 fade-in">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+<h3 class="font-extrabold">👨‍👩‍👧 حسابات أولياء الأمور</h3>
+<button onclick="openParModal()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة ولي أمر</button>
+</div>
+<p class="text-xs text-gray-500 mb-3">💡 كل طالب له رقم دخول وكلمة مرور خاصة بولي أمره</p>
+<div class="tbl-wrap"><table class="min-w-[600px]"><thead><tr><th>الطالب</th><th>رقم الدخول</th><th>كلمة المرور</th><th>ولي الأمر</th><th class="text-center">إجراءات</th></tr></thead><tbody id="parTbl"></tbody></table></div>
+</div>
 </div>
 <div id="tab-reports" class="admin-tab hidden-view space-y-5">
 <div class="flex justify-between items-center flex-wrap gap-3">
@@ -460,26 +482,6 @@ tbody tr:hover{background:#faf8ff}
 <div id="annualReport"></div>
 </div>
 </div>
-<div id="tab-accounts" class="admin-tab hidden-view space-y-4">
-<div class="flex justify-between items-center flex-wrap gap-3">
-<h2 class="text-xl md:text-2xl font-extrabold">👥 إدارة الحسابات</h2>
-</div>
-<div class="card p-5 fade-in">
-<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
-<h3 class="font-extrabold">👨‍🏫 حسابات الموظفين</h3>
-<button onclick="openEmpModal()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة موظف</button>
-</div>
-<div class="tbl-wrap"><table class="min-w-[600px]"><thead><tr><th>الاسم</th><th>البريد</th><th>كلمة المرور</th><th>الدور</th><th class="text-center">إجراءات</th></tr></thead><tbody id="empTbl"></tbody></table></div>
-</div>
-<div class="card p-5 fade-in">
-<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
-<h3 class="font-extrabold">👨‍👩‍👧 حسابات أولياء الأمور</h3>
-<button onclick="openParModal()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-user-plus ml-1"></i> إضافة ولي أمر</button>
-</div>
-<p class="text-xs text-gray-500 mb-3">💡 كل طالب له رقم دخول وكلمة مرور خاصة بولي أمره</p>
-<div class="tbl-wrap"><table class="min-w-[600px]"><thead><tr><th>الطالب</th><th>رقم الدخول</th><th>كلمة المرور</th><th>ولي الأمر</th><th class="text-center">إجراءات</th></tr></thead><tbody id="parTbl"></tbody></table></div>
-</div>
-</div>
 </main>
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة في السحابة ☁️ Firebase + Cloudinary</footer>
 </div>
@@ -523,6 +525,23 @@ tbody tr:hover{background:#faf8ff}
 <div><label class="lbl">اسم ولي الأمر</label><input id="newStudentParent" class="field"></div>
 <div><label class="lbl">الرسوم الشهرية (ج.م)</label><input type="number" id="newStudentFees" class="field" value="500"></div>
 <button onclick="saveStudent()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button></div>
+</div></div>
+<div id="empModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="empModalTitle">➕ إضافة موظف</h3><button onclick="closeModal('empModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editEmpId">
+<div><label class="lbl">الاسم *</label><input id="empName" class="field"></div>
+<div><label class="lbl">البريد الإلكتروني *</label><input id="empEmail" class="field" type="email"></div>
+<div><label class="lbl">كلمة المرور *</label><input id="empPass" class="field" value="123456"></div>
+<div><label class="lbl">الدور</label><select id="empRole" class="field"><option value="employee">موظف إدخال</option><option value="admin">مدير</option></select></div>
+<button onclick="saveEmp()" class="btn btn-primary w-full py-3 font-extrabold">حفظ</button></div>
+</div></div>
+<div id="parModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="parModalTitle">➕ إضافة ولي أمر</h3><button onclick="closeModal('parModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editParId">
+<div><label class="lbl">اختر الطالب *</label><select id="parStu" class="field" onchange="$('parCode').value=this.value"></select></div>
+<div><label class="lbl">رقم الدخول</label><input id="parCode" class="field" readonly style="background:#f0f0ff;font-weight:800"></div>
+<div><label class="lbl">كلمة المرور *</label><input id="parPass" class="field" value="123456"></div>
+<button onclick="savePar()" class="btn btn-primary w-full py-3 font-extrabold">حفظ</button></div>
 </div></div>
 <div id="expenseModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="expenseModalTitle">💸 مصروف</h3><button onclick="closeModal('expenseModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
@@ -602,23 +621,6 @@ tbody tr:hover{background:#faf8ff}
 <div class="flex gap-2"><button id="confirmYes" class="btn flex-1 py-2.5 rounded-xl font-extrabold text-white" style="background:var(--red)">نعم، احذف</button>
 <button onclick="closeModal('confirmModal')" class="btn flex-1 py-2.5 rounded-xl font-bold" style="background:#eceafd;color:var(--ink-soft)">إلغاء</button></div>
 </div></div>
-<div id="empModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
-<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="empModalTitle">➕ إضافة موظف</h3><button onclick="closeModal('empModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
-<div class="space-y-3"><input type="hidden" id="editEmpId">
-<div><label class="lbl">الاسم *</label><input id="empName" class="field"></div>
-<div><label class="lbl">البريد الإلكتروني *</label><input id="empEmail" class="field" type="email"></div>
-<div><label class="lbl">كلمة المرور *</label><input id="empPass" class="field" value="123456"></div>
-<div><label class="lbl">الدور</label><select id="empRole" class="field"><option value="employee">موظف إدخال</option><option value="admin">مدير</option></select></div>
-<button onclick="saveEmp()" class="btn btn-primary w-full py-3 font-extrabold">حفظ</button></div>
-</div></div>
-<div id="parModal" class="modal hidden-view"><div class="modal-card max-w-md p-6">
-<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="parModalTitle">➕ إضافة ولي أمر</h3><button onclick="closeModal('parModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
-<div class="space-y-3"><input type="hidden" id="editParId">
-<div><label class="lbl">اختر الطالب *</label><select id="parStu" class="field" onchange="$('parCode').value=this.value"></select></div>
-<div><label class="lbl">رقم الدخول</label><input id="parCode" class="field" readonly style="background:#f0f0ff;font-weight:800"></div>
-<div><label class="lbl">كلمة المرور *</label><input id="parPass" class="field" value="123456"></div>
-<button onclick="savePar()" class="btn btn-primary w-full py-3 font-extrabold">حفظ</button></div>
-</div></div>
 <div id="toast" class="undo-toast"><i class="fas fa-check-circle" style="color:#34d399"></i><span id="toastText"></span><button id="toastUndo" class="hidden-view btn text-xs font-extrabold px-3 py-1 rounded-lg" style="background:#fbbf24;color:#3b2a86" onclick="undoAction();hideToast()">تراجع ↩</button></div>
 <script>
 const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
@@ -683,7 +685,6 @@ const attendance=[
 {id:uid()+23,studentCode:'1004',date:today(),status:'absent',notes:'إجازة مرضية بإبلاغ الأم'}];
 return {
 users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
-employees:[],
 students,reports,expenses,income,
 invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'},{id:uid()+33,type:'غاز',month:cm,amount:90,status:'pending'}],
 salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900},{id:uid()+42,name:'مشرفة أنشطة',role:'مشرفة أنشطة',amount:2500}],
@@ -735,7 +736,7 @@ let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
 if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code}}
 if(!u)return fail('❌ بيانات الدخول غير صحيحة');
 saveSession(u);enterSystem(u);showToast('أهلاً 👋')}
-function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports';return false}
+function hasPermission(p){if(!currentUser)return false;if(currentUser.role==='admin')return true;if(currentUser.role==='employee')return p==='reports'||p==='attendance';return false}
 function enterSystem(u){currentUser=u;redoStack=[];$('loginError').classList.add('hidden-view');$('loginView').classList.add('hidden-view');
 if(u.role==='parent'){$('parentName').textContent=u.name;const st=DB.students.find(s=>s.code===u.studentCode);
 if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
@@ -753,7 +754,7 @@ window.scrollTo(0,0);scheduleRail()}
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.del(SES_KEY);$('adminView').classList.add('hidden-view');$('parentView').classList.add('hidden-view');$('loginView').classList.remove('hidden-view');$('loginId').value='';$('loginPassword').value='';closeSidebar();window.scrollTo(0,0);scheduleRail()}
 $('loginId').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-const TITLES={dashboard:'📊 لوحة المعلومات',students:'👨‍🎓 إدارة الطلاب',reports:'📸 التقارير اليومية',attendance:'✅ الحضور والانصراف',payments:'💳 مدفوعات الطلاب',finance:'💰 المالية الشاملة',accounts:'👥 إدارة الحسابات'};
+const TITLES={dashboard:'📊 لوحة المعلومات',students:'👨‍🎓 إدارة الطلاب',accounts:'👥 إدارة الحسابات',reports:'📸 التقارير اليومية',attendance:'✅ الحضور والانصراف',payments:'💳 مدفوعات الطلاب',finance:'💰 المالية الشاملة'};
 function buildMenu(){const items=[['dashboard','fa-chart-line','لوحة المعلومات'],['students','fa-user-graduate','الطلاب'],['accounts','fa-users-cog','الحسابات'],['finance','fa-coins','المالية الشاملة'],['reports','fa-camera','التقارير اليومية'],['attendance','fa-clipboard-check','الحضور والانصراف'],['payments','fa-credit-card','مدفوعات الطلاب']];
 $('sidebarMenu').innerHTML=items.filter(([k])=>hasPermission(k)).map(([k,i,l])=>`<button data-tab="${k}" onclick="showAdminTab('${k}',this)" class="side-link"><i class="fas ${i} w-5 text-center"></i> ${l}</button>`).join('')}
 async function initAdmin(){DB=await loadDB();populateYears();populateStudentSelect();renderDashStats();renderStudents();renderReports();updateUndoUI();renderHistory();renderEmp();renderPar();populateParStu()}
@@ -763,11 +764,11 @@ document.querySelectorAll('.side-link').forEach(b=>b.classList.remove('active'))
 $('pageTitle').textContent=TITLES[tab]||'';if(innerWidth<1024)closeSidebar();
 if(tab==='dashboard'){renderDashStats();initCharts();renderInbox('inboxAdmin')}
 if(tab==='students'){renderStudents();renderInbox('inboxStaff')}
+if(tab==='accounts'){renderEmp();renderPar();populateParStu()}
 if(tab==='reports'){populateStudentSelect();$('reportDate').value=today();renderReports();setRating(5);syncEmpExtra();setTimeout(fillStudentEditFields,100)}
 if(tab==='attendance'){if(!$('attendanceDate').value)$('attendanceDate').value=today();stagedAtt={};renderAttendance()}
 if(tab==='payments'){if(!$('paymentMonth').value)$('paymentMonth').value=thisMonth();renderStudentPayments()}
 if(tab==='finance'){populateYears();renderFinance()}
-if(tab==='accounts'){renderEmp();renderPar();populateParStu()}
 window.scrollTo({top:0,behavior:'smooth'});scheduleRail()}
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hidden-view');document.body.style.overflow='hidden';scheduleRail()}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hidden-view');if(!document.querySelector('.modal:not(.hidden-view)'))document.body.style.overflow='';scheduleRail()}
@@ -914,9 +915,11 @@ function editStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;$('
 async function saveStudent(){const name=$('newStudentName').value.trim(),age=+$('newStudentAge').value,parent=$('newStudentParent').value.trim(),cls=$('newStudentClass').value,fees=+$('newStudentFees').value||500,eid=$('editStudentId').value;
 if(!name||!age||!parent)return showToast('⚠️ كمّلي الاسم والعمر وولي الأمر');
 if(eid){const s=DB.students.find(x=>x.id==eid),old=clone(s);Object.assign(s,{name,age,parent,class:cls,fees});recordAction('edit','students',s,old,'تعديل الطالب: '+name);showToast('✅ اتعدل',true)}
-else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:uid(),code:String(n),name,age,parent,class:cls,fees};DB.students.push(s);recordAction('add','students',s,null,'إضافة طالب: '+name+' ('+n+')');showToast('✅ اتضاف برقم '+n+' — دخول ولي الأمر: '+n+' / 123456',true)}
-await saveDB();closeModal('studentModal');renderStudents();populateStudentSelect()}
-async function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟ (تقدري تتراجعي)',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);saveDB();renderStudents();populateStudentSelect();showToast('🗑️ اتحذف',true)})}
+else{let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;const s={id:uid(),code:String(n),name,age,parent,class:cls,fees};DB.students.push(s);
+DB.users.push({id:uid(),loginId:String(n),password:'123456',role:'parent',name:parent,studentCode:String(n),type:'parent'});
+recordAction('add','students',s,null,'إضافة طالب: '+name+' ('+n+')');showToast('✅ اتضاف برقم '+n+' — دخول ولي الأمر: '+n+' / 123456',true)}
+await saveDB();closeModal('studentModal');renderStudents();populateStudentSelect();renderPar()}
+async function delStudent(id){const s=DB.students.find(x=>x.id===id);if(!s)return;askConfirm('حذف طالب','هحذف '+s.name+'؟ (تقدري تتراجعي)',()=>{recordAction('delete','students',s,s,'حذف الطالب: '+s.name);DB.students=DB.students.filter(x=>x.id!==id);DB.users=DB.users.filter(u=>u.studentCode!==s.code);saveDB();renderStudents();populateStudentSelect();renderPar();showToast('🗑️ اتحذف',true)})}
 function populateStudentSelect(){const sel=$('reportStudent');const old=sel.value;sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(old&&DB.students.some(s=>s.code===old)){sel.value=old;}else if(DB.students.length>0){sel.value=DB.students[0].code;}}
 function fillStudentEditFields(){
 const code=$('reportStudent').value;
@@ -1309,11 +1312,13 @@ el.innerHTML=l.length?l.map(m=>`<div class="rounded-xl p-3 flex items-start gap-
 <div class="w-9 h-9 rounded-full flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,var(--sky),var(--violet))"><i class="fas fa-envelope text-xs"></i></div>
 <div class="min-w-0"><div class="text-sm font-extrabold">${esc(m.subject)} <span class="text-[10px] text-gray-400 font-bold">— ${esc(m.from)} (${m.studentCode})</span></div>
 <div class="text-xs text-gray-500 mt-0.5">${esc(m.body)}</div></div></div>`).join(''):'<p class="text-xs text-gray-400">مفيش رسائل لسه</p>'}
+
+// ===== حسابات الموظفين وأولياء الأمور =====
 function renderEmp(){const emps=DB.users.filter(u=>u.role==='employee'||u.role==='admin');
-$('empTbl').innerHTML=emps.length?emps.map(e=>`<tr><td class="font-bold">${esc(e.name)}</td><td class="font-mono text-xs">${esc(e.loginId)}</td><td class="font-mono text-xs">${esc(e.password)}</td><td><span class="chip" style="background:#eef2ff;color:var(--pri)">${e.role==='admin'?'مدير':'موظف'}</span></td><td class="text-center">${rowBtns(`editEmp('${e.loginId}')`,`delEmp('${e.loginId}')`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش موظفين</td></tr>'}
+$('empTbl').innerHTML=emps.length?emps.map(e=>`<tr><td class="font-bold">${esc(e.name)}</td><td class="font-mono text-xs">${esc(e.loginId)}</td><td class="font-mono text-xs">${esc(e.password)}</td><td><span class="chip" style="background:#eef2ff;color:var(--pri)">${e.role==='admin'?'مدير':'موظف'}</span></td><td class="text-center whitespace-nowrap">${rowBtns(`editEmp('${e.loginId}')`,`delEmp('${e.loginId}')`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش موظفين</td></tr>'}
 function renderPar(){const pars=DB.users.filter(u=>u.type==='parent');
 $('parTbl').innerHTML=pars.length?pars.map(p=>{const s=DB.students.find(x=>x.code===p.studentCode);
-return `<tr><td class="font-bold">${s?esc(s.name):'—'}</td><td class="font-mono font-extrabold" style="color:var(--pri)">${p.loginId}</td><td class="font-mono text-xs">${esc(p.password)}</td><td>${esc(p.name)}</td><td class="text-center">${rowBtns(`editPar('${p.studentCode}')`,`delPar('${p.studentCode}')`)}</td></tr>`}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش حسابات</td></tr>'}
+return `<tr><td class="font-bold">${s?esc(s.name):'—'}</td><td class="font-mono font-extrabold" style="color:var(--pri)">${p.loginId}</td><td class="font-mono text-xs">${esc(p.password)}</td><td>${esc(p.name)}</td><td class="text-center whitespace-nowrap">${rowBtns(`editPar('${p.studentCode}')`,`delPar('${p.studentCode}')`)}</td></tr>`}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش حسابات</td></tr>'}
 function populateParStu(){$('parStu').innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(DB.students[0])$('parCode').value=DB.students[0].code}
 function openEmpModal(){$('empModalTitle').textContent='➕ إضافة موظف';$('editEmpId').value='';['empName','empEmail','empPass'].forEach(i=>$(i).value='');$('empRole').value='employee';openModal('empModal')}
 function editEmp(loginId){const u=DB.users.find(x=>x.loginId===loginId);if(!u)return;$('empModalTitle').textContent='✏️ تعديل';$('editEmpId').value=u.id;$('empName').value=u.name;$('empEmail').value=u.loginId;$('empPass').value=u.password;$('empRole').value=u.role;openModal('empModal')}
@@ -1331,6 +1336,7 @@ if(eid){const u=DB.users.find(x=>x.id==eid);Object.assign(u,{password:pass});sho
 else{DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));DB.users.push({id:uid(),loginId:code,password:pass,role:'parent',name:st.parent,studentCode:code,type:'parent'});showToast('✅ حساب ولي الأمر: '+code+' / '+pass)}
 await saveDB();closeModal('parModal');renderPar()}
 async function delPar(code){if(!confirm('حذف حساب ولي الأمر؟'))return;DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));await saveDB();renderPar();showToast('🗑️ اتحذف')}
+
 const rail={track:$('railTrack'),thumb:$('railThumb'),pct:$('railPct'),drag:false,grab:0,raf:0};
 function scrollTarget(){const modals=[...document.querySelectorAll('.modal:not(.hidden-view)')];
 if(modals.length){const card=modals[modals.length-1].querySelector('.modal-card');if(card&&card.scrollHeight>card.clientHeight+2)return{el:card,top:card.scrollTop,max:card.scrollHeight-card.clientHeight,h:card.clientHeight,set:(t,b)=>card.scrollTo({top:t,behavior:b||'auto'})}}
