@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — استمارة التقييم</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<style>
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hidden-view{display:none!important}
+.fade-in{animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.field{width:100%;padding:.85rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfaff;outline:none;font-size:16px;transition:.2s;font-family:inherit}
+.field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
+.lbl{display:block;font-size:.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:.4rem}
+.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet) 55%,var(--magenta));color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
+.acc-head{display:flex;align-items:center;gap:.7rem;padding:1rem;cursor:pointer;user-select:none;transition:.2s}
+.acc-ico{width:38px;height:38px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0}
+.acc-title{flex:1;min-width:0;font-weight:800;font-size:.95rem}
+.acc-sub{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:.1rem}
+.acc-badge{background:#eef2ff;color:var(--primary);font-size:.7rem;font-weight:800;padding:.25rem .6rem;border-radius:99px;white-space:nowrap}
+.acc-badge.done{background:#dcfce7;color:#166534}
+.acc-chev{color:#a8a3c7;font-size:.9rem;transition:transform .25s}
+.acc-body{display:none;padding:0 1rem 1rem;overflow:hidden}
+.acc-body.open{display:block;animation:fadeUp .3s ease both}
+.acc-head.open .acc-chev{transform:rotate(-90deg)}
+.sk{background:#fff;border:1.5px solid var(--line);border-radius:1rem;padding:.9rem;margin-bottom:.7rem;transition:.2s}
+.sk.answered{border-color:#86efac;background:#f0fdf4}
+.sk-name{font-weight:800;font-size:.92rem;margin-bottom:.3rem;display:flex;align-items:flex-start;gap:.4rem}
+.sk-num{background:linear-gradient(135deg,var(--primary),var(--violet));color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;flex-shrink:0;font-weight:800;margin-top:2px}
+.sk-ex{font-size:.78rem;color:var(--ink-soft);margin-bottom:.7rem;padding-right:1.6rem;line-height:1.5}
+.resp-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-bottom:.5rem}
+.resp-btn{padding:.75rem .3rem;border-radius:.8rem;font-size:.85rem;font-weight:800;cursor:pointer;border:2px solid var(--line);background:#fbfaff;color:var(--ink-soft);transition:.15s;min-height:48px;display:flex;align-items:center;justify-content:center;gap:.25rem;font-family:inherit}
+.resp-btn:active{transform:scale(.95)}
+.resp-btn.yes.active{background:#059669;border-color:#059669;color:#fff}
+.resp-btn.no.active{background:#dc2626;border-color:#dc2626;color:#fff}
+.resp-btn.partial.active{background:#d97706;border-color:#d97706;color:#fff}
+.note-row{display:none;margin-top:.4rem}
+.note-row.open{display:block}
+.note-input{width:100%;padding:.6rem;border:1.5px solid var(--line);border-radius:.7rem;font-size:.85rem;background:#fbfaff;resize:none;min-height:42px;font-family:inherit}
+.note-toggle{font-size:.72rem;color:var(--violet);font-weight:800;cursor:pointer;padding:.3rem .6rem;background:#f3e8ff;border-radius:99px;display:inline-flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
+.undo-q-btn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:.5rem .8rem;border-radius:.8rem;font-size:.78rem;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem;margin-top:.4rem;font-family:inherit}
+.prog-wrap{background:rgba(255,255,255,.2);border-radius:99px;height:8px;overflow:hidden;margin-top:.4rem}
+.prog-fill{height:100%;background:linear-gradient(90deg,#fbbf24,#34d399);transition:width .4s;border-radius:99px}
+.stu-card{background:#fff;border:1.5px solid var(--line);border-radius:1.1rem;padding:1rem;display:flex;align-items:center;gap:.8rem;transition:.2s;cursor:pointer}
+.stu-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--magenta));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:640px){.modal{align-items:center;padding:1rem}}
+.modal-card{background:#fff;border-radius:1.3rem 1.3rem 0 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border-top:5px solid var(--violet);padding:1.2rem}
+@media(min-width:640px){.modal-card{border-radius:1.3rem}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.fab{position:fixed;bottom:20px;left:20px;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--emerald),#0d9488);color:#fff;font-size:1.6rem;box-shadow:0 8px 22px rgba(5,150,105,.45);z-index:50;display:flex;align-items:center;justify-content:center;border:none;cursor:pointer;transition:.2s}
+.p-hero{border-radius:1.2rem;padding:1.1rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fbbf24);box-shadow:0 8px 20px -4px rgba(245,158,11,.4)}
+.p-item{background:#fff;border:1px solid var(--line);border-radius:.9rem;padding:.75rem .9rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.p-tag{padding:.25rem .7rem;border-radius:99px;font-size:.72rem;font-weight:800;white-space:nowrap}
+@media print{.topbar,.fab,.no-print,.modal{display:none!important}.acc-body{display:block!important}}
+@media(max-width:768px){.field{font-size:16px;padding:.95rem}.btn{min-height:48px}.acc-head{padding:1.1rem}.sk{padding:1rem}.resp-btn{min-height:52px;font-size:.9rem}}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+<div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade-in">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">🎨</div>
+<h1 class="text-xl font-extrabold" style="background:linear-gradient(90deg,var(--primary),var(--magenta));-webkit-background-clip:text;color:transparent">KIM KIM Academy</h1>
+<div class="brand-badge mt-1">👩‍⚕️ بإشراف د.منى المصري</div>
+<p class="text-gray-500 text-sm mt-2">استمارة التقييم الشاملة لمهارات الطفل</p>
+<p class="text-[10px] text-emerald-600 mt-1 font-bold">☁️ متصل بالسحابة — Firebase + Cloudinary</p>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">البريد أو رقم الطالب</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو 1001"></div>
+<div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
+<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
+<button onclick="doLogin()" class="btn btn-primary w-full p-4 rounded-xl font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
+</div>
+<div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
+<div class="font-extrabold text-sm" style="color:var(--primary)">🔑 بيانات تجريبية</div>
+<div class="bg-white p-2 rounded-lg">👑 <span class="font-mono">admin1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍🏫 <span class="font-mono">emp1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍👩‍👧 <span class="font-mono">1001 / 123456</span></div>
+</div>
+</div>
+</div>
+
+<!-- STAFF -->
+<div id="staffView" class="hidden-view min-h-screen">
+<div class="topbar">
+<div class="max-w-5xl mx-auto flex justify-between items-center p-3 gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-xl">🎨</span>
+<div class="min-w-0"><div class="font-extrabold truncate text-sm">KIM KIM — د.منى المصري</div><div class="text-[10px] text-indigo-200 truncate" id="staffName">—</div></div>
+</div>
+<div class="flex items-center gap-1.5">
+<a href="index.html" class="btn px-2.5 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-home"></i></a>
+<button onclick="logout()" class="btn px-2.5 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+</div>
+<div class="max-w-5xl mx-auto p-3 md:p-5 space-y-4">
+<div id="studentsList" class="space-y-3">
+<div class="flex justify-between items-center flex-wrap gap-2">
+<h2 class="text-lg md:text-xl font-extrabold">👨‍🎓 اختاري طالب لفتح استمارته</h2>
+<div class="flex gap-2">
+<input id="stuSearch" oninput="renderStudentsList()" class="field !w-32 md:!w-48 !py-2 !text-sm" placeholder="🔍 بحث...">
+<button onclick="openAddStudent()" class="btn text-white px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1" style="background:linear-gradient(135deg,var(--emerald),#0d9488)"><i class="fas fa-plus"></i><span class="hidden sm:inline">طالب جديد</span></button>
+</div>
+</div>
+<div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+</div>
+<div id="assessmentForm" class="hidden-view space-y-3">
+<div class="card p-3 sticky top-[56px] z-30">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<button onclick="backToList()" class="btn px-3 py-2 rounded-lg text-xs font-bold" style="background:#eef2ff;color:var(--primary)"><i class="fas fa-arrow-right ml-1"></i> رجوع</button>
+<div class="flex items-center gap-2 flex-1 min-w-0">
+<div class="text-sm font-extrabold truncate" id="formStudentName">—</div>
+<span class="text-[10px] bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full font-bold" id="formStudentCode">—</span>
+</div>
+<div class="flex gap-1.5">
+<button onclick="saveAssessment()" class="btn btn-primary px-3 py-2 rounded-lg text-xs font-bold"><i class="fas fa-save ml-1"></i>حفظ</button>
+<button onclick="printAssessment()" class="btn px-3 py-2 rounded-lg text-xs font-bold" style="background:var(--emerald);color:#fff"><i class="fas fa-print"></i></button>
+</div>
+</div>
+<div class="prog-wrap mt-2" style="background:#eceafd"><div class="prog-fill" id="formProg" style="width:0%;background:linear-gradient(90deg,var(--primary),var(--magenta))"></div></div>
+<div class="flex justify-between text-[10px] font-bold text-gray-500 mt-1"><span id="formProgText">0 من 0</span><span id="formProgPct">0%</span></div>
+</div>
+<div class="card">
+<div class="acc-head open" onclick="toggleAcc(this)">
+<div class="acc-ico" style="background:linear-gradient(135deg,var(--primary),var(--violet))"><i class="fas fa-user"></i></div>
+<div class="acc-title">أولاً: البيانات الأساسية</div>
+<i class="fas fa-chevron-down acc-chev"></i>
+</div>
+<div class="acc-body open">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div><label class="lbl">اسم الطفل</label><input id="as_childName" class="field"></div>
+<div><label class="lbl">تاريخ الميلاد</label><input type="date" id="as_birthDate" class="field" onchange="calcAgeFromDOB()"></div>
+<div><label class="lbl">العمر الزمني</label><input id="as_age" class="field" placeholder="...... سنة ...... شهر"></div>
+<div><label class="lbl">النوع</label><input id="as_gender" class="field"></div>
+<div><label class="lbl">تاريخ التقييم</label><input type="date" id="as_evalDate" class="field"></div>
+<div><label class="lbl">اسم الأخصائي</label><input id="as_specialist" class="field" value="د.منى المصري"></div>
+<div class="md:col-span-2"><label class="lbl">سبب الإحالة</label><input id="as_reason" class="field"></div>
+<div class="md:col-span-2"><label class="lbl">التشخيص السابق إن وجد:</label><input id="as_diagnosis" class="field"></div>
+<div class="md:col-span-2"><label class="lbl">مستوى الأداء الحالي:</label><textarea id="as_level" rows="2" class="field"></textarea></div>
+</div>
+</div>
+</div>
+<div id="sectionsContainer" class="space-y-3"></div>
+<div class="card">
+<div class="acc-head" onclick="toggleAcc(this)">
+<div class="acc-ico" style="background:linear-gradient(135deg,var(--amber),var(--magenta))"><i class="fas fa-clipboard-list"></i></div>
+<div class="acc-title">التقييم النهائي وبناء الخطة</div>
+<i class="fas fa-chevron-down acc-chev"></i>
+</div>
+<div class="acc-body">
+<div class="space-y-3">
+<div><label class="lbl">- المهارات التي أتقنها الطفل:</label><textarea id="fin_mastered" rows="2" class="field"></textarea></div>
+<div><label class="lbl">- المهارات التي يؤديها بمساعدة:</label><textarea id="fin_assisted" rows="2" class="field"></textarea></div>
+<div><label class="lbl">- المهارات التي تحتاج إلى تأسيس:</label><textarea id="fin_foundation" rows="2" class="field"></textarea></div>
+<div><label class="lbl">- المهارات التي لم تظهر بعد:</label><textarea id="fin_notyet" rows="2" class="field"></textarea></div>
+<div><label class="lbl">- المهارات التي تحتاج إلى تدريب:</label><textarea id="fin_needtrain" rows="2" class="field"></textarea></div>
+<div><label class="lbl">تاريخ إعادة التقييم:</label><input type="date" id="fin_redate" class="field"></div>
+<div><label class="lbl">مدى التحسن:</label><input id="fin_improve" class="field"></div>
+<div><label class="lbl">المهارات المكتسبة:</label><textarea id="fin_acquired" rows="2" class="field"></textarea></div>
+<div><label class="lbl">المهارات التي ما زالت تحتاج إلى تدريب:</label><textarea id="fin_stilltrain" rows="2" class="field"></textarea></div>
+<div><label class="lbl">توصيات الأخصائي:</label><textarea id="fin_recommend" rows="3" class="field"></textarea></div>
+<div><label class="lbl">اسم الأخصائي:</label><input id="fin_specialist" class="field" value="د.منى المصري"></div>
+</div>
+</div>
+</div>
+<div class="flex gap-2 flex-wrap pb-20">
+<button onclick="saveAssessment()" class="btn btn-primary px-5 py-3.5 rounded-xl font-extrabold flex-1 text-sm"><i class="fas fa-paper-plane ml-1"></i> حفظ الاستمارة</button>
+<button onclick="backToList()" class="btn px-5 py-3.5 rounded-xl font-bold text-sm" style="background:#eceafd;color:var(--ink-soft)">رجوع</button>
+</div>
+</div>
+</div>
+</div>
+<button class="fab no-print" onclick="openAddStudent()"><i class="fas fa-user-plus"></i></button>
+
+<!-- PARENT -->
+<div id="parentView" class="hidden-view min-h-screen" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
+<div class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
+<div class="max-w-3xl mx-auto flex justify-between items-center p-3">
+<div class="flex items-center gap-2"><span class="text-xl">👶</span><div><div class="font-extrabold text-sm">استمارة طفلي</div><div class="text-[10px] text-emerald-100">KIM KIM — د.منى المصري</div></div></div>
+<button onclick="logout()" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+<div class="max-w-3xl mx-auto p-3 md:p-5 space-y-4">
+<div class="card p-4 flex items-center gap-3 flex-wrap fade-in">
+<div class="w-14 h-14 rounded-full flex items-center justify-center text-2xl shadow-lg text-white" style="background:linear-gradient(135deg,#34d399,#0d9488)">🧒</div>
+<div class="flex-1 min-w-0"><h2 class="font-extrabold truncate" id="childName">—</h2><p class="text-gray-500 text-xs">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p></div>
+</div>
+<div id="parentAssessment"></div>
+</div>
+</div>
+
+<!-- ADD STUDENT -->
+<div id="addStudentModal" class="modal hidden-view">
+<div class="modal-card">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-extrabold text-lg">➕ إضافة طالب جديد</h3>
+<button onclick="closeModal('addStudentModal')" class="btn text-gray-400 w-9 h-9"><i class="fas fa-times"></i></button>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">اسم الطفل *</label><input id="ns_name" class="field"></div>
+<div class="grid grid-cols-2 gap-3">
+<div><label class="lbl">العمر *</label><input type="number" id="ns_age" class="field" min="1" max="15" inputmode="numeric"></div>
+<div><label class="lbl">النوع</label><select id="ns_gender" class="field"><option>ذكر</option><option>أنثى</option></select></div>
+</div>
+<div><label class="lbl">الفصل</label><select id="ns_class" class="field"><option>الفنون والإبداع</option><option>الموسيقى</option><option>الرياضة</option><option>اللغات</option><option>البرمجة</option><option>تأهيل حسي</option></select></div>
+<div><label class="lbl">اسم ولي الأمر *</label><input id="ns_parent" class="field"></div>
+<div><label class="lbl">تليفون ولي الأمر</label><input id="ns_phone" class="field" inputmode="tel"></div>
+<div><label class="lbl">سبب الإحالة / ملاحظات</label><textarea id="ns_notes" rows="2" class="field"></textarea></div>
+<div class="rounded-xl p-3 text-xs" style="background:#fffbeb;border:1px solid #fcd34d"><b>💡 الدخول لولي الأمر:</b> رقم الطالب + كلمة مرور <span class="font-mono">123456</span></div>
+<button onclick="addNewStudent()" class="btn btn-primary w-full py-3.5 rounded-xl font-extrabold text-base"><i class="fas fa-check ml-1"></i> حفظ وفتح الاستمارة</button>
+</div>
+</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000'}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+const today=()=>new Date().toISOString().slice(0,10);
+
+// ===== 🔥 تحميل من Firestore =====
+async function loadDB(){
+  if(window.KIMKIM){
+    const fbData=await window.KIMKIM.loadFromFirestore();
+    if(fbData&&fbData.students){
+      const d=makeDB();
+      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
+      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+      return d;
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users){if(!p.assessments)p.assessments={};return p}}catch(e){}}
+  return makeDB();
+}
+
+let DB=makeDB();
+
+// ===== 🔥 حفظ في Firestore =====
+async function saveDB(){
+  Safe.set(DB_KEY,JSON.stringify(DB));
+  if(window.KIMKIM){
+    window.KIMKIM.saveToFirestore(DB).then(ok=>{
+      if(ok)console.log('☁️ Assessment synced to cloud');
+    });
+  }
+}
+
+let currentUser=null,currentStudentCode=null;
+
+function makeDB(){
+return{
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
+assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
+
+// ===== 🔥 تسجيل دخول مع Firebase =====
+async function doLogin(){
+  const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+  const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
+  if(!id)return fail('⚠️ أدخلي البريد أو رقم الطالب');
+  if(!pw)return fail('⚠️ أدخلي كلمة المرور');
+  if(window.fbAuth&&id.includes('@')){
+    try{
+      await window.fbAuth.signInWithEmailAndPassword(id,pw);
+      const userDoc=await window.fbDb.collection('users').doc(id).get();
+      if(userDoc.exists){const u=userDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);return}
+    }catch(e){console.log('Firebase auth failed, trying local')}
+  }
+  let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+  if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);
+}
+
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);if(!raw)return;
+  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
+  if(!u&&s.role==='parent'){const st=DB.students.find(x=>x.code===s.studentCode);if(st)u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(u)enterSystem(u)}catch(e){}
+}
+
+function enterSystem(u){
+  $('loginView').classList.add('hidden-view');
+  if(u.role==='parent'){
+    $('parentView').classList.remove('hidden-view');
+    const st=DB.students.find(s=>s.code===u.studentCode);
+    if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
+    renderParentAssessment();
+  }else{
+    $('staffView').classList.remove('hidden-view');
+    $('staffName').textContent=u.name;
+    renderStudentsList();
+  }
+}
+
+function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;currentStudentCode=null;Safe.set(SES_KEY,'');location.reload()}
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+function toggleAcc(head){head.classList.toggle('open');head.nextElementSibling.classList.toggle('open')}
+
+function renderStudentsList(){
+  $('studentsList').classList.remove('hidden-view');$('assessmentForm').classList.add('hidden-view');
+  const q=($('stuSearch').value||'').toLowerCase();
+  const list=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));
+  $('studentsGrid').innerHTML=list.map(s=>{
+    const a=DB.assessments[s.code];const pct=a?calcPct(a.responses||{}).pct:0;
+    return `<div class="stu-card" onclick="openAssessment('${s.code}')">
+    <div class="stu-av">${s.name.charAt(0)}</div>
+    <div class="flex-1 min-w-0">
+    <div class="font-extrabold truncate">${esc(s.name)}</div>
+    <div class="text-[11px] text-gray-500">رقم: <b>${s.code}</b> • ${s.age} سنين • ${esc(s.class)}</div>
+    <div class="mt-2 prog-wrap" style="background:#eceafd"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--magenta))"></div></div>
+    <div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">${pct}% مكتمل</span>
+    ${a?`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534">✅ محفوظة</span>`:`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>`}</div>
+    </div><i class="fas fa-chevron-left text-gray-300"></i></div>`}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب — اضغطي ➕ لإضافة طالب</p>'}
+
+function openAddStudent(){$('ns_name').value='';$('ns_age').value='';$('ns_parent').value='';$('ns_phone').value='';$('ns_notes').value='';$('addStudentModal').classList.remove('hidden-view')}
+function closeModal(id){$(id).classList.add('hidden-view')}
+
+async function addNewStudent(){
+  const name=$('ns_name').value.trim(),age=+$('ns_age').value,parent=$('ns_parent').value.trim();
+  if(!name||!age||!parent)return showToast('⚠️ كمّلي الاسم والعمر وولي الأمر');
+  let n=1001;while(DB.students.some(s=>s.code===String(n)))n++;
+  const s={id:uid(),code:String(n),name,age,parent,class:$('ns_class').value,fees:500,phone:$('ns_phone').value.trim(),notes:$('ns_notes').value.trim()};
+  DB.students.push(s);
+  DB.users.push({id:uid(),loginId:String(n),password:'123456',role:'parent',name:parent,studentCode:String(n),type:'parent'});
+  await saveDB();closeModal('addStudentModal');
+  showToast('✅ اتضاف '+name+' — رقمه: '+n);
+  setTimeout(()=>openAssessment(s.code),400);
+}
+
+function openAssessment(code){
+  currentStudentCode=code;const s=DB.students.find(x=>x.code===code);if(!s)return;
+  $('studentsList').classList.add('hidden-view');$('assessmentForm').classList.remove('hidden-view');
+  $('formStudentName').textContent=s.name;$('formStudentCode').textContent=s.code;
+  const saved=DB.assessments[code]||{};
+  $('as_childName').value=saved.childName||s.name;
+  $('as_birthDate').value=saved.birthDate||'';
+  $('as_age').value=saved.age||'';
+  $('as_gender').value=saved.gender||'';
+  $('as_evalDate').value=saved.evalDate||today();
+  $('as_specialist').value=saved.specialist||'د.منى المصري';
+  $('as_reason').value=saved.reason||'';
+  $('as_diagnosis').value=saved.diagnosis||'';
+  $('as_level').value=saved.level||'';
+  ['fin_mastered','fin_assisted','fin_foundation','fin_notyet','fin_needtrain','fin_acquired','fin_stilltrain','fin_recommend','fin_improve'].forEach(k=>{const v=saved.final?saved.final[k]:'';$(k).value=v||''});
+  $('fin_redate').value=(saved.final&&saved.final.redate)||'';
+  $('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';
+  renderSections(saved.responses||{});updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
+
+function backToList(){currentStudentCode=null;$('assessmentForm').classList.add('hidden-view');renderStudentsList()}
+
+function calcAgeFromDOB(){
+  const dob=$('as_birthDate').value;
+  if(!dob){$('as_age').value='';return}
+  const birth=new Date(dob);const now=new Date();
+  let years=now.getFullYear()-birth.getFullYear();
+  let months=now.getMonth()-birth.getMonth();
+  if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;
+  if(months<0)months+=12;
+  if(now.getDate()<birth.getDate())months--;
+  if(months<0){years--;months+=12}
+  $('as_age').value=years+' سنة و '+months+' شهر';
+}
+
+const SECTIONS=[
+{id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',
+desc:'الهدف: قياس قدرة الطفل على استقبال المثيرات والانتباه لها والمحافظة على التركيز وتوجيه الانتباه عند تغيير المهمة.',
+skills:[
+{id:'v_att',title:'1- الانتباه البصري',items:[
+{id:'va1',s:'تثبيت النظر على مثير واحد',e:'النظر الى الكرة أمامه'},
+{id:'va2',s:'متابعة مثير متحرك',e:'متابعة كرة تتحرك يميناً ويساراً'},
+{id:'va3',s:'تتبع مثير بصري',e:'تتبع ضوء أو لعبة متحركة'},
+{id:'va4',s:'الانتباه لصورة محددة',e:'النظر إلى صورة القطة عند عرضها'},
+{id:'va5',s:'البحث عن مثير محدد',e:'استخراج سيارة من بين صور مختلفة'},
+{id:'va6',s:'الانتباه لمثير وسط مشتتات',e:'تحديد تفاحة وسط مجموعة صور'},
+{id:'va7',s:'المسح البصري المنظم',e:'البحث عن صورة معينة داخل صفوف من الصور'},
+{id:'va8',s:'الانتباه الانتقائي',e:'اختيار الشكل الأحمر رغم وجود أشكال ملونة أخرى'},
+{id:'va9',s:'الانتباه المستمر',e:'إكمال نشاط البحث عن الصور حتى نهايته'}]},
+{id:'a_att',title:'2- الانتباه السمعي',items:[
+{id:'aa1',s:'الاستجابة للصوت',e:'الالتفات عند سماع الجرس'},
+{id:'aa2',s:'تمييز بين الصوت والصمت',e:'رفع اليد عند سماع صوت'},
+{id:'aa3',s:'الانتباه لصوت محدد',e:'الاستجابة لصوت التصفيق فقط'},
+{id:'aa5',s:'تمييز الأصوات المختلفة',e:'التمييز بين صوت الجرس والطبلة'},
+{id:'aa6',s:'الانتباه للتعليمات',e:'تنفيذ تعليمة عند سماعها'},
+{id:'aa7',s:'الانتباه للكلمات المفتاحية',e:'التصفيق عند سماع كلمة معينة داخل قصة'},
+{id:'aa8',s:'متابعة تسلسل سمعي',e:'تنفيذ تعليمات متتابعة'},
+{id:'aa9',s:'الانتباه السمعي المستمر',e:'الاستماع إلى قصة قصيرة دون فقدان تسلسلها'}]},
+{id:'sh_att',title:'3- الانتباه المشترك والانتقال بين المهام',items:[
+{id:'sa1',s:'متابعة نظرة الأخصائي',e:'ينظر الطفل إلى اللعبة التي يشير إليها الأخصائي'},
+{id:'sa2',s:'اتباع الإشارة',e:'يلتقط المكعب الموجود بجانب الكرسي'},
+{id:'sa3',s:'التبادل في الانتباه',e:'ينظر إلى اللعبة ثم إلى الأخصائي'},
+{id:'sa4',s:'الانتقال بين نشاطين',e:'ينتقل من تركيب المكعبات إلى المطابقة'},
+{id:'sa5',s:'الانتقال وفق قاعدة جديدة',e:'يفرز الأشكال حسب اللون ثم حسب الشكل'},
+{id:'sa6',s:'إنهاء المهمة قبل الانتقال',e:'يكمل البازل ثم يبدأ نشاطاً آخر'}]}]},
+{id:'s2',title:'القسم الثاني: الإدراك البصري والتمييز البصري',icon:'🎨',color:'#db2777',
+desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات البصرية وتحليلها ومقارنتها وتنظيمها واكتشاف العلاقات بين الأشكال والصور.',
+skills:[
+{id:'vm',title:'1- المطابقة البصرية',items:[
+{id:'vm1',s:'مطابقة مجسم بمجسم',e:'وضع مكعب أحمر بجوار مكعب مطابق له'},
+{id:'vm2',s:'مطابقة صورة بمجسم',e:'مطابقة صورة كرة بالكرة الحقيقية'},
+{id:'vm3',s:'مطابقة مجسم بصورة',e:'اختيار صورة السيارة المطابقة لمجسم سيارة'},
+{id:'vm4',s:'مطابقة صورة بصورة',e:'اختيار صورة التفاحة المطابقة للصورة المعروضة'},
+{id:'vm5',s:'مطابقة حجم بحجم',e:'مطابقة المكعب الكبير بمكعب كبير'},
+{id:'vm6',s:'مطابقة شكل مع اختلاف الحجم',e:'مطابقة دائرتين رغم اختلاف حجمهما'},
+{id:'vm7',s:'مطابقة شكل مع اختلاف اللون',e:'مطابقة مثلثين مختلفين في اللون'},
+{id:'vm8',s:'مطابقة صور متطابقة وسط مشتتات',e:'اختيار صورة القطة المطابقة من بين خمس صور'},
+{id:'vm9',s:'مطابقة أشكال متشابهة غير متطابقة',e:'اختيار الشكلين الذين يشتركان في الخصائص نفسها'}]},
+{id:'vs',title:'2- التشابه والاختلاف البصري',items:[
+{id:'vs1',s:'إدراك التشابه التام',e:'اختيار صورتين متطابقتين'},
+{id:'vs2',s:'إدراك التشابه الجزئي',e:'اختيار صورتين بهما نفس الشكل مع اختلاف اللون'},
+{id:'vs3',s:'اكتشاف الاختلاف بين صورتين',e:'تحديد الاختلاف بين صورتين لمنزل'},
+{id:'vs4',s:'تحديد العنصر المختلف',e:'اختيار الشكل المختلف وسط أربعة أشكال'}]},
+{id:'vd',title:'3- اكتشاف الاختلاف',items:[
+{id:'vd1',s:'اكتشاف اختلاف الحجم',e:'تحديد المكعب الأكبر'},
+{id:'vd2',s:'اكتشاف اختلاف الاتجاه',e:'تحديد السهم المتجه في اتجاه مختلف'},
+{id:'vd3',s:'اكتشاف اختلاف الموقع',e:'تحديد الشكل الموجود في مكان مختلف'},
+{id:'vd4',s:'المقارنة بين صورتين',e:'تحديد وجه الشبه والاختلاف بين صورتين'},
+{id:'vd5',s:'اكتشاف الاختلافات الدقيقة',e:'تحديد اختلاف صغير في تفاصيل صورة'},
+{id:'vd6',s:'المقارنة بين الأشكال المركبة',e:'تحديد الشكل الذي يختلف في جزء واحد'}]},
+{id:'vcl',title:'4- التصنيف البصري',items:[
+{id:'vcl1',s:'تصنيف حسب اللون',e:'وضع كل المكعبات الحمراء معا'},
+{id:'vcl2',s:'تصنيف حسب الشكل',e:'تجميع الدوائر معا والمربعات معا'},
+{id:'vcl3',s:'تصنيف حسب الحجم',e:'فصل الكبير عن الصغير'},
+{id:'vcl4',s:'تصنيف حسب النوع',e:'تجميع الحيوانات بعيدا عن الفواكه'},
+{id:'vcl5',s:'تصنيف حسب الوظيفة',e:'تجميع أدوات الطعام معا'},
+{id:'vcl6',s:'تصنيف حسب أكثر من خاصية',e:'تجميع الدوائر الحمراء فقط'},
+{id:'vcl7',s:'تغيير قاعدة التصنيف',e:'تصنيف الأشكال حسب اللون ثم حسب الشكل'},
+{id:'vcl8',s:'التصنيف إلى فئات فرعية',e:'تقسيم الحيوانات إلى منزلية وبرية'},
+{id:'vcl9',s:'اكتشاف قاعدة التصنيف',e:'تحديد الخاصية المشتركة بين مجموعة صور'}]},
+{id:'fg',title:'5- الشكل والخلفية',items:[
+{id:'fg1',s:'تمييز شكل عن خلفية بسيطة',e:'استخراج نجمة من خلفية بيضاء'},
+{id:'fg2',s:'تمييز شكل وسط مشتتات قليلة',e:'إيجاد سيارة بين ثلاث صور'},
+{id:'fg3',s:'تمييز شكل وسط مشتتات كثيرة',e:'استخراج شكل محدد من لوحة مزدحمة'},
+{id:'fg4',s:'البحث عن صورة متداخلة',e:'العثور على قطة بين مجموعة حيوانات'},
+{id:'fg5',s:'تتبع شكل داخل خلفية معقدة',e:'تحديد مسار معين وسط خطوط متقاطعة'},
+{id:'fg6',s:'استخراج عناصر متشابهة',e:'تحديد كل المثلثات داخل لوحة مليئة بالأشكال'}]},
+{id:'vclo',title:'6- الإغلاق البصري',items:[
+{id:'vclo1',s:'إكمال شكل ناقص بسيط',e:'إكمال دائرة ينقصها جزء'},
+{id:'vclo2',s:'التعرف على صورة غير مكتملة',e:'التعرف على صورة تفاحة ينقص جزء منها'},
+{id:'vclo3',s:'التعرف على حرف غير مكتمل',e:'معرفة حرف ب رغم اختفاء جزء منه'},
+{id:'vclo4',s:'التعرف على مجسم من أجزاء ظاهرة',e:'التعرف على سيارة يظهر جزء منها فقط'},
+{id:'vclo5',s:'إكمال شكل هندسي',e:'اختيار الجزء الذي يكمل المربع'},
+{id:'vclo6',s:'التعرف على كلمات من سياق بصري',e:'التعرف على كلمة مألوفة رغم اختفاء جزء من أحد حروفها'}]},
+{id:'if',title:'7- الشكل الناقص',items:[
+{id:'if1',s:'تحديد الجزء الناقص من صورة',e:'صورة وجه ينقصها الأنف'},
+{id:'if2',s:'تحديد الجزء الناقص من جسم',e:'صورة كرسي ينقصها رجل'},
+{id:'if3',s:'اختيار الجزء المكمل للشكل',e:'اختيار الجزء الذي يكمل صورة منزل'},
+{id:'if4',s:'تحديد الجزء الناقص من شكل هندسي',e:'مربع ينقصه ضلع'},
+{id:'if5',s:'إكمال صورة مركبة',e:'اختيار الجزء الناقص من صورة سيارة'}]},
+{id:'dnb',title:'8- من لا ينتمي',items:[
+{id:'dnb1',s:'من لا ينتمي حسب اللون',e:'ثلاثة أشكال حمراء وشكل أزرق'},
+{id:'dnb2',s:'من لا ينتمي حسب الشكل',e:'ثلاث دوائر ومربع'},
+{id:'dnb3',s:'من لا ينتمي حسب الحجم',e:'ثلاثة مكعبات صغيرة ومكعب كبير'},
+{id:'dnb4',s:'من لا ينتمي حسب النوع',e:'ثلاث فواكه وحيوان'},
+{id:'dnb5',s:'من لا ينتمي حسب الوظيفة',e:'أدوات كتابة مع ملعقة'},
+{id:'dnb6',s:'من لا ينتمي حسب العلاقة',e:'صور لأشياء تطير مع سيارة'}]},
+{id:'vr',title:'9- إدراك العلاقات البصرية والأنماط',items:[
+{id:'vr1',s:'إدراك التشابه في الاتجاه',e:'مطابقة سهمين يشيران إلى اليمين'},
+{id:'vr2',s:'إدراك التماثل',e:'إكمال النصف الآخر لفراشة'},
+{id:'vr3',s:'إدراك التناظر',e:'تحديد الشكل المتماثل'},
+{id:'vr4',s:'إدراك التتابع البصري',e:'أحمر، أزرق، أحمر، أزرق'},
+{id:'vr5',s:'إكمال نمط من عنصرين',e:'دائرة، مربع، دائرة، مربع، ؟'},
+{id:'vr6',s:'إكمال نمط من ثلاثة عناصر',e:'أحمر، أصفر، أخضر، أحمر، أصفر، ؟'},
+{id:'vr7',s:'اكتشاف العنصر المخالف للنمط',e:'تحديد الشكل الذي قطع تسلسلا منتظما'},
+{id:'vr8',s:'إدراك العلاقات بين الأشكال',e:'معرفة أن المثلث له علاقة بالمربع'},
+{id:'vr9',s:'تحليل شكل مركب',e:'تحديد الأشكال الصغيرة المكونة لشكل كبير'}]},
+{id:'vab',title:'10- السخافات البصرية',items:[
+{id:'vab1',s:'اكتشاف خطأ في صورة بسيطة',e:'سمكة فوق شجرة'},
+{id:'vab2',s:'اكتشاف خطأ في وظيفة الأشياء',e:'طفل يكتب بملعقة'},
+{id:'vab3',s:'اكتشاف خطأ في أجزاء الجسم',e:'شخص له ثلاث عيون'},
+{id:'vab4',s:'اكتشاف خطأ في الملابس',e:'شخص يرتدي حذاء في يده'},
+{id:'vab5',s:'اكتشاف خطأ في البيئة',e:'سيارة داخل حمام سباحة'},
+{id:'vab6',s:'اكتشاف خطأ في تسلسل الأحداث',e:'طفل يلبس الحذاء قبل ارتداء الشراب'},
+{id:'vab7',s:'اكتشاف التناقض في مشهد',e:'شخص يحمل مظلة داخل غرفة مغلقة'},
+{id:'vab8',s:'تحديد سبب عدم منطقية الصورة',e:'شرح لماذا لا يمكن حدوث الموقف'}]},
+{id:'vme',title:'11- الذاكرة البصرية',items:[
+{id:'vme1',s:'تذكر صورة واحدة',e:'عرض صورة ثم إخفاؤها وسؤال الطفل عنها'},
+{id:'vme2',s:'تذكر صورتين',e:'عرض صورتين ثم التعرف عليهما'},
+{id:'vme3',s:'تذكر مجموعة صور',e:'عرض خمس صور ثم اختيار الصور التي شاهدها'},
+{id:'vme4',s:'تذكر ترتيب الصور',e:'عرض ثلاثة أشياء ثم إعادة ترتيبها'},
+{id:'vme5',s:'تذكر تفاصيل الصورة',e:'عرض صورة منزل ثم السؤال عن لون بابه'},
+{id:'vme6',s:'تذكر موقع الصورة',e:'تحديد المكان الذي كانت توجد فيه الكرة'},
+{id:'vme7',s:'تذكر شكل بعد إخفائه',e:'عرض شكل هندسي ثم رسمه من الذاكرة'},
+{id:'vme8',s:'التعرف على صورة سبق عرضها',e:'اختيار الصورة التي ظهرت سابقا من بين مشتتات'},
+{id:'vme9',s:'تذكر تسلسل بصري مركب',e:'إعادة ترتيب سلسلة من الأشكال بعد إخفائها'}]}]},
+{id:'s3',title:'القسم الثالث: الإدراك السمعي والتمييز السمعي',icon:'👂',color:'#0284c7',
+desc:'الهدف: تقييم قدرة الطفل على استقبال الأصوات وتمييزها وتحليلها والاحتفاظ بها.',
+skills:[
+{id:'ad',title:'التمييز السمعي',items:[
+{id:'ad1',s:'تمييز الصوت عن الصمت',e:'تحديد وقت سماع الصوت'},
+{id:'ad2',s:'تمييز الأصوات البيئية',e:'صوت جرس، باب، سيارة'},
+{id:'ad3',s:'التمييز بين أصوات الحيوانات',e:'صوت قطة مقابل صوت كلب'},
+{id:'ad4',s:'التمييز بين الأصوات المتشابهة',e:'صوت تصفيق مقابل طرق'},
+{id:'ad5',s:'تحديد مصدر الصوت',e:'معرفة أن الصوت صادر من خلفه'},
+{id:'ad6',s:'التمييز بين الصوت المرتفع والمنخفض',e:'مقارنة صوتين'},
+{id:'ad7',s:'التمييز بين الصوت الطويل والقصير',e:'سماع نغمة طويلة وأخرى قصيرة'},
+{id:'ad8',s:'التمييز بين الإيقاعات',e:'تقليد تصفيق بطيء وسريع'},
+{id:'ad9',s:'التمييز بين الكلمات المتشابهة',e:'سور/ثور، دار/جار'},
+{id:'ad10',s:'تمييز المقاطع الصوتية',e:'با/ بو/امي'},
+{id:'ad11',s:'تحديد الصوت الأول بالكلمة',e:'صوت م في موز'},
+{id:'ad12',s:'تحديد عدد المقاطع',e:'تقسيم كلمة مدرسة إلى مقاطع صوتية'},
+{id:'ad13',s:'دمج الأصوات',e:'ب / ا / ب لتكوين باب'},
+{id:'ad14',s:'تجزئة الكلمات إلى أصوات',e:'تحليل كلمة قمر إلى أصواتها'},
+{id:'ad15',s:'اكتشاف الكلمة المختلفة صوتيا',e:'اختيار كلمة تختلف في صوتها الأول'},
+{id:'ad16',s:'تحديد كلمة لا تبدأ بنفس الصوت',e:'تمييز كلمة لا تنتهي بنفس الصوت'},
+{id:'ad17',s:'اكتشاف الكلمة المناسبة',e:'التصفيف مرتين ثم لمس الرأس'},
+{id:'ad18',s:'الوعي بالقافية',e:'تنفيذ تسلسل سمعي'}]}]},
+{id:'s4',title:'القسم الرابع: الذاكرة بأنواعها',icon:'🧠',color:'#7c3aed',
+desc:'الهدف: قياس قدرة الطفل على استقبال المعلومات والاحتفاظ بها واسترجاعها واستخدامها أثناء أداء المهام.',
+skills:[
+{id:'stm',title:'1- الذاكرة السمعية قصيرة المدى',items:[
+{id:'stm1',s:'تذكر وحدة سمعية',e:'تكرار كلمة قطة'},
+{id:'stm2',s:'تذكر وحدتين',e:'تكرار باب، قلم'},
+{id:'stm3',s:'تذكر ثلاث وحدات',e:'تكرار كرة، شمس، كتاب'},
+{id:'stm4',s:'تذكر رقمين',e:'تكرار ٣، ٧'},
+{id:'stm5',s:'تذكر سلسلة أرقام',e:'تكرار ٢، ٥، ٨'},
+{id:'stm6',s:'تذكر كلمات بترتيبها',e:'إعادة الكلمات بنفس الترتيب'},
+{id:'stm7',s:'تذكر جملة قصيرة',e:'إعادة جملة من ثلاث كلمات'},
+{id:'stm8',s:'تذكر جملة أطول',e:'إعادة جملة تتضمن عدة تفاصيل'},
+{id:'stm9',s:'استرجاع معلومات مسموعة',e:'الإجابة عن أسئلة بعد سماع قصة'}]},
+{id:'wm',title:'2- الذاكرة العاملة',items:[
+{id:'wm1',s:'الاحتفاظ بتعليمة واحدة وتنفيذها',e:'ضع الكرة فوق الكرسي'},
+{id:'wm2',s:'الاحتفاظ بتعليميتين وتنفيذهما',e:'احضر القلم ثم ضع الورقة على الطاولة'},
+{id:'wm3',s:'الاحتفاظ بثلاث تعليمات',e:'خذ المكعب، ثم صفق، ثم اجلس'},
+{id:'wm4',s:'إعادة ترتيب المعلومات',e:'سماع ١، ٢، ٣ وإعادتها ١، ٢، ٣'},
+{id:'wm5',s:'عكس تسلسل الأرقام',e:'يسمع ٢، ٥ ويقول ٥، ٢'},
+{id:'wm6',s:'عكس تسلسل الكلمات',e:'يسمع قلم، باب ويعيد باب، قلم'},
+{id:'wm7',s:'الاحتفاظ بالمعلومة أثناء المعالجة',e:'سماع ثلاثة أرقام ثم جمع أول رقمين'},
+{id:'wm8',s:'تحديث المعلومات',e:'تذكر آخر ثلاثة أرقام يسمعها الطفل من سلسلة أطول'},
+{id:'wm9',s:'الاحتفاظ بالمعلومة مع المشتتات',e:'تنفيذ تعليمات بعد وجود نشاط مشتت قصير'},
+{id:'wm10',s:'المعالجة المزدوجة',e:'الاستماع إلى مجموعة كلمات ثم تحديد الكلمات التي تنتمي لفئة معينة'},
+{id:'wm11',s:'الاحتفاظ بمعلومات متعددة',e:'سماع لون وشكل ومكان ثم استرجاعها'},
+{id:'wm12',s:'ترتيب المعلومات ذهنيا',e:'ترتيب ثلاثة أرقام من الأصغر للأكبر'},
+{id:'wm13',s:'تنفيذ تعليمة شرطية',e:'إذا سمعت اسم حيوان صفق، وإذا سمعت اسم فاكهة ارفع يدك'},
+{id:'wm14',s:'حل مهمة مع الاحتفاظ بالقاعدة',e:'فرز البطاقات مع تغيير قاعدة الفرز أثناء المهمة'}]},
+{id:'vsm',title:'3- الذاكرة البصرية المكانية',items:[
+{id:'vsm1',s:'تذكر مكان مجسم',e:'معرفة مكان الكرة بعد إخفائها'},
+{id:'vsm2',s:'تذكر ترتيب عناصر',e:'إعادة ترتيب ثلاثة مكعبات كما ظهرت'},
+{id:'vsm3',s:'تذكر تسلسل مكاني',e:'تنفيذ سلسلة من المواقع التي أشار إليها الأخصائي'},
+{id:'vsm4',s:'تذكر نمط مكاني',e:'إعادة بناء ترتيب مكعبات ملونة'},
+{id:'vsm5',s:'تذكر اتجاهات',e:'معرفة اتجاه السهم الذي ظهر سابقا'},
+{id:'vsm6',s:'تذكر مسار',e:'إعادة رسم طريق سبق عرضه'},
+{id:'vsm7',s:'تذكر مواقع متعددة',e:'تحديد مواقع صور بعد إخفاء اللوحة'},
+{id:'vsm8',s:'إعادة بناء نموذج',e:'تركيب نموذج مكعبات بعد مشاهدته'},
+{id:'vsm9',s:'تذكر نموذج ثنائي الأبعاد',e:'تذكر ترتيب أشكال على ورقة بعد إخفائها'},
+{id:'vsm10',s:'تذكر شكل مركب',e:'تذكر عدد المثلثات داخل شكل كبير'}]}]},
+{id:'s5',title:'القسم الخامس: المعرفة والمعلومات العامة',icon:'📚',color:'#059669',
+desc:'الهدف: قياس حصيلة الطفل المعرفية، ومدى فهمه للمعلومات التي اكتسبها من البيئة والخبرات والتعلم السابق، وقدرته على استدعائها واستخدامها.',
+skills:[
+{id:'pe',title:'1- المعرفة بالأشخاص والبيئة',items:[
+{id:'pe1',s:'التعرف على أجزاء الجسم',e:'تحديد الرأس واليد والقدم'},
+{id:'pe2',s:'معرفة وظائف أجزاء الجسم',e:'نستخدم العين في الرؤية'},
+{id:'pe3',s:'التعرف على أفراد الأسرة',e:'تحديد الأم والأب والأخ'},
+{id:'pe4',s:'معرفة الأدوار الاجتماعية',e:'صورة الطبيب والمعلم والنجار'},
+{id:'pe5',s:'معرفة أدوات المهن',e:'ربط الطبيب بالسماعة'},
+{id:'pe6',s:'معرفة الأماكن',e:'المدرسة والمستشفى والسوق'},
+{id:'pe7',s:'معرفة وظيفة الأماكن',e:'أين نذهب لشراء الطعام؟'},
+{id:'pe8',s:'معرفة وسائل المواصلات',e:'التعرف على السيارة والقطار'},
+{id:'pe9',s:'معرفة قواعد المرور',e:'معنى الإشارة الحمراء'},
+{id:'pe10',s:'معرفة البيئة المحيطة',e:'التعرف على المنزل والشارع والحديقة'}]},
+{id:'of',title:'2- المعرفة بالأشياء ووظائفها',items:[
+{id:'of1',s:'تسمية الأشياء',e:'تسمية الكوب والملعقة'},
+{id:'of2',s:'معرفة استخدام الأشياء',e:'نستخدم المقص في القص'},
+{id:'of3',s:'ربط الشيء بوظيفته',e:'اختيار الأداة المستخدمة في الكتابة'},
+{id:'of4',s:'معرفة أجزاء الأشياء',e:'أجزاء السيارة'},
+{id:'of5',s:'معرفة العلاقة بين الأدوات',e:'الكرسي مصنوع من الخشب'},
+{id:'of6',s:'معرفة الأشياء المتشابهة وظيفيا',e:'ملعقة وشوكة'},
+{id:'of7',s:'اختيار الأداة المناسبة للموقف',e:'اختيار المظلة عند المطر'}]},
+{id:'cl',title:'3- المعرفة المفاهيمية واللغوية',items:[
+{id:'cl1',s:'فهم أسماء الأشياء',e:'ما هذا؟'},
+{id:'cl2',s:'فهم الأفعال',e:'ماذا يفعل الولد؟'},
+{id:'cl3',s:'فهم الصفات',e:'تحديد الشيء الطويل'},
+{id:'cl4',s:'فهم المعكوسات',e:'طويل وقصير'},
+{id:'cl5',s:'فهم التصنيفات',e:'التفاح والموز من الفواكه'},
+{id:'cl6',s:'معرفة العلاقات المكانية',e:'الكتاب فوق الطاولة'},
+{id:'cl7',s:'فهم العلاقات الزمنية',e:'الإفطار قبل الغداء'},
+{id:'cl8',s:'فهم السبب والنتيجة',e:'لماذا نستخدم المظلة؟'},
+{id:'cl9',s:'شرح معنى كلمة',e:'ماذا تعني كلمة شجاع؟'},
+{id:'cl10',s:'استخدام المعلومة في موقف جديد',e:'متى نستخدم الفرشاة؟'}]},
+{id:'agk',title:'4- المعرفة العامة المتقدمة',items:[
+{id:'agk1',s:'ذكر معلومات عن بلده ومجتمعه',e:'معلومات عن مصر'},
+{id:'agk2',s:'معرفة قواعد السلامة العامة',e:'قواعد السلامة'},
+{id:'agk3',s:'فهم قواعد النظافة الشخصية',e:'النظافة الشخصية'},
+{id:'agk4',s:'معرفة الحقوق والواجبات المناسبة لعمره',e:'حقوق وواجبات'},
+{id:'agk5',s:'فهم المعلومات العلمية البسيطة',e:'معلومات علمية'},
+{id:'agk6',s:'تفسير الظواهر اليومية',e:'ظواهر يومية'},
+{id:'agk7',s:'الربط بين المعلومات المكتسبة',e:'ربط معلومات'},
+{id:'agk8',s:'استدعاء المعلومات عند تغيير طريقة السؤال',e:'استدعاء'},
+{id:'agk9',s:'تطبيق المعرفة في مواقف حياتية جديدة',e:'تطبيق المعرفة'}]}]},
+{id:'s6',title:'القسم السادس: الاستدلال المنطقي وحل المشكلات',icon:'🤔',color:'#b45309',
+desc:'الهدف: قياس قدرة الطفل على اكتشاف العلاقات والقواعد والاستنتاج وحل المشكلات الجديدة.',
+skills:[
+{id:'rel',title:'1- إدراك العلاقات',items:[
+{id:'rel1',s:'إدراك العلاقة بين شيئين',e:'القلم والقص'},
+{id:'rel2',s:'إدراك علاقة الوظيفة',e:'الفرشاة والأسنان'},
+{id:'rel3',s:'إدراك علاقة المكان',e:'السمكة والماء'},
+{id:'rel4',s:'إدراك علاقة السبب والنتيجة',e:'المطر يؤدي إلى ابتلال الأرض'},
+{id:'rel5',s:'إدراك العلاقة بين الأشكال',e:'دائرة تقابل دائرة مشابهة'},
+{id:'rel6',s:'استكمال علاقة بسيطة',e:'قطة : حيوان، وردة : ؟'},
+{id:'rel7',s:'استكمال علاقة وظيفية',e:'عين : رؤية، أذن : ؟'},
+{id:'rel8',s:'استنتاج العلاقة المباشرة',e:'صغير بالنس
