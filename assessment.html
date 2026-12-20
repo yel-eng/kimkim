@@ -12,13 +12,13 @@
 <script src="kimkim-config.js"></script>
 <style>
 :root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
-*{font-family:'Cairo',sans-serif;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink)}
 .hidden-view{display:none!important}
 .fade-in{animation:fadeUp .35s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
-.field{width:100%;padding:.85rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfaff;outline:none;font-size:16px;transition:.2s;font-family:inherit}
+.field{width:100%;padding:.85rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfaff;outline:none;font-size:16px;transition:.2s}
 .field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
 .lbl{display:block;font-size:.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:.4rem}
 .btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet) 55%,var(--magenta));color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3)}
 .brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
 .acc-head{display:flex;align-items:center;gap:.7rem;padding:1rem;cursor:pointer;user-select:none;transition:.2s}
+.acc-head:active{background:#faf8ff}
 .acc-ico{width:38px;height:38px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0}
 .acc-title{flex:1;min-width:0;font-weight:800;font-size:.95rem}
 .acc-sub{font-size:.7rem;color:var(--ink-soft);font-weight:700;margin-top:.1rem}
@@ -51,6 +52,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .note-row{display:none;margin-top:.4rem}
 .note-row.open{display:block}
 .note-input{width:100%;padding:.6rem;border:1.5px solid var(--line);border-radius:.7rem;font-size:.85rem;background:#fbfaff;resize:none;min-height:42px;font-family:inherit}
+.note-input:focus{outline:none;border-color:var(--violet)}
 .note-toggle{font-size:.72rem;color:var(--violet);font-weight:800;cursor:pointer;padding:.3rem .6rem;background:#f3e8ff;border-radius:99px;display:inline-flex;align-items:center;gap:.3rem;border:none;font-family:inherit}
 .undo-q-btn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;padding:.5rem .8rem;border-radius:.8rem;font-size:.78rem;font-weight:800;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:.3rem;margin-top:.4rem;font-family:inherit}
 .prog-wrap{background:rgba(255,255,255,.2);border-radius:99px;height:8px;overflow:hidden;margin-top:.4rem}
@@ -72,6 +74,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
+
 <!-- LOGIN -->
 <div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
 <div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade-in">
@@ -103,7 +106,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="max-w-5xl mx-auto flex justify-between items-center p-3 gap-2">
 <div class="flex items-center gap-2 min-w-0">
 <span class="text-xl">🎨</span>
-<div class="min-w-0"><div class="font-extrabold truncate text-sm">KIM KIM — د.منى المصري</div><div class="text-[10px] text-indigo-200 truncate" id="staffName">—</div></div>
+<div class="min-w-0">
+<div class="font-extrabold truncate text-sm">KIM KIM — د.منى المصري</div>
+<div class="text-[10px] text-indigo-200 truncate" id="staffName">—</div>
+</div>
 </div>
 <div class="flex items-center gap-1.5">
 <a href="index.html" class="btn px-2.5 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-home"></i></a>
@@ -273,7 +279,8 @@ function makeDB(){
 return{
 users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
 students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
-assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
+assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
+}}
 
 // ===== 🔥 تسجيل دخول مع Firebase =====
 async function doLogin(){
@@ -281,17 +288,29 @@ async function doLogin(){
   const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
   if(!id)return fail('⚠️ أدخلي البريد أو رقم الطالب');
   if(!pw)return fail('⚠️ أدخلي كلمة المرور');
+  
+  // Firebase Auth
   if(window.fbAuth&&id.includes('@')){
     try{
       await window.fbAuth.signInWithEmailAndPassword(id,pw);
       const userDoc=await window.fbDb.collection('users').doc(id).get();
-      if(userDoc.exists){const u=userDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);return}
+      if(userDoc.exists){
+        const u=userDoc.data();
+        currentUser=u;
+        Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));
+        enterSystem(u);
+        return;
+      }
     }catch(e){console.log('Firebase auth failed, trying local')}
   }
+  
+  // Local fallback
   let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
   if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
   if(!u)return fail('❌ بيانات غير صحيحة');
-  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));
+  enterSystem(u);
 }
 
 async function restoreSession(){
@@ -316,8 +335,15 @@ function enterSystem(u){
   }
 }
 
-function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;currentStudentCode=null;Safe.set(SES_KEY,'');location.reload()}
+function logout(){
+  if(window.fbAuth)window.fbAuth.signOut();
+  currentUser=null;currentStudentCode=null;
+  Safe.set(SES_KEY,'');
+  location.reload();
+}
+
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
 function toggleAcc(head){head.classList.toggle('open');head.nextElementSibling.classList.toggle('open')}
 
 function renderStudentsList(){
@@ -327,14 +353,14 @@ function renderStudentsList(){
   $('studentsGrid').innerHTML=list.map(s=>{
     const a=DB.assessments[s.code];const pct=a?calcPct(a.responses||{}).pct:0;
     return `<div class="stu-card" onclick="openAssessment('${s.code}')">
-    <div class="stu-av">${s.name.charAt(0)}</div>
-    <div class="flex-1 min-w-0">
-    <div class="font-extrabold truncate">${esc(s.name)}</div>
-    <div class="text-[11px] text-gray-500">رقم: <b>${s.code}</b> • ${s.age} سنين • ${esc(s.class)}</div>
-    <div class="mt-2 prog-wrap" style="background:#eceafd"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--magenta))"></div></div>
-    <div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">${pct}% مكتمل</span>
-    ${a?`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534">✅ محفوظة</span>`:`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>`}</div>
-    </div><i class="fas fa-chevron-left text-gray-300"></i></div>`}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب — اضغطي ➕ لإضافة طالب</p>'}
+      <div class="stu-av">${s.name.charAt(0)}</div>
+      <div class="flex-1 min-w-0">
+        <div class="font-extrabold truncate">${esc(s.name)}</div>
+        <div class="text-[11px] text-gray-500">رقم: <b>${s.code}</b> • ${s.age} سنين • ${esc(s.class)}</div>
+        <div class="mt-2 prog-wrap" style="background:#eceafd"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,var(--primary),var(--magenta))"></div></div>
+        <div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">${pct}% مكتمل</span>
+        ${a?`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#dcfce7;color:#166534">✅ محفوظة</span>`:`<span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>`}</div>
+      </div><i class="fas fa-chevron-left text-gray-300"></i></div>`}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب — اضغطي ➕ لإضافة طالب</p>'}
 
 function openAddStudent(){$('ns_name').value='';$('ns_age').value='';$('ns_parent').value='';$('ns_phone').value='';$('ns_notes').value='';$('addStudentModal').classList.remove('hidden-view')}
 function closeModal(id){$(id).classList.add('hidden-view')}
@@ -375,7 +401,8 @@ function backToList(){currentStudentCode=null;$('assessmentForm').classList.add(
 function calcAgeFromDOB(){
   const dob=$('as_birthDate').value;
   if(!dob){$('as_age').value='';return}
-  const birth=new Date(dob);const now=new Date();
+  const birth=new Date(dob);
+  const now=new Date();
   let years=now.getFullYear()-birth.getFullYear();
   let months=now.getMonth()-birth.getMonth();
   if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;
@@ -621,4 +648,370 @@ skills:[
 {id:'rel5',s:'إدراك العلاقة بين الأشكال',e:'دائرة تقابل دائرة مشابهة'},
 {id:'rel6',s:'استكمال علاقة بسيطة',e:'قطة : حيوان، وردة : ؟'},
 {id:'rel7',s:'استكمال علاقة وظيفية',e:'عين : رؤية، أذن : ؟'},
-{id:'rel8',s:'استنتاج العلاقة المباشرة',e:'صغير بالنس
+{id:'rel8',s:'استنتاج العلاقة المباشرة',e:'صغير بالنسبة لكبير مثل بطيء بالنسبة إلى سريع'}]},
+{id:'sim',title:'2- التشابهات',items:[
+{id:'sim1',s:'تشابه الأشياء الملموسة',e:'ما وجه الشبه بين القلم والرصاص؟'},
+{id:'sim2',s:'تشابه الحيوانات',e:'ما وجه الشبه بين القطط والكلب؟'},
+{id:'sim3',s:'تشابه الأطعمة',e:'ما وجه الشبه بين التفاح والموز؟'},
+{id:'sim4',s:'تشابه الأشياء في الوظيفة',e:'ما وجه الشبه بين الكوب والزجاجة؟'},
+{id:'sim5',s:'تشابه الأشياء في الفئة',e:'ما وجه الشبه بين السيارة والطائرة؟'},
+{id:'sim6',s:'تشابه المفاهيم',e:'ما وجه الشبه بين الطبيب والمريض؟'},
+{id:'sim7',s:'تشابه المفاهيم المجردة',e:'ما وجه الشبه بين الصندوق والأمانة؟'},
+{id:'sim8',s:'تحديد الخاصية المشتركة',e:'ما الشيء المشترك بين المربع والمستطيل؟'},
+{id:'sim9',s:'التعبير عن وجه التشابه',e:'ذكر أكثر من وجه شبه بين شيئين'}]},
+{id:'dnc',title:'3- من لا ينتمي والاستدلال التصنيفي',items:[
+{id:'dnc1',s:'تحديد المختلف بين صورتين',e:'ثلاث فواكه وحيوان'},
+{id:'dnc2',s:'تحديد المختلف بين مجموعة',e:'شتاء وصيف وربيع وسيارة'},
+{id:'dnc3',s:'تحديد المختلف حسب المفهوم',e:'أدوات مدرسية وملعقة'},
+{id:'dnc4',s:'تحديد المختلف حسب المجموعة',e:'شتاء وصيف وربيع وسيارة'},
+{id:'dnc5',s:'تحديد المختلف وفق قاعدة مجردة',e:'ثلاثة أعداد زوجية وعدد فردي'},
+{id:'dnc6',s:'تحديد أكثر من قاعدة تصنيف',e:'مجموعة تختلف في اللون والحجم'},
+{id:'dnc7',s:'شرح سبب الاختيار',e:'لماذا اخترت السيارة؟'},
+{id:'dnc8',s:'اكتشاف أكثر من إجابة محتملة',e:'اختيار العنصر الذي لا ينتمي مع تبرير'},
+{id:'dnc9',s:'تحديد العنصر الشاذ في مجموعة مركبة',e:'من لا ينتمي وفق قاعدة مجردة'}]},
+{id:'shp',title:'4- الأشكال الناقصة والاستدلال البصري',items:[
+{id:'shp1',s:'تحديد الشكل المكمل',e:'اختيار الجزء الذي يكمل صورة'},
+{id:'shp2',s:'اختيار الشكل الناقص من مجموعة',e:'اختيار العنصر الذي يكمل نمطا'},
+{id:'shp3',s:'إكمال تسلسل أشكال',e:'مثلث، مربع، خماسي، ؟'},
+{id:'shp4',s:'اكتشاف التغير التدريجي',e:'شكل يزيد عدد أضلاعه تدريجيا'},
+{id:'shp5',s:'إكمال شكل وفق قاعدة',e:'تحديد الشكل الناتج عن تدوير شكل سابق'},
+{id:'shp6',s:'تحليل أجزاء الشكل',e:'تحديد الشكل الناتج من دمج جزأين'},
+{id:'shp7',s:'استنتاج الشكل الناتج',e:'اختبار الشكل الناتج عن طي ورقة مثقوبة'},
+{id:'shp8',s:'تصور الشكل بعد التغيير',e:'تحديد شكل بعد تدويره ذهنيا'}]},
+{id:'lr',title:'5- الاستدلال المنطقي',items:[
+{id:'lr1',s:'الاستنتاج من معلومة واحدة',e:'كل القطط حيوانات، والقطة حيوان'},
+{id:'lr2',s:'الاستنتاج من معلومتين',e:'أحمد أطول من علي، وعلي أطول من عمر'},
+{id:'lr3',s:'ترتيب المعلومات منطقيا',e:'ترتيب ثلاثة أشخاص حسب الطول'},
+{id:'lr4',s:'استنتاج النتيجة',e:'إذا لم تمطر فلن تبلل الأرض'},
+{id:'lr5',s:'استنتاج السبب',e:'لماذا ذاب الثلج؟'},
+{id:'lr6',s:'اكتشاف التناقض',e:'تحديد معلومتين لا يمكن أن تكونا صحيحتين معا'},
+{id:'lr7',s:'اختبار صحة قاعدة',e:'هل تنطبق القاعدة على كل الأمثلة؟'},
+{id:'lr8',s:'الاستنتاج الشرطي',e:'إذا كان اليوم ممطرا فماذا نحتاج؟'},
+{id:'lr9',s:'حل مشكلة غير مألوفة',e:'إيجاد طريقة لإخراج لعبة من مكان يصعب الوصول إليه'}]},
+{id:'la',title:'6- السخافات المنطقية',items:[
+{id:'la1',s:'اكتشاف جملة غير منطقية',e:'السمكة تطير في السماء'},
+{id:'la2',s:'اكتشاف خطأ في وظيفة شيء',e:'نستخدم الحذاء لشرب الماء'},
+{id:'la3',s:'اكتشاف تناقض في المعلومات',e:'استيقظ الطفل ثم ذهب للنوم قبل أن ينام'},
+{id:'la4',s:'اكتشاف خطأ في تسلسل الأحداث',e:'أكل الطفل الطعام قبل طهيه ثم يطلب الطهي'}]}]},
+{id:'s7',title:'القسم السابع: الاستدلال الكمي',icon:'🔢',color:'#0d9488',
+desc:'الهدف: تقييم قدرة الطفل على فهم الكميات والعلاقات العددية والتفكير الرياضي وحل المشكلات الكمية.',
+skills:[
+{id:'qty',title:'1- إدراك الكثرة والقلة',items:[
+{id:'qty1',s:'إدراك كمية واحدة',e:'إعطاء مكعب واحد'},
+{id:'qty2',s:'إدراك الكثرة والقلة',e:'مقارنة مجموعة كبيرة وأخرى صغيرة'}]},
+{id:'num',title:'2- العلاقات العددية',items:[
+{id:'num1',s:'التعرف على الرقم',e:'اختيار الرقم ٥'},
+{id:'num2',s:'تسمية الرقم',e:'ما اسم هذا الرقم؟'},
+{id:'num3',s:'ربط الرقم بالكمية',e:'الرقم ٤ مع أربع قطع'},
+{id:'num4',s:'تحديد العدد السابق',e:'ما العدد الذي يسبق ٦؟'},
+{id:'num5',s:'تحديد العدد التالي',e:'ما العدد الذي يلي ٦؟'},
+{id:'num6',s:'العدد الواقع بين عددين',e:'ما العدد بين ٣ و٥؟'},
+{id:'num7',s:'ترتيب الأعداد',e:'ترتيب ٢، ٤، ١ تصاعديا'},
+{id:'num8',s:'مقارنة الأعداد',e:'أيهما أكبر ٧ أم ٤؟'},
+{id:'num9',s:'إدراك الزوجي والفردي',e:'تحديد الأعداد الزوجية'},
+{id:'num10',s:'إدراك المتضايفات',e:'العدد بمقدار ٢ و٥ و١٠'}]},
+{id:'con',title:'3- المفاهيم العددية',items:[
+{id:'con1',s:'مفهوم أكثر',e:'اختيار المجموعة الأكبر'},
+{id:'con2',s:'مفهوم أقل',e:'اختيار المجموعة الأقل'},
+{id:'con3',s:'مفهوم متساوي',e:'مقارنة مجموعتين متساويتين'},
+{id:'con4',s:'مطابقة عدد بكمية',e:'وضع ثلاثة مكعبات أمام الرقم ٣'},
+{id:'con5',s:'تقدير الكمية',e:'تحديد المجموعة التي تحتوي على أشياء أكثر دون عد'},
+{id:'con6',s:'مقارنة كميات مختلفة',e:'تحديد الفرق بين ٣ و٥ عناصر'}]}]},
+{id:'s8',title:'القسم الثامن: الإدراك المكاني والبصري المكاني',icon:'📐',color:'#4f46e5',
+desc:'الهدف: تقييم فهم الطفل للمواقع والاتجاهات والعلاقات المكانية والقدرة على تصور الأشكال وتحريكها ذهنيا.',
+skills:[
+{id:'bs',title:'1- المفاهيم المكانية الأساسية',items:[
+{id:'bs1',s:'فوق',e:'وضع الكرة فوق الصندوق'},
+{id:'bs2',s:'تحت',e:'وضع الكرة تحت الصندوق'},
+{id:'bs3',s:'داخل',e:'وضع المكعب داخل العلبة'},
+{id:'bs4',s:'خارج',e:'إخراج المكعب من العلبة'},
+{id:'bs5',s:'أمام',e:'الوقوف أمام الكرسي'},
+{id:'bs6',s:'خلف',e:'الوقوف خلف الكرسي'},
+{id:'bs7',s:'بجوار',e:'وضع القلم بجوار الكتاب'},
+{id:'bs8',s:'بين',e:'وضع الكرة بين مكعبين'},
+{id:'bs9',s:'قريب وبعيد',e:'اختيار اللعبة الأقرب'},
+{id:'bs10',s:'يمين ويسار',e:'رفع اليد اليمنى'},
+{id:'bs11',s:'أعلى وأسفل',e:'تحديد الجزء الأعلى في الصورة'},
+{id:'bs12',s:'منتصف',e:'تحديد العنصر الموجود في المنتصف'},
+{id:'bs13',s:'أول وآخر',e:'تحديد أول وآخر عنصر في صف'}]},
+{id:'cs',title:'2- العلاقات المكانية المركبة',items:[
+{id:'cs1',s:'تحديد موقع بالنسبة لشيئين',e:'الكرة بين الكرسي والطاولة'},
+{id:'cs2',s:'فهم الاتجاهات المتعددة',e:'تحريك السيارة للأمام ثم لليمين'},
+{id:'cs3',s:'تحديد المسار',e:'الوصول إلى صورة منزل داخل متاهة'},
+{id:'cs4',s:'اتباع تعليمات مكانية',e:'ضع المكعب خلف الكتاب وفوق الصندوق'},
+{id:'cs5',s:'وصف موقع شيء',e:'الكرة بجوار الباب وتحت النافذة'},
+{id:'cs6',s:'إدراك الاتجاهات المعكوسة',e:'التمييز بين يمينه ويمين شخص مواجه له'},
+{id:'cs7',s:'فهم المنظور',e:'تحديد ما يراه شخص يقف في الجهة المقابلة'}]},
+{id:'vsc',title:'3- البناء والتركيب البصري المكاني',items:[
+{id:'vsc1',s:'تركيب قطعتين',e:'تركيب نصفي صورة'},
+{id:'vsc2',s:'تركيب بازل بسيط',e:'بازل من ٦ قطع'},
+{id:'vsc3',s:'تركيب بازل متوسط',e:'صورة من ١٢-٢٤ قطعة'},
+{id:'vsc4',s:'بناء نموذج بالمكعبات',e:'تقليد برج من ثلاثة مكعبات'},
+{id:'vsc5',s:'تقليد تصميم مركب',e:'بناء نموذج من عدة مكعبات مختلفة'},
+{id:'vsc6',s:'نسخ تصميم ثنائي الأبعاد',e:'تقليد ترتيب أشكال على ورقة'},
+{id:'vsc7',s:'تحويل نموذج ثنائي الأبعاد إلى مجسم',e:'بناء الشكل باستخدام مكعبات'},
+{id:'vsc8',s:'تكوين شكل من أجزاء',e:'تكوين مربع من مثلثين'},
+{id:'vsc9',s:'تحليل شكل مركب',e:'تحديد عدد المثلثات داخل شكل كبير'}]},
+{id:'mr',title:'4- التصور والتحويل المكاني',items:[
+{id:'mr1',s:'تدوير شكل بسيط',e:'تحديد المثلث بعد تدويره'},
+{id:'mr2',s:'تمييز الشكل رغم تغير اتجاهه',e:'التعرف على نفس الشكل مقلوبا'},
+{id:'mr3',s:'تصور الشكل بعد الطي',e:'توقع شكل الورقة بعد طيها'},
+{id:'mr4',s:'تصور الشكل بعد القص',e:'توقع شكل الورقة بعد قصها'},
+{id:'mr5',s:'تصور الشكل بعد الطي والقص',e:'توقع الشكل الناتج من قص ورقة مطوية'},
+{id:'mr6',s:'تخيل المجسم',e:'معرفة شكل المكعب عند النظر إليه من زوايا مختلفة'},
+{id:'mr7',s:'إدراك العلاقات ثلاثية الأبعاد',e:'تحديد أوجه المكعب'},
+{id:'mr8',s:'إكمال النمط المكاني',e:'توقع ترتيب مكعبات بعد تغيير اتجاهها'}]}]},
+{id:'s9',title:'القسم التاسع: التسلسل والتصنيف وإدراك العلاقات',icon:'🔗',color:'#db2777',
+desc:'الهدف: قياس قدرة الطفل على ترتيب الأشياء وفهم العلاقات بينها وتصنيفها وفق قواعد مختلفة.',
+skills:[
+{id:'sq',title:'التسلسل والتصنيف',items:[
+{id:'sq1',s:'ترتيب حسب الحجم',e:'صغير ثم كبير'},
+{id:'sq2',s:'ترتيب ثلاثة أحجام',e:'صغير، متوسط، كبير'},
+{id:'sq3',s:'ترتيب حسب الطول',e:'أقصر إلى أطول'},
+{id:'sq4',s:'ترتيب حسب الوزن',e:'أخف إلى أثقل'},
+{id:'sq5',s:'ترتيب أحداث يومية',e:'الاستيقاظ ثم الإفطار ثم الذهاب للمدرسة'},
+{id:'sq6',s:'ترتيب مراحل نمو',e:'بذرة، نبتة، شجرة'},
+{id:'sq7',s:'ترتيب أحداث قصة',e:'إعادة ترتيب أربع صور لقصة'},
+{id:'sq8',s:'إكمال تسلسل منطقي',e:'١، ٢، ٣، ٤، ؟'},
+{id:'sq9',s:'اكتشاف العنصر الناقص',e:'أحمر، أحمر، أزرق، أحمر، أحمر، أزرق، ؟'},
+{id:'sq10',s:'بناء تسلسل وفق قاعدة',e:'من الأصغر للأكبر مع اختلاف اللون'},
+{id:'sq11',s:'ترتيب وفق معيارين',e:'تصنيف حسب الشكل ثم اللون'},
+{id:'sq12',s:'الانتقال بين قواعد التصنيف',e:'تصنيف حسب الشكل ثم الوظيفة'},
+{id:'sq13',s:'اكتشاف العلاقة غير المباشرة',e:'تحديد الرابط المشترك بين عدة أشياء'}]}]},
+{id:'s10',title:'القسم العاشر: المفاهيم الزمنية والوعي بالوقت',icon:'⏰',color:'#7c3aed',
+desc:'الهدف: تقييم فهم الطفل للزمن والتسلسل الزمني وتنظيم الأحداث.',
+skills:[
+{id:'tc',title:'المفاهيم الزمنية',items:[
+{id:'tc1',s:'صباح ومساء',e:'متى نستيقظ؟'},
+{id:'tc2',s:'نهار وليل',e:'متى تظهر الشمس؟'},
+{id:'tc3',s:'قبل وبعد',e:'ماذا نفعل قبل النوم؟'},
+{id:'tc4',s:'الآن ولاحقا',e:'ماذا سنفعل بعد انتهاء الجلسة؟'},
+{id:'tc5',s:'أمس واليوم وغدا',e:'تحديد اليوم الذي سبق واليوم التالي'},
+{id:'tc6',s:'ترتيب الأيام',e:'أيام الأسبوع'},
+{id:'tc7',s:'تسمية الشهور',e:'تسمية الشهور المناسبة لعمر الطفل'},
+{id:'tc8',s:'ربط الملابس بالطقس',e:'ربط الشتاء بالملابس الثقيلة'},
+{id:'tc9',s:'إدراك المدة',e:'التمييز بين دقيقة وخمس دقائق'},
+{id:'tc10',s:'قراءة الساعة',e:'تحديد الساعة الكاملة ثم النصف'},
+{id:'tc11',s:'تقدير الزمن',e:'توقع الوقت اللازم لإنهاء نشاط'},
+{id:'tc12',s:'تنظيم الأحداث زمنيا',e:'إعداد جدول يومي مرتب'}]}]},
+{id:'s11',title:'القسم الحادي عشر: التقليد والمحاكاة والتعلم بالملاحظة',icon:'🎭',color:'#059669',
+desc:'الهدف: قياس قدرة الطفل على التقليد والتعلم من خلال مراقبة الآخرين.',
+skills:[
+{id:'im',title:'التقليد والمحاكاة',items:[
+{id:'im1',s:'تقليد حركة واحدة',e:'رفع اليد'},
+{id:'im2',s:'تقليد حركتين',e:'تصفيق ثم رفع اليد'},
+{id:'im3',s:'تقليد سلسلة حركية',e:'تصفيق، دوران، جلوس'},
+{id:'im4',s:'تقليد حركات الوجه',e:'فتح الفم وإغلاقه'},
+{id:'im5',s:'تقليد استخدام الأدوات',e:'استخدام الملعقة'},
+{id:'im6',s:'تقليد نموذج بالمكعبات',e:'تقليد نموذج بالمكعبات'},
+{id:'im7',s:'تقليد رسم شكل',e:'رسم دائرة بعد مشاهدة نموذج'},
+{id:'im8',s:'التعلم بالملاحظة',e:'مشاهدة طريقة تركيب لعبة ثم تنفيذها'},
+{id:'im9',s:'إعادة تنفيذ نشاط متعلم',e:'تقليد خطوات سبق عرضها'}]}]},
+{id:'s12',title:'القسم الثاني عشر: المهارات الحركية الدقيقة والتآزر البصري الحركي',icon:'✋',color:'#b45309',
+desc:'الهدف: تقييم المهارات الحركية الدقيقة والتآزر بين العين واليد.',
+skills:[
+{id:'fm',title:'المهارات الحركية الدقيقة',items:[
+{id:'fm1',s:'التقاط الأشياء الكبيرة',e:'التقاط كرة'},
+{id:'fm2',s:'التقاط الأشياء الصغيرة',e:'التقاط خرزة كبيرة'},
+{id:'fm3',s:'التقاط حبات صغيرة',e:'التقاط حبات صغيرة'},
+{id:'fm4',s:'استخدام الأصابع',e:'فتح القلم وإغلاقه'},
+{id:'fm5',s:'القبضة الثلاثية',e:'وضع الأشكال في أماكنها'},
+{id:'fm6',s:'إدخال الأشكال',e:'إدخال الخرز في خيط'},
+{id:'fm7',s:'الخرز',e:'فتح وإغلاق علبة'},
+{id:'fm8',s:'فك وتركيب',e:'وضع مشابك على حافة صندوق'},
+{id:'fm9',s:'استخدام المشابك',e:'قص خط مستقيم'},
+{id:'fm10',s:'القص بالمقص',e:'تتبع خط متعرج بالقلم'},
+{id:'fm11',s:'تتبع المسارات',e:'نسخ دائرة ومربع ومثلث'},
+{id:'fm12',s:'نسخ الأشكال',e:'تلوين شكل دون الخروج عنه'},
+{id:'fm13',s:'التلوين داخل الحدود',e:'رسم منزل بعد إخفاء النموذج'},
+{id:'fm14',s:'رسم أشكال من الذاكرة',e:'تثبيت الورقة والقص باليد الأخرى'},
+{id:'fm15',s:'تنسيق اليدين',e:'استخدام طريقة التركيب مع لعبة مختلفة'}]}]},
+{id:'s13',title:'القسم الثالث عشر: المهارات الاجتماعية والتواصل الوظيفي',icon:'👥',color:'#0d9488',
+desc:'الهدف: تقييم قدرة الطفل على التفاعل الاجتماعي والتواصل الفعال.',
+skills:[
+{id:'sc',title:'التواصل الوظيفي',items:[
+{id:'sc1',s:'التواصل البصري الوظيفي',e:'توجيه النظر أثناء التفاعل'},
+{id:'sc2',s:'الالتفات عند مناداته',e:'الالتفات عند مناداته'},
+{id:'sc3',s:'بدء التفاعل',e:'طلب المشاركة في لعبة'},
+{id:'sc4',s:'تبادل الأدوار',e:'انتظار دوره في اللعب'},
+{id:'sc5',s:'التعبير عن الاحتياجات',e:'طلب الماء'},
+{id:'sc6',s:'فهم المشاعر',e:'تحديد الحزن من صورة وجه'},
+{id:'sc7',s:'تسمية المشاعر',e:'أنا سعيد، أنا غاضب'},
+{id:'sc8',s:'فهم مشاعر الآخرين',e:'لماذا يبكي الطفل؟'},
+{id:'sc9',s:'فهم النوايا البسيطة',e:'لماذا أعطى الطفل لعبته لصديقه؟'},
+{id:'sc10',s:'فهم القواعد الاجتماعية',e:'الاستئذان قبل أخذ شيء'},
+{id:'sc11',s:'حل الخلافات',e:'اقتراح طريقة لتبادل الألعاب'},
+{id:'sc12',s:'فهم المواقف الاجتماعية',e:'ماذا تفعل إذا سقط زميلك؟'},
+{id:'sc13',s:'فهم التلميحات البسيطة',e:'إدراك أن الشخص يحتاج للمساعدة من موقفه'}]}]},
+{id:'s14',title:'القسم الرابع عشر: مهارات الاستقلالية والتكيف الوظيفي',icon:'🎯',color:'#4f46e5',
+desc:'الهدف: قياس قدرة الطفل على الاعتماد على نفسه والتكيف مع البيئة.',
+skills:[
+{id:'ind',title:'الاستقلالية والتكيف',items:[
+{id:'ind1',s:'تناول الطعام',e:'استخدام الملعقة'},
+{id:'ind2',s:'الشرب',e:'استخدام الكوب'},
+{id:'ind3',s:'ارتداء الملابس',e:'ارتداء التيشرت'},
+{id:'ind4',s:'خلع الملابس',e:'خلع الحذاء'},
+{id:'ind5',s:'النظافة الشخصية',e:'غسل اليدين'},
+{id:'ind6',s:'استخدام دورة المياه',e:'اتباع خطوات الحمام'},
+{id:'ind7',s:'ترتيب الأدوات',e:'إعادة الألعاب إلى مكانها'},
+{id:'ind8',s:'اتباع روتين يومي',e:'تنفيذ خطوات الاستعداد للخروج'},
+{id:'ind9',s:'التعامل مع النقود',e:'التعرف على فئات النقود'},
+{id:'ind10',s:'التسوق البسيط',e:'اختيار منتج من قائمة'},
+{id:'ind11',s:'السلامة الشخصية',e:'عدم الابتعاد عن الممر'},
+{id:'ind12',s:'التعامل مع المواقف الطارئة',e:'طلب المساعدة عند الحاجة'}]}]}
+];
+
+function renderSections(responses){
+  const container=$('sectionsContainer');
+  container.innerHTML=SECTIONS.map(sec=>{
+    const secTotal=sec.skills.reduce((s,sk)=>s+sk.items.length,0);
+    const secDone=sec.skills.reduce((s,sk)=>s+sk.items.filter(it=>responses[it.id]&&responses[it.id].answer).length,0);
+    return `<div class="card overflow-hidden">
+      <div class="acc-head" onclick="toggleAcc(this)" style="background:linear-gradient(100deg,${sec.color}15,transparent)">
+        <div class="acc-ico" style="background:linear-gradient(135deg,${sec.color},${sec.color}cc)">${sec.icon}</div>
+        <div class="flex-1 min-w-0"><div class="acc-title">${esc(sec.title)}</div><div class="acc-sub">${esc(sec.desc)}</div></div>
+        <span class="acc-badge ${secDone===secTotal?'done':''}">${secDone}/${secTotal}</span>
+        <i class="fas fa-chevron-down acc-chev"></i></div>
+      <div class="acc-body">
+        ${sec.skills.map(sk=>{
+          const skTotal=sk.items.length;
+          const skDone=sk.items.filter(it=>responses[it.id]&&responses[it.id].answer).length;
+          return `<div class="mb-3">
+            <div class="acc-head" onclick="toggleAcc(this)" style="padding:.7rem;background:#f6f4ff;border-radius:.8rem">
+              <div class="acc-title" style="font-size:.85rem;color:${sec.color}">${esc(sk.title)}</div>
+              <span class="acc-badge ${skDone===skTotal?'done':''}">${skDone}/${skTotal}</span>
+              <i class="fas fa-chevron-down acc-chev"></i></div>
+            <div class="acc-body">
+              ${sk.items.map((it,ii)=>{
+                const r=responses[it.id]||{};const ans=r.answer||'';
+                return `<div class="sk ${ans?'answered':''}" id="sk-${it.id}">
+                  <div class="sk-name"><span class="sk-num" style="background:${sec.color}">${ii+1}</span>${esc(it.s)}</div>
+                  <div class="sk-ex">💡 ${esc(it.e)}</div>
+                  <div class="resp-row">
+                    <button class="resp-btn yes ${ans==='نعم'?'active':''}" onclick="setResp('${it.id}','نعم',this)"><i class="fas fa-check"></i> نعم</button>
+                    <button class="resp-btn no ${ans==='لا'?'active':''}" onclick="setResp('${it.id}','لا',this)"><i class="fas fa-times"></i> لا</button>
+                    <button class="resp-btn partial ${ans==='جزئياً'?'active':''}" onclick="setResp('${it.id}','جزئياً',this)"><i class="fas fa-minus"></i> جزئي</button></div>
+                  <button class="undo-q-btn" onclick="undoResp('${it.id}',this)"><i class="fas fa-undo"></i> تراجع</button>
+                  <button class="note-toggle" onclick="toggleNote('${it.id}')"><i class="fas fa-sticky-note"></i> ملاحظة ${r.notes?'✓':''}</button>
+                  <div class="note-row ${r.notes?'open':''}" id="nr-${it.id}">
+                    <textarea class="note-input" id="nt-${it.id}" placeholder="اكتبي ملاحظة..." onchange="setNote('${it.id}',this.value)">${esc(r.notes||'')}</textarea></div>
+                </div>`}).join('')}</div></div>`}).join('')}</div></div>`}).join('')}
+}
+
+function toggleNote(id){$('nr-'+id).classList.toggle('open');if($('nr-'+id).classList.contains('open'))$('nt-'+id).focus()}
+
+function undoResp(id,btn){
+  if(!DB.assessments)DB.assessments={};
+  if(!DB.assessments[currentStudentCode])DB.assessments[currentStudentCode]={responses:{}};
+  if(!DB.assessments[currentStudentCode].responses)DB.assessments[currentStudentCode].responses={};
+  if(!DB.assessments[currentStudentCode].responses[id])DB.assessments[currentStudentCode].responses[id]={};
+  DB.assessments[currentStudentCode].responses[id].answer='';
+  DB.assessments[currentStudentCode].responses[id].notes='';
+  const sk=btn.closest('.sk');
+  sk.querySelectorAll('.resp-btn').forEach(b=>b.classList.remove('active'));
+  sk.classList.remove('answered');
+  const noteInput=sk.querySelector('.note-input');
+  if(noteInput)noteInput.value='';
+  const noteToggle=sk.querySelector('.note-toggle');
+  if(noteToggle)noteToggle.innerHTML='<i class="fas fa-sticky-note"></i> ملاحظة';
+  saveDB();updateProgress();
+  showToast('↩️ تم التراجع عن الإجابة')
+}
+
+function getRespObj(id){
+  if(!DB.assessments)DB.assessments={};
+  if(!DB.assessments[currentStudentCode])DB.assessments[currentStudentCode]={responses:{}};
+  if(!DB.assessments[currentStudentCode].responses)DB.assessments[currentStudentCode].responses={};
+  if(!DB.assessments[currentStudentCode].responses[id])DB.assessments[currentStudentCode].responses[id]={};
+  return DB.assessments[currentStudentCode].responses[id]
+}
+
+function setResp(id,answer,btn){
+  const r=getRespObj(id);r.answer=answer;r.ts=new Date().toISOString();
+  const sk=btn.closest('.sk');sk.querySelectorAll('.resp-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');sk.classList.add('answered');saveDB();updateProgress()
+}
+
+function setNote(id,note){const r=getRespObj(id);r.notes=note;saveDB();
+  const tg=document.querySelector(`#sk-${id} .note-toggle`);if(tg)tg.innerHTML=`<i class="fas fa-sticky-note"></i> ملاحظة ${note?'✓':''}`}
+
+function calcPct(responses){
+  const total=SECTIONS.reduce((s,sec)=>s+sec.skills.reduce((ss,sk)=>ss+sk.items.length,0),0);
+  const done=SECTIONS.reduce((s,sec)=>s+sec.skills.reduce((ss,sk)=>ss+sk.items.filter(it=>responses[it.id]&&responses[it.id].answer).length,0),0);
+  return{done,total,pct:total?Math.round(done/total*100):0}
+}
+
+function updateProgress(){
+  const a=DB.assessments[currentStudentCode]||{};const c=calcPct(a.responses||{});
+  $('formProg').style.width=c.pct+'%';$('formProgText').textContent=c.done+' من '+c.total;$('formProgPct').textContent=c.pct+'%'
+}
+
+async function saveAssessment(){
+  if(!currentStudentCode)return;
+  if(!DB.assessments)DB.assessments={};
+  const prev=DB.assessments[currentStudentCode]||{};
+  DB.assessments[currentStudentCode]={
+    childName:$('as_childName').value,birthDate:$('as_birthDate').value,age:$('as_age').value,gender:$('as_gender').value,
+    evalDate:$('as_evalDate').value,specialist:$('as_specialist').value||'د.منى المصري',reason:$('as_reason').value,diagnosis:$('as_diagnosis').value,level:$('as_level').value,
+    responses:prev.responses||{},
+    final:{mastered:$('fin_mastered').value,assisted:$('fin_assisted').value,foundation:$('fin_foundation').value,notyet:$('fin_notyet').value,needtrain:$('fin_needtrain').value,acquired:$('fin_acquired').value,stilltrain:$('fin_stilltrain').value,recommend:$('fin_recommend').value,improve:$('fin_improve').value,redate:$('fin_redate').value,specialist:$('fin_specialist').value||'د.منى المصري'},
+    updatedAt:new Date().toISOString(),updatedBy:currentUser?currentUser.name:'—'
+  };
+  await saveDB();
+  const c=calcPct(DB.assessments[currentStudentCode].responses);
+  showToast('✅ تم الحفظ في السحابة ☁️ — نسبة الإنجاز: '+c.pct+'%')
+}
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2500)}
+
+function printAssessment(){document.querySelectorAll('.acc-head').forEach(h=>h.classList.add('open'));document.querySelectorAll('.acc-body').forEach(b=>b.classList.add('open'));setTimeout(()=>window.print(),300)}
+
+function renderParentAssessment(){
+  const code=currentUser.studentCode;const s=DB.students.find(x=>x.code===code);
+  const a=DB.assessments&&DB.assessments[code];
+  if(!a){$('parentAssessment').innerHTML=`<div class="card p-8 text-center"><div class="text-5xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش استمارة تقييم</p><p class="text-sm text-gray-400 mt-1">أول ما الأخصائي يملأ الاستمارة هتلاقيها هنا 💌</p></div>`;return}
+  const c=calcPct(a.responses||{});
+  $('parentAssessment').innerHTML=`
+    <div class="p-hero"><div class="flex items-center justify-between flex-wrap gap-2">
+      <div><div class="text-[10px] font-extrabold">تاريخ التقييم</div><div class="text-lg font-extrabold">${a.evalDate||'—'}</div></div>
+      <div class="text-center"><div class="text-[10px] font-extrabold">نسبة الإنجاز</div><div class="text-2xl font-extrabold">${c.pct}%</div></div></div>
+      <div class="prog-wrap mt-2" style="background:rgba(255,255,255,.4)"><div class="prog-fill" style="width:${c.pct}%;background:#78350f"></div></div></div>
+    <div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--primary)">📊 ملخص الأداء حسب الأقسام</h4>
+    <div class="space-y-2">${SECTIONS.map(sec=>{
+      const total=sec.skills.reduce((s,sk)=>s+sk.items.length,0);
+      const done=sec.skills.reduce((s,sk)=>s+sk.items.filter(it=>a.responses&&a.responses[it.id]&&a.responses[it.id].answer).length,0);
+      const yes=sec.skills.reduce((s,sk)=>s+sk.items.filter(it=>a.responses&&a.responses[it.id]&&a.responses[it.id].answer==='نعم').length,0);
+      const pct=total?Math.round(done/total*100):0;
+      return `<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid var(--line)">
+        <div class="flex justify-between items-center mb-1.5"><div class="text-xs font-extrabold">${sec.icon} ${esc(sec.title)}</div><div class="text-[10px] font-bold" style="color:${pct>=70?'var(--emerald)':pct>=40?'var(--amber)':'var(--red)'}">${pct}%</div></div>
+        <div class="prog-wrap" style="background:#eceafd"><div class="prog-fill" style="width:${pct}%;background:${pct>=70?'linear-gradient(90deg,#059669,#34d399)':pct>=40?'linear-gradient(90deg,#d97706,#fbbf24)':'linear-gradient(90deg,#dc2626,#f87171)'}"></div></div>
+        <div class="text-[10px] text-gray-500 mt-1">✅ أتقن: ${yes} • 📝 مقيّم: ${done}/${total}</div></div>`}).join('')}</div></div>
+    ${a.final?`<div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--amber)">🎯 التقييم النهائي والخطة</h4>
+    <div class="space-y-2 text-xs">
+      ${a.final.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> ${esc(a.final.mastered)}</div>`:''}
+      ${a.final.assisted?`<div class="rounded-lg p-2.5" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> ${esc(a.final.assisted)}</div>`:''}
+      ${a.final.foundation?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> ${esc(a.final.foundation)}</div>`:''}
+      ${a.final.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🔍 تحتاج تدريب:</b> ${esc(a.final.needtrain)}</div>`:''}
+      ${a.final.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--primary)">💡 توصيات:</b> ${esc(a.final.recommend)}</div>`:''}
+      ${a.final.specialist?`<div class="text-[10px] text-gray-500 mt-2">👩‍⚕️ المشرف: ${esc(a.final.specialist)}</div>`:''}
+    </div></div>`:''}
+    <div class="card p-4"><h4 class="font-extrabold text-sm mb-3" style="color:var(--violet)">📋 التفاصيل الكاملة</h4>
+    <div class="space-y-3">${SECTIONS.map(sec=>{
+      const items=[];sec.skills.forEach(sk=>sk.items.forEach(it=>{const r=a.responses&&a.responses[it.id];if(r&&r.answer)items.push({sk:sk.title,it,r})}));
+      if(!items.length)return '';
+      return `<div class="rounded-xl p-3" style="background:#fbfaff;border:1px solid var(--line)">
+        <div class="font-extrabold text-xs mb-2" style="color:${sec.color}">${sec.icon} ${esc(sec.title)}</div>
+        ${items.map(({sk,it,r})=>{const color=r.answer==='نعم'?'#059669':r.answer==='لا'?'#dc2626':'#d97706';const bg=r.answer==='نعم'?'#dcfce7':r.answer==='لا'?'#fee2e2':'#fef3c7';
+          return `<div class="p-item"><div class="flex-1 min-w-0"><div class="text-xs font-bold truncate">${esc(it.s)}</div><div class="text-[10px] text-gray-500">💡 ${esc(it.e)}</div>${r.notes?`<div class="text-[10px] text-gray-500 mt-0.5">📝 ${esc(r.notes)}</div>`:''}</div>
+          <span class="p-tag" style="background:${bg};color:${color}">${r.answer}</span></div>`}).join('')}</div>`}).join('')}</div></div>
+    <div class="rounded-2xl p-4 text-center" style="background:linear-gradient(110deg,#d1fae5,#ccfbf1);border:1px solid #a7f3d0">
+      <div class="text-3xl mb-1.5">💕</div>
+      <div class="font-extrabold text-sm" style="color:#065f46">تم تقييم ${esc(s.name)} بواسطة د.منى المصري</div>
+      <div class="text-xs mt-1.5 font-bold" style="color:#059669">KIM KIM Academy 🎨</div></div>`
+}
+
+// ===== 🔥 تشغيل التهيئة =====
+restoreSession();
+</script>
+</body>
+</html>
