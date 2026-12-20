@@ -71,7 +71,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
 <div class="font-extrabold text-sm" style="color:var(--primary)">🔑 بيانات تجريبية</div>
 <div class="bg-white p-2 rounded-lg">👑 <span class="font-mono">admin1@kimkim.com / 123456</span></div>
-<div class="bg-white p-2 rounded-lg">👨‍🏫 <span class="font-mono">emp1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍🏫 <span class="font-mono">emp1@kimkim.com / 654321</span></div>
 <div class="bg-white p-2 rounded-lg">👨‍👩‍👧 <span class="font-mono">1001 / 123456</span></div>
 </div>
 </div>
@@ -82,6 +82,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="topbar">
 <div class="max-w-5xl mx-auto flex justify-between items-center p-3 gap-2">
 <div class="flex items-center gap-2 min-w-0">
+<button onclick="goBack()" class="btn px-3 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-arrow-right ml-1"></i> رجوع</button>
 <span class="text-xl">📸</span>
 <div class="min-w-0">
 <div class="font-extrabold truncate text-sm">KIM KIM — التقرير اليومي</div>
@@ -89,7 +90,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 <div class="flex items-center gap-1.5">
-<a href="index.html" class="btn px-2.5 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-home"></i></a>
 <button onclick="logout()" class="btn px-2.5 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
 </div>
 </div>
@@ -216,9 +216,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
 const today=()=>new Date().toISOString().slice(0,10);
-const thisMonth=()=>today().slice(0,7);
 
-// ===== 🔥 تحميل من Firestore =====
 async function loadDB(){
   if(window.KIMKIM){
     const fbData=await window.KIMKIM.loadFromFirestore();
@@ -236,7 +234,6 @@ async function loadDB(){
 
 let DB=makeDB();
 
-// ===== 🔥 حفظ في Firestore =====
 async function saveDB(){
   Safe.set(DB_KEY,JSON.stringify(DB));
   if(window.KIMKIM){
@@ -250,12 +247,11 @@ let currentUser=null,uploadedFiles=[];
 
 function makeDB(){
 return{
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'654321',role:'employee',name:'الموظف',type:'employee'}],
 students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
 reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
 }}
 
-// ===== 🔥 تسجيل دخول مع Firebase =====
 async function doLogin(){
   const id=$('loginId').value.trim(),pw=$('loginPassword').value;
   const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
@@ -301,6 +297,14 @@ function enterSystem(u){
   }
 }
 
+function goBack(){
+  if(currentUser&&currentUser.role==='admin'){
+    window.location.href='index.html';
+  }else{
+    window.location.href='index.html';
+  }
+}
+
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;uploadedFiles=[];Safe.set(SES_KEY,'');location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 
@@ -318,7 +322,6 @@ function populateStudentSelect(){
   if(DB.students.length>0)sel.value=DB.students[0].code;
 }
 
-// ===== ☁️ رفع الملفات على Cloudinary =====
 async function handleFiles(files){
   if(!files||!files.length)return;
   const arr=Array.from(files);
@@ -395,7 +398,6 @@ function renderReports(){
     return `<div class="p-4 border-b" style="border-color:var(--line)">
       <div class="flex items-center gap-3 mb-2"><div class="mood-emoji" style="font-size:2rem">${moodEmoji}</div><div><div class="font-bold">${esc(r.studentName)}</div><div class="text-xs text-gray-500">${r.date} • ⭐${r.rating}/5</div></div></div>
       <div class="text-sm">${esc(r.teacherMessage||'')}</div>
-      ${r.files&&r.files.length?`<div class="grid grid-cols-3 gap-2 mt-2">${r.files.map(f=>f.url?`<a href="${f.url}" target="_blank" class="block"><img src="${f.url}" class="rounded-lg w-full h-20 object-cover"></a>`:'').join('')}</div>`:''}
     </div>`;
   }).join(''):'<p class="text-center text-gray-400 py-8">مفيش تقارير لسه</p>';
 }
@@ -412,7 +414,6 @@ function renderParentReports(){
       <div class="report-hero"><div class="flex items-center gap-3"><div class="mood-emoji">😄</div><div><div class="text-[10px] font-bold">تقرير يوم ${date}</div><div class="text-xl font-extrabold">${esc(reports[0].studentName)}</div></div></div></div>
       ${reports.map(r=>`<div class="p-4 border-b" style="border-color:var(--line)">
         <div class="msg-bubble mb-2"><div class="text-sm">${esc(r.teacherMessage||'')}</div></div>
-        ${r.files&&r.files.length?`<div class="grid grid-cols-3 gap-2 mt-2">${r.files.map(f=>f.url?`<a href="${f.url}" target="_blank" class="block"><img src="${f.url}" class="rounded-lg w-full h-24 object-cover"></a>`:'').join('')}</div>`:''}
       </div>`).join('')}
     </div>`;
   }).join('');
