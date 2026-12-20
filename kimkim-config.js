@@ -17,7 +17,6 @@
     folder: 'kimkim-reports'
   };
 
-  // ===== تحميل Firebase SDK واحد واحد بالترتيب =====
   function loadOneScript(src) {
     return new Promise((resolve) => {
       const s = document.createElement('script');
@@ -34,9 +33,7 @@
       'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js',
       'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js'
     ];
-    for (const src of scripts) {
-      await loadOneScript(src);
-    }
+    for (const src of scripts) { await loadOneScript(src); }
   }
 
   function init() {
@@ -58,9 +55,7 @@
     formData.append('upload_preset', CLOUDINARY.uploadPreset);
     formData.append('folder', CLOUDINARY.folder);
     try {
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, {
-        method: 'POST', body: formData
-      });
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY.cloudName}/auto/upload`, { method: 'POST', body: formData });
       const data = await res.json();
       return data.secure_url;
     } catch (e) { console.error('❌ Upload failed:', e); return null; }
@@ -90,7 +85,28 @@
     } catch (e) { console.error('❌ Save failed:', e); return false; }
   }
 
-  window.KIMKIM = { CLOUDINARY, loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore };
+  // ===== Emergency Lock =====
+  async function getEmergencyLock() {
+    if (!window.fbDb) return false;
+    try {
+      const doc = await window.fbDb.collection('kimkim_data').doc('lock').get();
+      return doc.exists && doc.data().locked === true;
+    } catch (e) { return false; }
+  }
+
+  async function setEmergencyLock(locked, reason) {
+    if (!window.fbDb) return false;
+    try {
+      await window.fbDb.collection('kimkim_data').doc('lock').set({
+        locked: locked,
+        reason: reason || '',
+        updatedAt: new Date().toISOString()
+      });
+      return true;
+    } catch (e) { console.error('❌ Lock failed:', e); return false; }
+  }
+
+  window.KIMKIM = { CLOUDINARY, loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore, getEmergencyLock, setEmergencyLock };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => loadSDK().then(init));
