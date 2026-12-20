@@ -17,7 +17,7 @@
     folder: 'kimkim-reports'
   };
 
-  // ===== تحميل SDK واحد واحد بالترتيب (مش مع بعض) =====
+  // ===== تحميل Firebase SDK واحد واحد بالترتيب =====
   function loadOneScript(src) {
     return new Promise((resolve) => {
       const s = document.createElement('script');
