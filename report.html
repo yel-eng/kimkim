@@ -44,12 +44,9 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .star-btn{background:none;border:none;font-size:1.9rem;cursor:pointer;transition:.15s}
 .star-btn:hover{transform:scale(1.25) rotate(-8deg)}
 .report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
-.report-hero::before{content:'⭐';position:absolute;top:-26px;left:-14px;font-size:120px;opacity:.16;transform:rotate(-14deg)}
-.report-hero::after{content:'🌟';position:absolute;bottom:-34px;right:-14px;font-size:110px;opacity:.16;transform:rotate(18deg)}
 .mood-emoji{font-size:3.6rem;line-height:1;animation:bounce 2.4s ease-in-out infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .msg-bubble{position:relative;background:linear-gradient(120deg,#eef2ff,#fce7f3);border:1px solid #e0d7fb;border-radius:1.1rem;padding:1rem 1.2rem}
-.msg-bubble::before{content:'';position:absolute;top:16px;right:-9px;border:9px solid transparent;border-left-color:#f3e2f7}
 @media(max-width:768px){.field{font-size:16px;padding:.95rem}.btn{min-height:48px}}
 </style>
 </head>
@@ -111,12 +108,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 
 <div class="form-section" style="border-color:#fbcfe8">
-<div class="fs-title" style="color:var(--magenta)"><span class="fs-num" style="background:var(--magenta)">1</span> 💖 الحالة النفسية والعاطفية</div>
+<div class="fs-title" style="color:var(--magenta)"><span class="fs-num" style="background:var(--magenta)">1</span> 💖 الحالة النفسية</div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-<div><label class="lbl">استقبل يومه إزاي؟</label><select id="psych_wakeup" class="field"><option value="great">🌟 بحماس وسعادة</option><option value="good">😊 بشكل جيد</option><option value="normal">😐 بشكل عادي</option><option value="difficult">😟 بصعوبة</option></select></div>
+<div><label class="lbl">استقبل يومه إزاي؟</label><select id="psych_wakeup" class="field"><option value="great">🌟 بحماس</option><option value="good">😊 جيد</option><option value="normal">😐 عادي</option><option value="difficult">😟 بصعوبة</option></select></div>
 <div><label class="lbl">الثقة بالنفس</label><select id="psych_confidence" class="field"><option value="high">⭐⭐⭐ عالية</option><option value="medium">⭐⭐ متوسطة</option><option value="low">⭐ محتاج دعم</option></select></div>
 <div><label class="lbl">التفاعل مع المعلمة</label><select id="psych_teacher" class="field"><option value="excellent">🌟 ممتاز</option><option value="good">😊 جيد</option><option value="shy">😶 خجول</option></select></div>
-<div><label class="lbl">ملاحظات نفسية</label><input id="psych_notes" class="field" placeholder="مثال: سأل عن ماما مرة واحدة"></div>
+<div><label class="lbl">ملاحظات نفسية</label><input id="psych_notes" class="field" placeholder="مثال: سأل عن ماما"></div>
 </div>
 </div>
 
@@ -131,7 +128,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 
 <div class="form-section" style="border-color:#a7f3d0">
-<div class="fs-title" style="color:var(--emerald)"><span class="fs-num" style="background:var(--emerald)">3</span> 🏃 المهارات الحركية والاجتماعية</div>
+<div class="fs-title" style="color:var(--emerald)"><span class="fs-num" style="background:var(--emerald)">3</span> 🏃 المهارات</div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 <div><label class="lbl">مهارات حركية</label><div class="grid grid-cols-2 gap-1.5">
 <label class="check-item"><input type="checkbox" class="skill-check" data-group="motor" value="running">🏃 الجري</label>
