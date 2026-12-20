@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — إدارة الموظفين</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<style>
+:root{--ink:#241b4d;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hidden-view{display:none!important}
+.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none}
+.field:focus{border-color:var(--violet)}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-bottom:.35rem}
+.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem}
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff;padding:1rem;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(130deg,#312e81,#6d28d9 40%,#be185d 80%)">
+<div class="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-md">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">👨‍🏫</div>
+<h1 class="text-xl font-extrabold">KIM KIM — إدارة الموظفين</h1>
+<p class="text-gray-500 text-sm mt-2">إضافة وتعديل حسابات الموظفين</p>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="field" placeholder="admin1@kimkim.com"></div>
+<div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
+<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
+<button onclick="doLogin()" class="btn btn-primary w-full p-4 rounded-xl font-extrabold">دخول</button>
+</div>
+</div>
+</div>
+
+<div id="employeesView" class="hidden-view min-h-screen">
+<div class="topbar">
+<div class="max-w-5xl mx-auto flex justify-between items-center">
+<div class="flex items-center gap-2">
+<button onclick="goBack()" class="btn px-3 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-arrow-right ml-1"></i> رجوع</button>
+<span class="text-xl">👨‍🏫</span>
+<div>
+<div class="font-extrabold">KIM KIM — إدارة الموظفين</div>
+<div class="text-[10px] text-indigo-200" id="staffName">—</div>
+</div>
+</div>
+<button onclick="logout()" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+<div class="max-w-5xl mx-auto p-4 space-y-4">
+<div class="card">
+<div class="flex justify-between items-center mb-3">
+<h3 class="font-extrabold">👨‍🏫 حسابات الموظفين</h3>
+<button onclick="openAddEmployee()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-plus ml-1"></i> إضافة موظف</button>
+</div>
+<div id="employeesList" class="space-y-2"></div>
+</div>
+</div>
+</div>
+
+<div id="addEmployeeModal" class="hidden-view fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+<div class="bg-white rounded-2xl p-6 w-full max-w-md">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-extrabold text-lg">➕ إضافة موظف</h3>
+<button onclick="closeModal('addEmployeeModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">الاسم</label><input id="empName" class="field"></div>
+<div><label class="lbl">البريد الإلكتروني</label><input id="empEmail" class="field" type="email"></div>
+<div><label class="lbl">كلمة المرور</label><input id="empPassword" class="field" type="text" value="123456"></div>
+<div><label class="lbl">الدور</label><select id="empRole" class="field"><option value="employee">موظف إدخال</option><option value="admin">مدير</option></select></div>
+<button onclick="saveEmployee()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button>
+</div>
+</div>
+</div>
+
+<script>
+const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+
+async function loadDB(){
+  if(window.KIMKIM){
+    const fbData=await window.KIMKIM.loadFromFirestore();
+    if(fbData&&fbData.students){
+      const d=makeDB();
+      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
+      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+      return d;
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}
+  return makeDB();
+}
+
+let DB=makeDB();
+let currentUser=null;
+
+function makeDB(){
+return{
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'654321',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500}],
+reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
+}}
+
+async function doLogin(){
+  const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+  const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
+  if(!id)return fail('⚠️ أدخلي البريد');
+  if(!pw)return fail('⚠️ أدخلي كلمة المرور');
+  
+  let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(u.role!=='admin')return fail('⛔ هذه الصفحة للمدير فقط');
+  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);
+}
+
+function enterSystem(u){
+  $('loginView').classList.add('hidden-view');
+  $('employeesView').classList.remove('hidden-view');
+  $('staffName').textContent=u.name;
+  renderEmployees();
+}
+
+function goBack(){window.location.href='index.html'}
+function logout(){currentUser=null;Safe.set(SES_KEY,'');location.reload()}
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function openAddEmployee(){$('empName').value='';$('empEmail').value='';$('empPassword').value='123456';$('empRole').value='employee';$('addEmployeeModal').classList.remove('hidden-view')}
+function closeModal(id){$(id).classList.add('hidden-view')}
+
+async function saveEmployee(){
+  const name=$('empName').value.trim(),email=$('empEmail').value.trim(),password=$('empPassword').value,role=$('empRole').value;
+  if(!name||!email||!password)return alert('⚠️ كمّلي كل الحقول');
+  const exists=DB.users.find(u=>u.loginId===email);
+  if(exists)return alert('⚠️ البريد موجود بالفعل');
+  DB.users.push({id:uid(),loginId:email,password,role,name,type:'employee'});
+  await saveDB();closeModal('addEmployeeModal');renderEmployees();alert('✅ اتضاف الموظف');
+}
+
+async function deleteEmployee(id){
+  if(!confirm('متأكدة من حذف الموظف؟'))return;
+  DB.users=DB.users.filter(u=>u.id!==id);
+  await saveDB();renderEmployees();
+}
+
+function renderEmployees(){
+  const emps=DB.users.filter(u=>u.type==='employee'||u.role==='employee');
+  $('employeesList').innerHTML=emps.length?emps.map(e=>`<div class="p-3 border-b flex justify-between items-center" style="border-color:var(--line)"><div><div class="font-bold">${esc(e.name)}</div><div class="text-xs text-gray-500">${esc(e.loginId)} • ${esc(e.password)}</div></div><button onclick="deleteEmployee(${e.id})" class="btn px-3 py-1 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></div>`).join(''):'<p class="text-center text-gray-400 py-6">مفيش موظفين</p>';
+}
+
+async function saveDB(){
+  Safe.set(DB_KEY,JSON.stringify(DB));
+  if(window.KIMKIM){
+    window.KIMKIM.saveToFirestore(DB).then(ok=>{
+      if(ok)console.log('☁️ Employees synced to cloud');
+    });
+  }
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);if(!raw)return;
+  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
+  if(u)enterSystem(u)}catch(e){}
+}
+
+restoreSession();
+</script>
+</body>
+</html>
