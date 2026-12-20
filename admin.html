@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — الإدارة الكاملة</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<style>
+:root{--ink:#241b4d;--soft:#5b5480;--pri:#4f46e5;--vio:#7c3aed;--mag:#db2777;--amb:#f59e0b;--em:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hv{display:none!important}
+.fade{animation:fu .4s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--pri),var(--vio) 55%,var(--mag));color:#fff;padding:.8rem 1rem;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit;padding:.6rem 1rem;border-radius:.8rem;font-weight:800;font-size:.85rem;min-height:44px}
+.btn:active{transform:scale(.96)}
+.bp{background:linear-gradient(100deg,var(--pri),var(--vio));color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.3)}
+.bg2{background:#eceafd;color:var(--soft)}
+.fld{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-size:16px;font-family:inherit}
+.fld:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--soft);margin-bottom:.3rem}
+.tab{border:2px solid var(--line);background:#fff;color:var(--soft);font-weight:800;font-size:.85rem;padding:.6rem 1.2rem;border-radius:.9rem;cursor:pointer;transition:.2s;font-family:inherit}
+.tab.active{background:linear-gradient(100deg,var(--pri),var(--vio));border-color:transparent;color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.3)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{background:#f6f4ff;color:var(--soft);font-size:.72rem;font-weight:800;padding:.7rem;text-align:right;border-bottom:2px solid var(--line)}
+.tbl td{padding:.7rem;font-size:.83rem;border-top:1px solid #f0eefc}
+.tbl tr:hover{background:#faf8ff}
+.tw{overflow-x:auto}
+.chip{display:inline-flex;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;font-weight:800}
+.stat{display:flex;align-items:center;justify-content:space-between;padding:1rem;border-radius:1rem;border-right:5px solid var(--pri);background:#fff;border:1px solid var(--line)}
+.stat .ico{width:46px;height:46px;border-radius:.9rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.mc{background:#fff;border-radius:1.3rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.login-bg{background:linear-gradient(130deg,#312e81,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+@media(max-width:640px){.tab{padding:.5rem .8rem;font-size:.75rem}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="min-h-screen login-bg flex items-center justify-center p-4">
+<div class="bg-white/95 p-6 rounded-3xl shadow-2xl w-full max-w-md fade">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">🔐</div>
+<h1 class="text-xl font-extrabold">KIM KIM — الإدارة الكاملة</h1>
+<p class="text-gray-500 text-sm mt-2">المالية + الموظفين + أولياء الأمور</p>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="fld" placeholder="admin1@kimkim.com"></div>
+<div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="fld" placeholder="••••••••"></div>
+<div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
+<button onclick="doLogin()" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
+</div>
+<div class="mt-4 rounded-xl p-3 text-xs bg-indigo-50 border border-indigo-200">
+<b>👑 المدير فقط:</b> <span class="font-mono">admin1@kimkim.com / 123456</span>
+</div>
+</div>
+</div>
+
+<!-- MAIN -->
+<div id="mainView" class="hv min-h-screen">
+<div class="topbar">
+<div class="max-w-5xl mx-auto flex justify-between items-center gap-2 flex-wrap">
+<div class="flex items-center gap-2 min-w-0">
+<a href="index.html" class="btn px-3 py-2 text-white text-xs" style="background:rgba(255,255,255,.2)"><i class="fas fa-arrow-right ml-1"></i> رجوع</a>
+<span class="text-xl">🔐</span>
+<div class="min-w-0">
+<div class="font-extrabold truncate text-sm">KIM KIM — الإدارة</div>
+<div class="text-[10px] text-indigo-200" id="staffName">—</div>
+</div>
+</div>
+<button onclick="logout()" class="btn px-3 py-2 text-xs text-white" style="background:#dc2626"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+<div class="max-w-5xl mx-auto p-3 md:p-5 space-y-4">
+<div class="flex gap-2 overflow-x-auto pb-1">
+<button onclick="showTab('finance',this)" class="tab active">💰 المالية</button>
+<button onclick="showTab('employees',this)" class="tab">👨‍🏫 الموظفين</button>
+<button onclick="showTab('parents',this)" class="tab">👨‍👩‍👧 أولياء الأمور</button>
+</div>
+
+<!-- FINANCE TAB -->
+<div id="tab-finance" class="tab-view space-y-4">
+<div class="grid4" id="finStats"></div>
+<div class="grid2">
+<div class="card"><h3 class="font-extrabold mb-2 text-sm">💵 الإيرادات</h3><div class="tw"><table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>المصدر</th><th>المبلغ</th></tr></thead><tbody id="incTbl"></tbody></table></div></div>
+<div class="card"><h3 class="font-extrabold mb-2 text-sm">💸 المصروفات</h3><div class="tw"><table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>المبلغ</th></tr></thead><tbody id="expTbl"></tbody></table></div></div>
+</div>
+<div class="card"><h3 class="font-extrabold mb-2 text-sm">🧾 الفواتير</h3><div class="tw"><table class="tbl"><thead><tr><th>النوع</th><th>الشهر</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="invTbl"></tbody></table></div></div>
+<div class="card"><h3 class="font-extrabold mb-2 text-sm">👷 المرتبات</h3><div class="tw"><table class="tbl"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>شهرياً</th><th>سنوياً</th></tr></thead><tbody id="salTbl"></tbody></table></div></div>
+<div class="card"><h3 class="font-extrabold mb-2 text-sm">🤝 قسمة الشركاء</h3><div id="partnerCards" class="grid2"></div></div>
+</div>
+
+<!-- EMPLOYEES TAB -->
+<div id="tab-employees" class="tab-view hv space-y-4">
+<div class="card">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+<h3 class="font-extrabold">👨‍🏫 حسابات الموظفين</h3>
+<button onclick="openEmpModal()" class="btn bp"><i class="fas fa-user-plus ml-1"></i> إضافة موظف</button>
+</div>
+<div class="tw"><table class="tbl"><thead><tr><th>الاسم</th><th>البريد</th><th>كلمة المرور</th><th>الدور</th><th></th></tr></thead><tbody id="empTbl"></tbody></table></div>
+</div>
+</div>
+
+<!-- PARENTS TAB -->
+<div id="tab-parents" class="tab-view hv space-y-4">
+<div class="card">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+<h3 class="font-extrabold">👨‍👩‍👧 حسابات أولياء الأمور</h3>
+<button onclick="openParModal()" class="btn bp"><i class="fas fa-user-plus ml-1"></i> إضافة ولي أمر</button>
+</div>
+<p class="text-xs text-gray-500 mb-3">💡 كل طالب له رقم دخول وكلمة مرور</p>
+<div class="tw"><table class="tbl"><thead><tr><th>الطالب</th><th>رقم الدخول</th><th>كلمة المرور</th><th>ولي الأمر</th><th></th></tr></thead><tbody id="parTbl"></tbody></table></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- ADD EMPLOYEE MODAL -->
+<div id="empModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="font-extrabold text-lg">➕ إضافة موظف</h3><button onclick="closeM('empModal')" class="btn text-gray-400"><i class="fas fa-times"></i></button></div>
+<div class="space-y-3">
+<div><label class="lbl">الاسم *</label><input id="empName" class="fld"></div>
+<div><label class="lbl">البريد الإلكتروني *</label><input id="empEmail" class="fld" type="email"></div>
+<div><label class="lbl">كلمة المرور *</label><input id="empPass" class="fld" value="123456"></div>
+<div><label class="lbl">الدور</label><select id="empRole" class="fld"><option value="employee">موظف إدخال</option><option value="admin">مدير</option></select></div>
+<button onclick="saveEmp()" class="btn bp w-full py-3 font-extrabold">حفظ</button>
+</div>
+</div></div>
+
+<!-- ADD PARENT MODAL -->
+<div id="parModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="font-extrabold text-lg">➕ إضافة ولي أمر</h3><button onclick="closeM('parModal')" class="btn text-gray-400"><i class="fas fa-times"></i></button></div>
+<div class="space-y-3">
+<div><label class="lbl">اختر الطالب</label><select id="parStu" class="fld" onchange="$('parCode').value=this.value"></select></div>
+<div><label class="lbl">رقم الدخول</label><input id="parCode" class="fld" readonly style="background:#f0f0ff;font-weight:800"></div>
+<div><label class="lbl">كلمة المرور</label><input id="parPass" class="fld" value="123456"></div>
+<button onclick="savePar()" class="btn bp w-full py-3 font-extrabold">حفظ</button>
+</div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
+const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+function makeDB(){
+return{
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},
+{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
+reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],messages:[],payments:[],attendance:[],actionHistory:[]
+}}
+
+let DB=makeDB(), currentUser=null;
+
+async function loadDB(){
+  if(window.KIMKIM){
+    const fb=await window.KIMKIM.loadFromFirestore();
+    if(fb&&fb.students){
+      const d=makeDB();
+      Object.keys(fb).forEach(k=>{if(fb[k])d[k]=fb[k]});
+      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+      return d;
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}
+  return makeDB();
+}
+
+async function saveDB(){
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+  if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ synced')});
+}
+
+async function doLogin(){
+  const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+  const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hv')};
+  if(!id||!pw)return fail('⚠️ كمّلي البريد وكلمة المرور');
+  
+  // Firebase Auth
+  if(window.fbAuth&&id.includes('@')){
+    try{
+      await window.fbAuth.signInWithEmailAndPassword(id,pw);
+      const uDoc=await window.fbDb.collection('users').doc(id).get();
+      if(uDoc.exists){
+        const u=uDoc.data();
+        if(u.role!=='admin')return fail('⛔ المدير فقط يقدر يدخل هنا');
+        currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+        enterSystem(u);return;
+      }
+    }catch(e){console.log('Firebase auth failed')}
+  }
+  
+  // Local fallback
+  const u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(u.role!=='admin')return fail('⛔ المدير فقط يقدر يدخل هنا');
+  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
+}
+
+function enterSystem(u){
+  $('loginView').classList.add('hv');
+  $('mainView').classList.remove('hv');
+  $('staffName').textContent=u.name;
+  renderAll();
+}
+
+function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.set(SES_KEY,'');location.reload()}
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function showTab(t,btn){
+  document.querySelectorAll('.tab-view').forEach(x=>x.classList.add('hv'));
+  $('tab-'+t).classList.remove('hv');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+}
+
+function openM(id){$(id).classList.remove('hv')}
+function closeM(id){$(id).classList.add('hv')}
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
+
+function renderAll(){renderFinance();renderEmp();renderPar();populateParStu()}
+
+function renderFinance(){
+  const y=new Date().getFullYear();
+  const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
+  const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
+  const net=inc-ex;
+  $('finStats').innerHTML=`
+    <div class="stat" style="border-right-color:var(--em)"><div><div class="text-xs text-gray-400 font-bold">إيرادات ${y}</div><div class="text-lg font-extrabold" style="color:var(--em)">${fmt(inc)} ج.م</div></div><div class="ico" style="background:#dcfce7;color:var(--em)">💵</div></div>
+    <div class="stat" style="border-right-color:var(--red)"><div><div class="text-xs text-gray-400 font-bold">مصروفات</div><div class="text-lg font-extrabold" style="color:var(--red)">${fmt(ex)} ج.م</div></div><div class="ico" style="background:#fee2e2;color:var(--red)">💸</div></div>
+    <div class="stat" style="border-right-color:var(--pri)"><div><div class="text-xs text-gray-400 font-bold">صافي الربح</div><div class="text-lg font-extrabold" style="color:var(--pri)">${fmt(net)} ج.م</div></div><div class="ico" style="background:#eef2ff;color:var(--pri)">📊</div></div>
+    <div class="stat" style="border-right-color:var(--vio)"><div><div class="text-xs text-gray-400 font-bold">نصيب الشريك ÷3</div><div class="text-lg font-extrabold" style="color:var(--vio)">${fmt(Math.round(net/3))} ج.م</div></div><div class="ico" style="background:#f3e8ff;color:var(--vio)">🤝</div></div>
+  `;
+  $('incTbl').innerHTML=DB.income.length?DB.income.map(i=>`<tr><td>${i.date}</td><td class="font-bold">${esc(i.desc)}</td><td><span class="chip" style="background:#dcfce7;color:#166534">${esc(i.source)}</span></td><td class="font-extrabold" style="color:var(--em)">${fmt(i.amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center text-gray-400 py-6">مفيش إيرادات</td></tr>';
+  $('expTbl').innerHTML=DB.expenses.length?DB.expenses.map(e=>`<tr><td>${e.date}</td><td class="font-bold">${esc(e.desc)}</td><td><span class="chip" style="background:#fee2e2;color:#991b1b">${esc(e.category)}</span></td><td class="font-extrabold" style="color:var(--red)">${fmt(e.amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center text-gray-400 py-6">مفيش مصروفات</td></tr>';
+  $('invTbl').innerHTML=DB.invoices.length?DB.invoices.map(i=>`<tr><td class="font-bold">${esc(i.type)}</td><td>${i.month}</td><td class="font-extrabold">${fmt(i.amount)}</td><td>${i.status==='paid'?'<span class="chip" style="background:#dcfce7;color:#166534">مدفوعة ✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">معلّقة ⏳</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center text-gray-400 py-6">مفيش فواتير</td></tr>';
+  $('salTbl').innerHTML=DB.salaries.length?DB.salaries.map(s=>`<tr><td class="font-bold">${esc(s.name)}</td><td>${esc(s.role)}</td><td class="font-extrabold" style="color:var(--vio)">${fmt(s.amount)}</td><td class="text-gray-500">${fmt(s.amount*12)}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center text-gray-400 py-6">مفيش مرتبات</td></tr>';
+  const per=Math.round(net/3);
+  const g=[['#4f46e5','#7c3aed'],['#db2777','#f472b6'],['#b45309','#f59e0b']];
+  $('partnerCards').innerHTML=DB.partners.map((p,i)=>`<div class="rounded-2xl p-5 text-white" style="background:linear-gradient(150deg,${g[i][0]},${g[i][1]})"><div class="flex justify-between items-center mb-2"><div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">👤</div><span class="bg-white/25 text-xs font-extrabold px-2 py-1 rounded-lg">33.33%</span></div><div class="font-extrabold">${esc(p)}</div><div class="text-2xl font-extrabold mt-1">${fmt(per)} <span class="text-sm">ج.م</span></div></div>`).join('');
+}
+
+function renderEmp(){
+  const emps=DB.users.filter(u=>u.role==='employee'||u.role==='admin');
+  $('empTbl').innerHTML=emps.length?emps.map(e=>`<tr><td class="font-bold">${esc(e.name)}</td><td class="font-mono text-xs">${esc(e.loginId)}</td><td class="font-mono text-xs">${esc(e.password)}</td><td><span class="chip" style="background:#eef2ff;color:var(--pri)">${e.role==='admin'?'مدير':'موظف'}</span></td><td><button onclick="delEmp('${e.loginId}')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش موظفين</td></tr>';
+}
+
+function renderPar(){
+  const pars=DB.users.filter(u=>u.type==='parent');
+  $('parTbl').innerHTML=pars.length?pars.map(p=>{const s=DB.students.find(x=>x.code===p.studentCode);
+  return `<tr><td class="font-bold">${s?esc(s.name):'—'}</td><td class="font-mono font-extrabold" style="color:var(--pri)">${p.loginId}</td><td class="font-mono text-xs">${esc(p.password)}</td><td>${esc(p.name)}</td><td><button onclick="delPar('${p.studentCode}')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></td></tr>`}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش حسابات</td></tr>';
+}
+
+function populateParStu(){$('parStu').innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');if(DB.students[0])$('parCode').value=DB.students[0].code}
+
+function openEmpModal(){$('empName').value='';$('empEmail').value='';$('empPass').value='123456';$('empRole').value='employee';openM('empModal')}
+function openParModal(){populateParStu();$('parPass').value='123456';openM('parModal')}
+
+async function saveEmp(){
+  const name=$('empName').value.trim(),email=$('empEmail').value.trim(),pass=$('empPass').value,role=$('empRole').value;
+  if(!name||!email||!pass)return toast('⚠️ كمّلي الحقول');
+  if(DB.users.find(u=>u.loginId===email))return toast('⚠️ البريد موجود');
+  DB.users.push({id:uid(),loginId:email,password:pass,role,name,type:'employee'});
+  await saveDB();closeM('empModal');renderEmp();toast('✅ اتضاف الموظف');
+}
+
+async function savePar(){
+  const code=$('parStu').value,pass=$('parPass').value;
+  const st=DB.students.find(s=>s.code===code);if(!st)return toast('⚠️ اختاري طالب');
+  DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));
+  DB.users.push({id:uid(),loginId:code,password:pass,role:'parent',name:st.parent,studentCode:code,type:'parent'});
+  await saveDB();closeM('parModal');renderPar();toast('✅ حساب ولي الأمر: '+code+' / '+pass);
+}
+
+async function delEmp(loginId){if(!confirm('حذف الموظف؟'))return;DB.users=DB.users.filter(u=>u.loginId!==loginId);await saveDB();renderEmp();toast('🗑️ اتحذف')}
+async function delPar(code){if(!confirm('حذف حساب ولي الأمر؟'))return;DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));await saveDB();renderPar();toast('🗑️ اتحذف')}
+
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);if(!raw)return;
+  try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);
+  if(u&&u.role==='admin')enterSystem(u)}catch(e){}
+}
+
+restoreSession();
+</script>
+</body>
+</html>
