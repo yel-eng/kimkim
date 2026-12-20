@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — التقرير اليومي</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<style>
+:root{--ink:#241b4d;--ink-soft:#5b5480;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--amber:#f59e0b;--emerald:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.hidden-view{display:none!important}
+.fade-in{animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.field{width:100%;padding:.85rem;border:2px solid var(--line);border-radius:.9rem;background:#fbfaff;outline:none;font-size:16px;transition:.2s}
+.field:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(124,58,237,.14);background:#fff}
+.lbl{display:block;font-size:.78rem;font-weight:800;color:var(--ink-soft);margin-bottom:.4rem}
+.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet) 60%,var(--magenta));color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet) 55%,var(--magenta));color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.3)}
+.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;box-shadow:0 14px 34px rgba(20,10,60,.5);opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.form-section{background:#fff;border:2px solid var(--line);border-radius:1.1rem;padding:1.2rem;margin-bottom:1rem;transition:.25s}
+.form-section:hover{border-color:#c9bef7;box-shadow:0 8px 22px -8px rgba(124,58,237,.18)}
+.fs-title{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1rem;margin-bottom:.9rem}
+.fs-num{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0}
+.check-item{display:flex;align-items:center;gap:.5rem;background:#f8f6ff;border:1.5px solid var(--line);border-radius:.7rem;padding:.45rem .65rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s}
+.check-item:hover{border-color:var(--violet);background:#f1ecff}
+.check-item input{width:17px;height:17px;accent-color:var(--violet);cursor:pointer}
+.drop-zone{border:2.5px dashed #c9bef7;border-radius:1rem;padding:1.8rem 1rem;text-align:center;cursor:pointer;transition:.25s;background:#fbfaff}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--magenta);background:#fdf2f8;transform:scale(1.01)}
+.file-card{position:relative;border:2px solid var(--line);border-radius:.9rem;overflow:hidden;background:#fff}
+.file-card .media{aspect-ratio:16/10;background:#1e1b4b}
+.file-card img,.file-card video{width:100%;height:100%;object-fit:cover;display:block}
+.star-btn{background:none;border:none;font-size:1.9rem;cursor:pointer;transition:.15s}
+.star-btn:hover{transform:scale(1.25) rotate(-8deg)}
+.report-hero{position:relative;overflow:hidden;border-radius:1.4rem;padding:1.6rem;color:#4a2c05;background:linear-gradient(120deg,#fff3c4,#fde68a 45%,#fbbf24 90%,#f59e0b);box-shadow:0 14px 34px -8px rgba(245,158,11,.5)}
+.report-hero::before{content:'⭐';position:absolute;top:-26px;left:-14px;font-size:120px;opacity:.16;transform:rotate(-14deg)}
+.report-hero::after{content:'🌟';position:absolute;bottom:-34px;right:-14px;font-size:110px;opacity:.16;transform:rotate(18deg)}
+.mood-emoji{font-size:3.6rem;line-height:1;animation:bounce 2.4s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.msg-bubble{position:relative;background:linear-gradient(120deg,#eef2ff,#fce7f3);border:1px solid #e0d7fb;border-radius:1.1rem;padding:1rem 1.2rem}
+.msg-bubble::before{content:'';position:absolute;top:16px;right:-9px;border:9px solid transparent;border-left-color:#f3e2f7}
+@media(max-width:768px){.field{font-size:16px;padding:.95rem}.btn{min-height:48px}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+<div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade-in">
+<div class="text-center mb-5">
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">📸</div>
+<h1 class="text-xl font-extrabold" style="background:linear-gradient(90deg,var(--primary),var(--magenta));-webkit-background-clip:text;color:transparent">KIM KIM — التقرير اليومي</h1>
+<div class="brand-badge mt-1">👩‍⚕️ بإشراف د.منى المصري</div>
+<p class="text-gray-500 text-sm mt-2">تقرير يومي شامل مع الصور والفيديوهات</p>
+<p class="text-[10px] text-emerald-600 mt-1 font-bold">☁️ متصل بالسحابة — Firebase + Cloudinary</p>
+</div>
+<div class="space-y-3">
+<div><label class="lbl">البريد أو رقم الطالب</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو 1001"></div>
+<div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
+<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
+<button onclick="doLogin()" class="btn btn-primary w-full p-4 rounded-xl font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
+</div>
+<div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
+<div class="font-extrabold text-sm" style="color:var(--primary)">🔑 بيانات تجريبية</div>
+<div class="bg-white p-2 rounded-lg">👑 <span class="font-mono">admin1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍🏫 <span class="font-mono">emp1@kimkim.com / 123456</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍👩‍👧 <span class="font-mono">1001 / 123456</span></div>
+</div>
+</div>
+</div>
+
+<!-- STAFF VIEW -->
+<div id="staffView" class="hidden-view min-h-screen">
+<div class="topbar">
+<div class="max-w-5xl mx-auto flex justify-between items-center p-3 gap-2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-xl">📸</span>
+<div class="min-w-0">
+<div class="font-extrabold truncate text-sm">KIM KIM — التقرير اليومي</div>
+<div class="text-[10px] text-indigo-200 truncate" id="staffName">—</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<a href="index.html" class="btn px-2.5 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-home"></i></a>
+<button onclick="logout()" class="btn px-2.5 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+</div>
+<div class="max-w-5xl mx-auto p-3 md:p-5 space-y-4">
+<div class="card p-4 md:p-6 space-y-4 fade-in">
+
+<div class="form-section" style="border-color:#dfe3ff">
+<div class="fs-title" style="color:var(--primary)"><span class="fs-num" style="background:var(--primary)">0</span> المعلومات الأساسية</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+<div><label class="lbl">👶 الطالب</label><select id="reportStudent" class="field"></select></div>
+<div><label class="lbl">📅 التاريخ</label><input type="date" id="reportDate" class="field"></div>
+<div><label class="lbl">😊 المزاج العام</label><select id="reportMood" class="field">
+<option value="happy">😄 سعيد ومبسوط</option><option value="excited">🤩 متحمس ونشيط</option><option value="normal">😐 هادئ وعادي</option><option value="tired">😴 متعب قليلاً</option><option value="sad">😢 محتاج حضن</option></select></div>
+</div>
+</div>
+
+<div class="form-section" style="border-color:#fbcfe8">
+<div class="fs-title" style="color:var(--magenta)"><span class="fs-num" style="background:var(--magenta)">1</span> 💖 الحالة النفسية والعاطفية</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div><label class="lbl">استقبل يومه إزاي؟</label><select id="psych_wakeup" class="field"><option value="great">🌟 بحماس وسعادة</option><option value="good">😊 بشكل جيد</option><option value="normal">😐 بشكل عادي</option><option value="difficult">😟 بصعوبة</option></select></div>
+<div><label class="lbl">الثقة بالنفس</label><select id="psych_confidence" class="field"><option value="high">⭐⭐⭐ عالية</option><option value="medium">⭐⭐ متوسطة</option><option value="low">⭐ محتاج دعم</option></select></div>
+<div><label class="lbl">التفاعل مع المعلمة</label><select id="psych_teacher" class="field"><option value="excellent">🌟 ممتاز</option><option value="good">😊 جيد</option><option value="shy">😶 خجول</option></select></div>
+<div><label class="lbl">ملاحظات نفسية</label><input id="psych_notes" class="field" placeholder="مثال: سأل عن ماما مرة واحدة"></div>
+</div>
+</div>
+
+<div class="form-section" style="border-color:#bfdbfe">
+<div class="fs-title" style="color:var(--sky)"><span class="fs-num" style="background:var(--sky)">2</span> 📚 الجانب التعليمي</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div><label class="lbl">النشاط التعليمي</label><input id="edu_activity" class="field" placeholder="مثال: حرف الألف"></div>
+<div><label class="lbl">مستوى الاستيعاب</label><select id="edu_understanding" class="field"><option value="excellent">🌟 ممتاز</option><option value="good">😊 جيد</option><option value="needs_help">🤔 محتاج تدريب</option></select></div>
+<div class="md:col-span-2"><label class="lbl">اتعلم إيه النهارده؟</label><textarea id="edu_learned" rows="2" class="field"></textarea></div>
+<div class="md:col-span-2"><label class="lbl">🎨 النشاط الإبداعي</label><input id="edu_creative" class="field"></div>
+</div>
+</div>
+
+<div class="form-section" style="border-color:#a7f3d0">
+<div class="fs-title" style="color:var(--emerald)"><span class="fs-num" style="background:var(--emerald)">3</span> 🏃 المهارات الحركية والاجتماعية</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<div><label class="lbl">مهارات حركية</label><div class="grid grid-cols-2 gap-1.5">
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="motor" value="running">🏃 الجري</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="motor" value="drawing">🎨 الرسم</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="motor" value="cutting">✂️ القص</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="motor" value="building">🧱 البناء</label></div></div>
+<div><label class="lbl">تفاعل اجتماعي</label><div class="grid grid-cols-2 gap-1.5">
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="social" value="sharing">🤝 شارك</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="social" value="helping">💚 ساعد</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="social" value="playing">🎮 لعب</label>
+<label class="check-item"><input type="checkbox" class="skill-check" data-group="social" value="leading">👑 قاد</label></div></div>
+<div class="md:col-span-2"><label class="lbl">✨ مهارة جديدة</label><input id="skills_new" class="field"></div>
+</div>
+</div>
+
+<div class="form-section" style="border-color:#fde68a">
+<div class="fs-title" style="color:var(--amber)"><span class="fs-num" style="background:var(--amber)">4</span> 🍽️ التغذية والصحة</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+<div><label class="lbl">🍽️ الإفطار</label><select id="food_breakfast" class="field"><option value="all">✅ أكل كله</option><option value="most">👍 معظمه</option><option value="some">😐 قليل</option><option value="none">❌ ماكلش</option></select></div>
+<div><label class="lbl">🥛 الغداء</label><select id="food_lunch" class="field"><option value="all">✅ أكل كله</option><option value="most">👍 معظمه</option><option value="some">😐 قليل</option><option value="none">❌ ماكلش</option></select></div>
+<div><label class="lbl">💧 الماء</label><select id="food_water" class="field"><option value="good">✅ جيد</option><option value="ok">👍 مقبول</option><option value="low">⚠️ قليل</option></select></div>
+<div><label class="lbl">😴 القيلولة</label><select id="health_nap" class="field"><option value="good">✅ نام</option><option value="short">😴 قليل</option><option value="no">❌ مانامش</option></select></div>
+<div><label class="lbl">🚽 الحمام</label><select id="health_bathroom" class="field"><option value="independent">✅ لوحده</option><option value="helped">👍 بمساعدة</option><option value="accident">⚠️ حادث</option></select></div>
+<div><label class="lbl">💊 ملاحظات</label><input id="health_notes" class="field"></div>
+</div>
+</div>
+
+<div class="form-section" style="border-color:#ddd6fe">
+<div class="fs-title" style="color:var(--violet)"><span class="fs-num" style="background:var(--violet)">5</span> 💌 رسالة المعلمة</div>
+<label class="lbl">رسالة للأم</label>
+<textarea id="teacher_message" rows="3" class="field" placeholder="اكتبي رسالة من القلب..."></textarea>
+<div class="mt-3"><label class="lbl">⭐ تقييم اليوم</label>
+<div class="flex gap-1" id="dayRating">
+<button type="button" class="star-btn" onclick="setRating(1)">⭐</button><button type="button" class="star-btn" onclick="setRating(2)">⭐</button><button type="button" class="star-btn" onclick="setRating(3)">⭐</button><button type="button" class="star-btn" onclick="setRating(4)">⭐</button><button type="button" class="star-btn" onclick="setRating(5)">⭐</button>
+</div><input type="hidden" id="day_rating_value" value="5"></div>
+</div>
+
+<div class="form-section" style="border-color:#fbcfe8">
+<div class="fs-title" style="color:var(--magenta)"><span class="fs-num" style="background:linear-gradient(120deg,var(--magenta),var(--violet))">6</span> 📷 لقطات من اليوم</div>
+<div id="dropZone" class="drop-zone" onclick="document.getElementById('fileInput').click()">
+<i class="fas fa-cloud-upload-alt text-4xl mb-2" style="color:var(--magenta)"></i>
+<p class="font-extrabold" style="color:var(--ink)">اسحبي الصور/الفيديو هنا أو اضغطي للاختيار</p>
+<p class="text-xs text-gray-400 mt-1">JPG • PNG • GIF • MP4 — حتى 20 ميجا — ترفع على Cloudinary ☁️</p>
+<input type="file" id="fileInput" multiple accept="image/*,video/*" class="hidden" onchange="handleFiles(this.files)">
+</div>
+<div id="filesWrap" class="hidden-view mt-3">
+<p class="text-xs font-extrabold mb-2" style="color:var(--ink-soft)">📸 الصور المرفوعة:</p>
+<div id="filesPreview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+</div>
+</div>
+
+<div class="flex gap-2 flex-wrap">
+<button onclick="saveReport()" class="btn btn-primary px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 flex-1 justify-center"><i class="fas fa-paper-plane"></i> حفظ التقرير</button>
+<button onclick="resetReportForm()" class="btn px-6 py-3 rounded-xl font-bold" style="background:#eceafd;color:var(--ink-soft)">تفريغ</button>
+</div>
+
+</div>
+<div class="card p-5 fade-in"><h3 class="font-extrabold mb-3">📋 التقارير السابقة</h3><div id="reportsList" class="space-y-3"></div></div>
+</div>
+</div>
+
+<!-- PARENT VIEW -->
+<div id="parentView" class="hidden-view min-h-screen" style="background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%)">
+<div class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
+<div class="max-w-4xl mx-auto flex justify-between items-center p-4">
+<div class="flex items-center gap-3"><span class="text-2xl">👶</span><div><div class="font-extrabold">تقرير طفلي اليومي</div><div class="text-[11px] text-emerald-100">KIM KIM Academy</div></div></div>
+<button onclick="logout()" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626"><i class="fas fa-sign-out-alt"></i></button>
+</div>
+</div>
+<div class="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full space-y-5">
+<div class="card p-5 flex items-center gap-4 flex-wrap fade-in">
+<div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#34d399,#0d9488)">🧒</div>
+<div class="flex-1 min-w-0"><h2 class="text-lg md:text-xl font-extrabold truncate" id="childName">—</h2><p class="text-gray-500 text-sm">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p></div>
+</div>
+<div id="parentReportsList" class="space-y-4"></div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+const today=()=>new Date().toISOString().slice(0,10);
+const thisMonth=()=>today().slice(0,7);
+
+// ===== 🔥 تحميل من Firestore =====
+async function loadDB(){
+  if(window.KIMKIM){
+    const fbData=await window.KIMKIM.loadFromFirestore();
+    if(fbData&&fbData.students){
+      const d=makeDB();
+      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
+      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+      return d;
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}
+  return makeDB();
+}
+
+let DB=makeDB();
+
+// ===== 🔥 حفظ في Firestore =====
+async function saveDB(){
+  Safe.set(DB_KEY,JSON.stringify(DB));
+  if(window.KIMKIM){
+    window.KIMKIM.saveToFirestore(DB).then(ok=>{
+      if(ok)console.log('☁️ Report synced to cloud');
+    });
+  }
+}
+
+let currentUser=null,uploadedFiles=[];
+
+function makeDB(){
+return{
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
+reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
+}}
+
+// ===== 🔥 تسجيل دخول مع Firebase =====
+async function doLogin(){
+  const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+  const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
+  if(!id)return fail('⚠️ أدخلي البريد أو رقم الطالب');
+  if(!pw)return fail('⚠️ أدخلي كلمة المرور');
+  
+  if(window.fbAuth&&id.includes('@')){
+    try{
+      await window.fbAuth.signInWithEmailAndPassword(id,pw);
+      const userDoc=await window.fbDb.collection('users').doc(id).get();
+      if(userDoc.exists){const u=userDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);return}
+    }catch(e){console.log('Firebase auth failed, trying local')}
+  }
+  
+  let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+  if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode||null}));enterSystem(u);
+}
+
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);if(!raw)return;
+  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
+  if(!u&&s.role==='parent'){const st=DB.students.find(x=>x.code===s.studentCode);if(st)u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+  if(u)enterSystem(u)}catch(e){}
+}
+
+function enterSystem(u){
+  $('loginView').classList.add('hidden-view');
+  if(u.role==='parent'){
+    $('parentView').classList.remove('hidden-view');
+    const st=DB.students.find(s=>s.code===u.studentCode);
+    if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
+    renderParentReports();
+  }else{
+    $('staffView').classList.remove('hidden-view');
+    $('staffName').textContent=u.name;
+    populateStudentSelect();
+    $('reportDate').value=today();
+    setRating(5);
+    renderReports();
+  }
+}
+
+function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;uploadedFiles=[];Safe.set(SES_KEY,'');location.reload()}
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function setRating(n){
+  document.querySelectorAll('#dayRating .star-btn').forEach((b,i)=>{
+    b.style.filter=i<n?'grayscale(0)':'grayscale(1)';
+    b.style.opacity=i<n?'1':'.4';
+  });
+  $('day_rating_value').value=n;
+}
+
+function populateStudentSelect(){
+  const sel=$('reportStudent');
+  sel.innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');
+  if(DB.students.length>0)sel.value=DB.students[0].code;
+}
+
+// ===== ☁️ رفع الملفات على Cloudinary =====
+async function handleFiles(files){
+  if(!files||!files.length)return;
+  const arr=Array.from(files);
+  $('filesWrap').classList.remove('hidden-view');
+  arr.forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=(e)=>{
+      uploadedFiles.push({name:f.name,type:f.type,size:f.size,data:e.target.result,url:null});
+      renderFilesPreview();
+    };
+    reader.readAsDataURL(f);
+  });
+  showToast('⏳ بيرفع الصور للسحابة...');
+  try{
+    for(let i=0;i<arr.length;i++){
+      const url=await window.KIMKIM.uploadToCloudinary(arr[i]);
+      if(url&&uploadedFiles[i]){
+        uploadedFiles[i].url=url;
+        uploadedFiles[i].cloudinaryId=url.split('/').pop();
+      }
+      showToast(`⏳ رفع ${i+1}/${arr.length}`);
+    }
+    renderFilesPreview();
+    showToast('✅ اترفعت الصور للسحابة ☁️');
+  }catch(e){
+    console.error('Upload error:',e);
+    showToast('⚠️ فشل الرفع — هتتحفظ محلياً');
+  }
+}
+
+function renderFilesPreview(){
+  $('filesPreview').innerHTML=uploadedFiles.map((f,i)=>`
+    <div class="file-card">
+      <div class="media">${f.type.startsWith('video/')?`<video src="${f.data}" controls></video>`:`<img src="${f.data}" alt="${esc(f.name)}">`}</div>
+      <div class="p-2"><div class="text-xs font-bold truncate">${esc(f.name)}</div><div class="text-[10px] text-gray-400">${(f.size/1024).toFixed(0)} KB</div></div>
+      <button onclick="uploadedFiles.splice(${i},1);renderFilesPreview()" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-red-500 text-white text-xs flex items-center justify-center"><i class="fas fa-times"></i></button>
+    </div>
+  `).join('');
+}
+
+async function saveReport(){
+  const code=$('reportStudent').value;
+  const s=DB.students.find(x=>x.code===code);
+  if(!s)return showToast('⚠️ اختاري طالب');
+  const motor=[...document.querySelectorAll('.skill-check[data-group=motor]:checked')].map(c=>c.value);
+  const social=[...document.querySelectorAll('.skill-check[data-group=social]:checked')].map(c=>c.value);
+  const r={
+    id:uid(),studentCode:code,studentName:s.name,date:$('reportDate').value||today(),
+    mood:$('reportMood').value,rating:+$('day_rating_value').value,
+    psychology:{wakeup:$('psych_wakeup').value,confidence:$('psych_confidence').value,teacher:$('psych_teacher').value,notes:$('psych_notes').value},
+    education:{activity:$('edu_activity').value,understanding:$('edu_understanding').value,learned:$('edu_learned').value,creative:$('edu_creative').value},
+    skills:{motor,social,new:$('skills_new').value},
+    nutrition:{breakfast:$('food_breakfast').value,lunch:$('food_lunch').value,water:$('food_water').value},
+    health:{nap:$('health_nap').value,bathroom:$('health_bathroom').value,notes:$('health_notes').value},
+    teacherMessage:$('teacher_message').value,files:uploadedFiles.map(f=>({name:f.name,type:f.type,url:f.url}))
+  };
+  DB.reports.push(r);
+  await saveDB();resetReportForm();renderReports();
+  showToast('✅ اتحفظ التقرير واترسل لولي الأمر 💌');
+}
+
+function resetReportForm(){
+  ['psych_notes','edu_activity','edu_learned','edu_creative','skills_new','health_notes','teacher_message'].forEach(i=>$(i).value='');
+  ['psych_wakeup','psych_confidence','psych_teacher','edu_understanding','food_breakfast','food_lunch','food_water','health_nap','health_bathroom'].forEach(i=>{if($(i))$(i).selectedIndex=0});
+  document.querySelectorAll('.skill-check').forEach(c=>c.checked=false);
+  setRating(5);uploadedFiles=[];$('filesWrap').classList.add('hidden-view');$('filesPreview').innerHTML='';
+  $('reportDate').value=today();
+}
+
+function renderReports(){
+  const l=[...DB.reports].sort((a,b)=>b.date.localeCompare(a.date));
+  $('reportsList').innerHTML=l.length?l.map(r=>{
+    const moodEmoji={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'}[r.mood]||'😐';
+    return `<div class="p-4 border-b" style="border-color:var(--line)">
+      <div class="flex items-center gap-3 mb-2"><div class="mood-emoji" style="font-size:2rem">${moodEmoji}</div><div><div class="font-bold">${esc(r.studentName)}</div><div class="text-xs text-gray-500">${r.date} • ⭐${r.rating}/5</div></div></div>
+      <div class="text-sm">${esc(r.teacherMessage||'')}</div>
+      ${r.files&&r.files.length?`<div class="grid grid-cols-3 gap-2 mt-2">${r.files.map(f=>f.url?`<a href="${f.url}" target="_blank" class="block"><img src="${f.url}" class="rounded-lg w-full h-20 object-cover"></a>`:'').join('')}</div>`:''}
+    </div>`;
+  }).join(''):'<p class="text-center text-gray-400 py-8">مفيش تقارير لسه</p>';
+}
+
+function renderParentReports(){
+  const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
+  const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
+  const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
+  const el=$('parentReportsList');
+  if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p></div>';return}
+  el.innerHTML=dates.map(date=>{
+    const reports=byDate[date];
+    return `<div class="card overflow-hidden fade-in">
+      <div class="report-hero"><div class="flex items-center gap-3"><div class="mood-emoji">😄</div><div><div class="text-[10px] font-bold">تقرير يوم ${date}</div><div class="text-xl font-extrabold">${esc(reports[0].studentName)}</div></div></div></div>
+      ${reports.map(r=>`<div class="p-4 border-b" style="border-color:var(--line)">
+        <div class="msg-bubble mb-2"><div class="text-sm">${esc(r.teacherMessage||'')}</div></div>
+        ${r.files&&r.files.length?`<div class="grid grid-cols-3 gap-2 mt-2">${r.files.map(f=>f.url?`<a href="${f.url}" target="_blank" class="block"><img src="${f.url}" class="rounded-lg w-full h-24 object-cover"></a>`:'').join('')}</div>`:''}
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2500)}
+
+restoreSession();
+</script>
+</body>
+</html>
