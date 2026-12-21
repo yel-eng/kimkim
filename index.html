@@ -336,7 +336,7 @@ invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{i
 salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],
 partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
 messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً',body:'النظام ممتاز 💛',date:new Date().toISOString()}],
-payments,attendance:[],actionHistory:[]};
+payments,attendance:[],actionHistory:[],dataEntrants:[]};
 }
 
 let DB=makeDB(), currentUser=null, confirmCb=null, currentStudentView=null;
@@ -471,7 +471,7 @@ function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWi
 const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
 return{inc,ex,net:inc-ex}}
 function statCard(icon,label,val,color){return `<div class="card p-4 flex items-center justify-between gap-2" style="border-right:5px solid ${color}"><div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">${label}</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:${color}">${val}</div></div><div class="stat-ico" style="background:${color}1c;color:${color}">${icon}</div></div>`}
-function getYear(){return $('financeYear')?($('financeYear').value||String(new Date().getFullYear())):String(new Date().getFullYear())}
+function getYear(){return String(new Date().getFullYear())}
 function renderFinance(){const y=getYear(),t=yearTotals(y);
 $('financeSummary').innerHTML=statCard('💵','الإيرادات',fmt(t.inc)+' ج.م','#059669')+statCard('💸','المصروفات',fmt(t.ex)+' ج.م','#dc2626')+statCard('📊','صافي الربح',fmt(t.net)+' ج.م','#4f46e5')+statCard('🤝','نصيب الشريك ÷3',fmt(Math.round(t.net/3))+' ج.م','#7c3aed');
 renderIncome();renderExpenses();renderInvoices();renderSalaries();renderPartners()}
@@ -554,7 +554,6 @@ function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirm
 $('confirmYes').addEventListener('click',()=>{closeModal('confirmModal');if(confirmCb){const f=confirmCb;confirmCb=null;f()}});
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 
-// Close suggest box on outside click
 document.addEventListener('click',e=>{if(!e.target.closest('#smartSearch')&&!e.target.closest('#suggestBox')){$('suggestBox').classList.add('hv')}});
 
 async function initAdmin(){DB=await loadDB();renderDashStats();renderInbox('inboxAdmin')}
