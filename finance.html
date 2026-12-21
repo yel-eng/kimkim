@@ -51,7 +51,6 @@ tbody tr:hover{background:#faf8ff}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .tab-btn{border:2px solid var(--line);background:#fff;color:var(--soft);font-weight:800;font-size:.8rem;padding:.55rem 1.05rem;border-radius:.9rem;cursor:pointer;transition:.2s;font-family:inherit}
 .tab-btn.active{background:linear-gradient(100deg,var(--pri),var(--vio));border-color:transparent;color:#fff}
-.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
 </style>
 </head>
@@ -60,7 +59,6 @@ tbody tr:hover{background:#faf8ff}
 <!-- LOGIN -->
 <div id="loginView" class="min-h-screen gradient-login relative flex items-center justify-center p-4 overflow-hidden">
 <div class="login-orb" style="width:220px;height:220px;background:#fbbf24;top:8%;right:12%"></div>
-<div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
 <div class="bg-white/95 backdrop-blur p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-md fade relative">
 <div class="text-center mb-5">
 <div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">💰</div>
@@ -120,16 +118,14 @@ tbody tr:hover{background:#faf8ff}
 <button onclick="openSidebar()" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg">💰 المالية الشاملة</h1>
 </div>
-<div class="flex items-center gap-1.5">
 <button onclick="logout()" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i></button>
-</div>
 </div>
 </header>
 
 <main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
 <div class="flex justify-between items-center flex-wrap gap-3 mb-4">
 <h2 class="text-xl md:text-2xl font-extrabold">💰 الإدارة المالية الشاملة</h2>
-<div class="flex items-center gap-2"><label class="lbl !mb-0">السنة:</label><select id="financeYear" class="field !w-auto font-extrabold" style="color:var(--pri)" onchange="renderFinance();initCharts()"></select></div>
+<div class="flex items-center gap-2"><label class="lbl !mb-0">السنة:</label><select id="financeYear" class="field !w-auto font-extrabold" style="color:var(--pri)" onchange="renderFinance()"></select></div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="financeSummary"></div>
 <div class="flex gap-2 overflow-x-auto pb-2">
@@ -138,30 +134,24 @@ tbody tr:hover{background:#faf8ff}
 <button onclick="showFinTab('invoices',this)" class="tab-btn fin-tab">🧾 الفواتير</button>
 <button onclick="showFinTab('salaries',this)" class="tab-btn fin-tab">👷 المرتبات</button>
 <button onclick="showFinTab('partners',this)" class="tab-btn fin-tab">🤝 الشركاء</button>
-<button onclick="showFinTab('annual',this)" class="tab-btn fin-tab">📅 التقرير السنوي</button>
 </div>
-
 <div id="fin-income" class="fin-pane card overflow-hidden">
 <div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">💵 سجل الإيرادات</h3><button onclick="openIncomeModal()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--em)"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
 <div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>المصدر</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="incomeTable"></tbody></table></div>
 </div>
-
 <div id="fin-expenses" class="fin-pane hv card overflow-hidden">
 <div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">💸 سجل المصروفات</h3><button onclick="openExpenseModal()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--red)"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
 <div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="expensesTable"></tbody></table></div>
 </div>
-
 <div id="fin-invoices" class="fin-pane hv card overflow-hidden">
 <div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">🧾 فواتير المقر</h3><button onclick="openInvoiceModal()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--sky)"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
 <div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>النوع</th><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th class="text-center">إجراءات</th></tr></thead><tbody id="invoicesTable"></tbody></table></div>
 </div>
-
 <div id="fin-salaries" class="fin-pane hv card overflow-hidden">
 <div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">👷 مرتبات الفريق</h3><button onclick="openSalaryModal()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--vio)"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
 <div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>شهرياً</th><th>سنوياً</th><th class="text-center">إجراءات</th></tr></thead><tbody id="salariesTable"></tbody></table></div>
 <div class="p-4 font-extrabold text-sm" style="background:#f5f0ff;color:var(--vio)" id="salariesTotal"></div>
 </div>
-
 <div id="fin-partners" class="fin-pane hv space-y-4">
 <div class="card p-5">
 <div class="flex justify-between items-center flex-wrap gap-2 mb-4"><h3 class="font-extrabold">🤝 قسمة الأرباح على الشركاء</h3><button onclick="openPartnersModal()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--amb)"><i class="fas fa-edit ml-1"></i>تعديل الأسماء</button></div>
@@ -172,15 +162,6 @@ tbody tr:hover{background:#faf8ff}
 <div class="bg-white rounded-lg p-3"><div class="text-xs text-gray-500">قيمة النصيب</div><div class="text-lg font-extrabold" style="color:var(--em)" id="perPartnerLabel">0</div></div>
 </div>
 </div>
-</div>
-
-<div id="fin-annual" class="fin-pane hv card p-5">
-<div class="flex justify-between items-center flex-wrap gap-2 mb-4"><h3 class="font-extrabold">📅 التقرير السنوي</h3>
-<div class="flex gap-2">
-<button onclick="copyAnnual()" class="btn px-4 py-2 rounded-xl text-sm font-bold" style="background:#eceafd;color:var(--pri)"><i class="fas fa-copy ml-1"></i>نسخ</button>
-<button onclick="exportAnnualReport()" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--em)"><i class="fas fa-download ml-1"></i>تصدير CSV</button>
-</div></div>
-<div id="annualReport"></div>
 </div>
 </main>
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة في السحابة ☁️ Firebase + Cloudinary</footer>
@@ -197,7 +178,6 @@ tbody tr:hover{background:#faf8ff}
 <div><label class="lbl">المبلغ (ج.م)</label><input type="number" id="incomeAmount" class="field"></div>
 <button onclick="saveIncome()" class="btn w-full py-3 font-extrabold text-white" style="background:var(--em)">حفظ</button></div>
 </div></div>
-
 <div id="expenseModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="expenseModalTitle">💸 مصروف</h3><button onclick="closeModal('expenseModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editExpenseId">
@@ -207,7 +187,6 @@ tbody tr:hover{background:#faf8ff}
 <div><label class="lbl">المبلغ (ج.م)</label><input type="number" id="expenseAmount" class="field"></div>
 <button onclick="saveExpense()" class="btn w-full py-3 font-extrabold text-white" style="background:var(--red)">حفظ</button></div>
 </div></div>
-
 <div id="invoiceModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="invoiceModalTitle">🧾 فاتورة</h3><button onclick="closeModal('invoiceModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editInvoiceId">
@@ -217,7 +196,6 @@ tbody tr:hover{background:#faf8ff}
 <div><label class="lbl">الحالة</label><select id="invoiceStatus" class="field"><option value="pending">غير مدفوعة ⏳</option><option value="paid">مدفوعة ✅</option></select></div>
 <button onclick="saveInvoice()" class="btn w-full py-3 font-extrabold text-white" style="background:var(--sky)">حفظ</button></div>
 </div></div>
-
 <div id="salaryModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="salaryModalTitle">👷 موظف</h3><button onclick="closeModal('salaryModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editSalaryId">
@@ -226,7 +204,6 @@ tbody tr:hover{background:#faf8ff}
 <div><label class="lbl">الراتب الشهري (ج.م)</label><input type="number" id="salaryAmount" class="field"></div>
 <button onclick="saveSalary()" class="btn w-full py-3 font-extrabold text-white" style="background:var(--vio)">حفظ</button></div>
 </div></div>
-
 <div id="partnersModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">🤝 أسماء الشركاء</h3><button onclick="closeModal('partnersModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3">
@@ -236,7 +213,6 @@ tbody tr:hover{background:#faf8ff}
 <p class="text-xs text-gray-400">القسمة بالتساوي 33.33% لكل شريك</p>
 <button onclick="savePartners()" class="btn w-full py-3 font-extrabold text-white" style="background:var(--amb)">حفظ</button></div>
 </div></div>
-
 <div id="toast" class="toast"></div>
 
 <script>
@@ -250,145 +226,73 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const today=()=>new Date().toISOString().slice(0,10);
 const thisMonth=()=>today().slice(0,7);
 const shiftMonths=n=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
-
-function makeDB(){
-const cm=thisMonth();
-const students=[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}];
+function makeDB(){const cm=thisMonth();
 const expenses=[],income=[];
-for(let i=5;i>=0;i--){const m=shiftMonths(-i);
-expenses.push({id:uid()+i,date:m+'-01',desc:'إيجار المقر — '+m,category:'إيجار',amount:3000});
-expenses.push({id:uid()+i+50,date:m+'-06',desc:'خامات وأنشطة الشهر',category:'مواد تعليمية',amount:700+i*60});
-income.push({id:uid()+i+130,date:m+'-03',desc:'اشتراكات '+m,source:'اشتراكات شهرية',amount:41000+i*900});}
-return {
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
-students,reports:[],monthlyAssessments:{},assessments:{},expenses,income,
-invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'}],
-salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],
-partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
-messages:[],payments:[],attendance:[],actionHistory:[]};
-}
-
+for(let i=5;i>=0;i--){const m=shiftMonths(-i);expenses.push({id:uid()+i,date:m+'-01',desc:'إيجار المقر — '+m,category:'إيجار',amount:3000});expenses.push({id:uid()+i+50,date:m+'-06',desc:'خامات وأنشطة الشهر',category:'مواد تعليمية',amount:700+i*60});income.push({id:uid()+i+130,date:m+'-03',desc:'اشتراكات '+m,source:'اشتراكات شهرية',amount:41000+i*900});}
+return{users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],students:[],reports:[],monthlyAssessments:{},assessments:{},expenses,income,invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'}],salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],messages:[],payments:[],attendance:[],actionHistory:[]}}
 let DB=makeDB(), currentUser=null;
-
-async function loadDB(){
-if(window.KIMKIM){
-const fbData=await window.KIMKIM.loadFromFirestore();
-if(fbData&&fbData.students){
-const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;
-}}
-const raw=Safe.get(DB_KEY);
-if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}
-return makeDB();
-}
-
-async function saveDB(){
-try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ Synced')});
-}
-
-async function doLogin(){
-const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+async function loadDB(){if(window.KIMKIM){const fbData=await window.KIMKIM.loadFromFirestore();
+if(fbData&&fbData.students){const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;}}
+const raw=Safe.get(DB_KEY);if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}return makeDB();}
+async function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ Synced')});}
+async function doLogin(){const id=$('loginId').value.trim(),pw=$('loginPassword').value;
 const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hv')};
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-if(window.fbAuth&&id.includes('@')){
-try{await window.fbAuth.signInWithEmailAndPassword(id,pw);const uDoc=await window.fbDb.collection('users').doc(id).get();
+if(window.fbAuth&&id.includes('@')){try{await window.fbAuth.signInWithEmailAndPassword(id,pw);const uDoc=await window.fbDb.collection('users').doc(id).get();
 if(uDoc.exists){const u=uDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);return}}catch(e){console.log('Firebase auth failed')}}
-let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
-if(!u)return fail('❌ بيانات غير صحيحة');
-currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);
-}
-
-function enterSystem(u){
-$('loginView').classList.add('hv');$('mainView').classList.remove('hv');
-$('staffName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
-initFinance();
-}
-
+let u=DB.users.find(x=>x.loginId===id&&x.password===pw);if(!u)return fail('❌ بيانات غير صحيحة');
+currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);}
+function enterSystem(u){$('loginView').classList.add('hv');$('mainView').classList.remove('hv');
+$('staffName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';initFinance()}
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.del(SES_KEY);location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-
 function showFinTab(t,btn){document.querySelectorAll('.fin-pane').forEach(p=>p.classList.add('hv'));$('fin-'+t).classList.remove('hv');document.querySelectorAll('.fin-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-
-function statCard(icon,label,val,color){return `<div class="card p-4 flex items-center justify-between gap-2" style="border-right:5px solid ${color}">
-<div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">${label}</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:${color}">${val}</div></div>
-<div class="stat-ico" style="background:${color}1c;color:${color}">${icon}</div></div>`}
-
-function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
-const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);
-return{inc,ex,net:inc-ex}}
-
+function statCard(icon,label,val,color){return `<div class="card p-4 flex items-center justify-between gap-2" style="border-right:5px solid ${color}"><div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">${label}</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:${color}">${val}</div></div><div class="stat-ico" style="background:${color}1c;color:${color}">${icon}</div></div>`}
+function yearTotals(y){y=String(y);const inc=DB.income.filter(i=>i.date.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);const ex=DB.expenses.filter(e=>e.date.startsWith(y)).reduce((s,e)=>s+ +e.amount,0)+DB.invoices.filter(i=>i.month.startsWith(y)).reduce((s,i)=>s+ +i.amount,0);return{inc,ex,net:inc-ex}}
 function getYear(){return $('financeYear').value||String(new Date().getFullYear())}
-
-async function renderFinance(){
-const y=getYear(),t=yearTotals(y);
+function renderFinance(){const y=getYear(),t=yearTotals(y);
 $('financeSummary').innerHTML=statCard('💵','الإيرادات',fmt(t.inc)+' ج.م','#059669')+statCard('💸','المصروفات',fmt(t.ex)+' ج.م','#dc2626')+statCard('📊','صافي الربح',fmt(t.net)+' ج.م','#4f46e5')+statCard('🤝','نصيب الشريك ÷3',fmt(Math.round(t.net/3))+' ج.م','#7c3aed');
-renderIncome();renderExpenses();renderInvoices();renderSalaries();renderPartners();renderAnnual(y);
-}
-
+renderIncome();renderExpenses();renderInvoices();renderSalaries();renderPartners()}
 const rowBtns=(e,d)=>`<button onclick="${e}" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985"><i class="fas fa-edit"></i></button> <button onclick="${d}" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button>`;
-
 function renderIncome(){const y=getYear(),l=DB.income.filter(i=>i.date.startsWith(y));
 $('incomeTable').innerHTML=l.length?l.map(i=>`<tr><td>${i.date}</td><td class="font-bold">${esc(i.desc)}</td><td><span class="chip" style="background:#dcfce7;color:#166534">${esc(i.source)}</span></td><td class="font-extrabold" style="color:var(--em)">${fmt(i.amount)}</td><td class="text-center">${rowBtns(`editIncome(${i.id})`,`delIncome(${i.id})`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش إيرادات</td></tr>'}
-
 function renderExpenses(){const y=getYear(),l=DB.expenses.filter(e=>e.date.startsWith(y));
 $('expensesTable').innerHTML=l.length?l.map(e=>`<tr><td>${e.date}</td><td class="font-bold">${esc(e.desc)}</td><td><span class="chip" style="background:#fee2e2;color:#991b1b">${esc(e.category)}</span></td><td class="font-extrabold" style="color:var(--red)">${fmt(e.amount)}</td><td class="text-center">${rowBtns(`editExpense(${e.id})`,`delExpense(${e.id})`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش مصروفات</td></tr>'}
-
 function renderInvoices(){const y=getYear(),l=DB.invoices.filter(i=>i.month.startsWith(y));
 $('invoicesTable').innerHTML=l.length?l.map(i=>`<tr><td class="font-bold">${esc(i.type)}</td><td>${i.month}</td><td class="font-extrabold">${fmt(i.amount)}</td><td>${i.status==='paid'?'<span class="chip" style="background:#dcfce7;color:#166534">مدفوعة ✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">معلّقة ⏳</span>'}</td><td class="text-center">${rowBtns(`editInvoice(${i.id})`,`delInvoice(${i.id})`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش فواتير</td></tr>'}
-
 function renderSalaries(){$('salariesTable').innerHTML=DB.salaries.length?DB.salaries.map(s=>`<tr><td class="font-bold">${esc(s.name)}</td><td>${esc(s.role)}</td><td class="font-extrabold" style="color:var(--vio)">${fmt(s.amount)}</td><td class="text-gray-500">${fmt(s.amount*12)}</td><td class="text-center">${rowBtns(`editSalary(${s.id})`,`delSalary(${s.id})`)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش مرتبات</td></tr>';
 const m=DB.salaries.reduce((s,x)=>s+ +x.amount,0);$('salariesTotal').innerHTML=`الإجمالي: شهرياً ${fmt(m)} ج.م • سنوياً ${fmt(m*12)} ج.م`}
-
 function renderPartners(){const y=getYear(),t=yearTotals(y),per=Math.round(t.net/3);$('netProfitLabel').textContent=fmt(t.net)+' ج.م';$('perPartnerLabel').textContent=fmt(per)+' ج.م';
 const g=[['#4f46e5','#7c3aed'],['#db2777','#f472b6'],['#b45309','#f59e0b']];
 $('partnersCards').innerHTML=DB.partners.map((p,i)=>`<div class="rounded-2xl p-5 text-white" style="background:linear-gradient(150deg,${g[i][0]},${g[i][1]})"><div class="flex justify-between items-center mb-2"><div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">👤</div><span class="bg-white/25 text-xs font-extrabold px-2 py-1 rounded-lg">33.33%</span></div><div class="font-extrabold text-lg">${esc(p)}</div><div class="text-2xl font-extrabold mt-1">${fmt(per)} <span class="text-sm">ج.م</span></div></div>`).join('')}
-
-const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function annualRows(y){return MONTHS.map((m,i)=>{const mm=String(i+1).padStart(2,'0');
-const inc=DB.income.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0);
-const ex=DB.expenses.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0)+DB.invoices.filter(x=>x.month===y+'-'+mm).reduce((s,x)=>s+ +x.amount,0);
-return{m,inc,ex,net:inc-ex}})}
-
-function renderAnnual(y){const rows=annualRows(y);const ti=rows.reduce((s,r)=>s+r.inc,0),te=rows.reduce((s,r)=>s+r.ex,0),net=ti-te;
-$('annualReport').innerHTML=`<div class="tbl-wrap"><table class="min-w-[560px]"><thead style="background:linear-gradient(100deg,var(--primary),var(--violet))"><tr>${['الشهر','الإيرادات','المصروفات','الصافي','نصيب الشريك'].map(h=>`<th style="background:transparent;color:#fff">${h}</th>`).join('')}</tr></thead>
-<tbody>${rows.map(r=>`<tr ${r.net<0?'style="background:#fff1f2"':''}><td class="font-bold">${r.m}</td><td style="color:var(--em)">${fmt(r.inc)}</td><td style="color:var(--red)">${fmt(r.ex)}</td><td class="font-extrabold" style="color:${r.net>=0?'var(--pri)':'var(--red)'}">${fmt(r.net)}</td><td class="text-xs" style="color:var(--vio)">${fmt(Math.round(r.net/3))}</td></tr>`).join('')}</tbody>
-<tfoot><tr style="background:#eef2ff"><td class="font-extrabold">إجمالي ${y}</td><td class="font-extrabold" style="color:var(--em)">${fmt(ti)}</td><td class="font-extrabold" style="color:var(--red)">${fmt(te)}</td><td class="font-extrabold" style="color:var(--pri)">${fmt(net)}</td><td class="font-extrabold" style="color:var(--vio)">${fmt(Math.round(net/3))}</td></tr></tfoot></table></div>`}
-
-function annualCSV(){const y=getYear();let c='\uFEFFالتقرير السنوي '+y+'\nالشهر,الإيرادات,المصروفات,الصافي,نصيب الشريك\n';annualRows(y).forEach(r=>c+=`${r.m},${r.inc},${r.ex},${r.net},${Math.round(r.net/3)}\n`);return c}
-function exportAnnualReport(){const c=annualCSV();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv;charset=utf-8'}));a.download='KIMKIM_Annual_'+getYear()+'.csv';document.body.appendChild(a);a.click();a.remove();showToast('✅ اتصدّر التقرير')}
-function copyAnnual(){const c=annualCSV();navigator.clipboard.writeText(c).then(()=>showToast('📋 اتنسخ التقرير'))}
-
 function openIncomeModal(){$('incomeModalTitle').textContent='💵 إضافة إيراد';$('editIncomeId').value='';$('incomeDate').value=today();$('incomeDesc').value='';$('incomeAmount').value='';openModal('incomeModal')}
 function editIncome(id){const i=DB.income.find(x=>x.id===id);if(!i)return;$('incomeModalTitle').textContent='✏️ تعديل';$('editIncomeId').value=id;$('incomeDate').value=i.date;$('incomeDesc').value=i.desc;$('incomeSource').value=i.source;$('incomeAmount').value=i.amount;openModal('incomeModal')}
 async function saveIncome(){const desc=$('incomeDesc').value.trim(),amount=+$('incomeAmount').value,date=$('incomeDate').value,src=$('incomeSource').value,eid=$('editIncomeId').value;
 if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');
 if(eid){const i=DB.income.find(x=>x.id==eid);Object.assign(i,{desc,amount,date,source:src});showToast('✅ اتعدل')}
 else{DB.income.push({id:uid(),date,desc,source:src,amount});showToast('✅ اتسجل')}
-await saveDB();closeModal('incomeModal');renderFinance();initCharts()}
-async function delIncome(id){if(!confirm('حذف الإيراد؟'))return;DB.income=DB.income.filter(x=>x.id!==id);await saveDB();renderFinance();initCharts();showToast('🗑️ اتحذف')}
-
+await saveDB();closeModal('incomeModal');renderFinance()}
+async function delIncome(id){if(!confirm('حذف الإيراد؟'))return;DB.income=DB.income.filter(x=>x.id!==id);await saveDB();renderFinance();showToast('🗑️ اتحذف')}
 function openExpenseModal(){$('expenseModalTitle').textContent='💸 إضافة مصروف';$('editExpenseId').value='';$('expenseDate').value=today();$('expenseDesc').value='';$('expenseAmount').value='';openModal('expenseModal')}
 function editExpense(id){const e=DB.expenses.find(x=>x.id===id);if(!e)return;$('expenseModalTitle').textContent='✏️ تعديل';$('editExpenseId').value=id;$('expenseDate').value=e.date;$('expenseDesc').value=e.desc;$('expenseCategory').value=e.category;$('expenseAmount').value=e.amount;openModal('expenseModal')}
 async function saveExpense(){const desc=$('expenseDesc').value.trim(),amount=+$('expenseAmount').value,date=$('expenseDate').value,cat=$('expenseCategory').value,eid=$('editExpenseId').value;
 if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');
 if(eid){const e=DB.expenses.find(x=>x.id==eid);Object.assign(e,{desc,amount,date,category:cat});showToast('✅ اتعدل')}
 else{DB.expenses.push({id:uid(),date,desc,category:cat,amount});showToast('✅ اتسجل')}
-await saveDB();closeModal('expenseModal');renderFinance();initCharts()}
-async function delExpense(id){if(!confirm('حذف المصروف؟'))return;DB.expenses=DB.expenses.filter(x=>x.id!==id);await saveDB();renderFinance();initCharts();showToast('🗑️ اتحذف')}
-
+await saveDB();closeModal('expenseModal');renderFinance()}
+async function delExpense(id){if(!confirm('حذف المصروف؟'))return;DB.expenses=DB.expenses.filter(x=>x.id!==id);await saveDB();renderFinance();showToast('🗑️ اتحذف')}
 function openInvoiceModal(){$('invoiceModalTitle').textContent='🧾 إضافة فاتورة';$('editInvoiceId').value='';$('invoiceMonth').value=thisMonth();$('invoiceAmount').value='';openModal('invoiceModal')}
 function editInvoice(id){const i=DB.invoices.find(x=>x.id===id);if(!i)return;$('invoiceModalTitle').textContent='✏️ تعديل';$('editInvoiceId').value=id;$('invoiceType').value=i.type;$('invoiceMonth').value=i.month;$('invoiceAmount').value=i.amount;$('invoiceStatus').value=i.status;openModal('invoiceModal')}
 async function saveInvoice(){const month=$('invoiceMonth').value,amount=+$('invoiceAmount').value,type=$('invoiceType').value,status=$('invoiceStatus').value,eid=$('editInvoiceId').value;
 if(!month||!amount)return showToast('⚠️ كمّلي الحقول');
 if(eid){const i=DB.invoices.find(x=>x.id==eid);Object.assign(i,{month,amount,type,status});showToast('✅ اتعدل')}
 else{DB.invoices.push({id:uid(),type,month,amount,status});showToast('✅ اتسجل')}
-await saveDB();closeModal('invoiceModal');renderFinance();initCharts()}
-async function delInvoice(id){if(!confirm('حذف الفاتورة؟'))return;DB.invoices=DB.invoices.filter(x=>x.id!==id);await saveDB();renderFinance();initCharts();showToast('🗑️ اتحذف')}
-
+await saveDB();closeModal('invoiceModal');renderFinance()}
+async function delInvoice(id){if(!confirm('حذف الفاتورة؟'))return;DB.invoices=DB.invoices.filter(x=>x.id!==id);await saveDB();renderFinance();showToast('🗑️ اتحذف')}
 function openSalaryModal(){$('salaryModalTitle').textContent='👷 إضافة موظف';$('editSalaryId').value='';['salaryName','salaryRole','salaryAmount'].forEach(i=>$(i).value='');openModal('salaryModal')}
 function editSalary(id){const s=DB.salaries.find(x=>x.id===id);if(!s)return;$('salaryModalTitle').textContent='✏️ تعديل';$('editSalaryId').value=id;$('salaryName').value=s.name;$('salaryRole').value=s.role;$('salaryAmount').value=s.amount;openModal('salaryModal')}
 async function saveSalary(){const name=$('salaryName').value.trim(),role=$('salaryRole').value.trim(),amount=+$('salaryAmount').value,eid=$('editSalaryId').value;
@@ -397,44 +301,17 @@ if(eid){const s=DB.salaries.find(x=>x.id==eid);Object.assign(s,{name,role,amount
 else{DB.salaries.push({id:uid(),name,role,amount});showToast('✅ اتضاف')}
 await saveDB();closeModal('salaryModal');renderFinance()}
 async function delSalary(id){if(!confirm('حذف الموظف؟'))return;DB.salaries=DB.salaries.filter(x=>x.id!==id);await saveDB();renderFinance();showToast('🗑️ اتحذف')}
-
 function openPartnersModal(){[1,2,3].forEach(i=>$('partner'+i+'Name').value=DB.partners[i-1]||'');openModal('partnersModal')}
 async function savePartners(){DB.partners=[1,2,3].map(i=>$('partner'+i+'Name').value.trim()||DB.partners[i-1]);await saveDB();closeModal('partnersModal');renderPartners();showToast('✅ اتحفظ')}
-
 function populateYears(){const s=$('financeYear'),cur=new Date().getFullYear(),ys=new Set([cur-1,cur,cur+1]);
 DB.expenses.forEach(e=>ys.add(+e.date.slice(0,4)));DB.income.forEach(i=>ys.add(+i.date.slice(0,4)));DB.invoices.forEach(i=>ys.add(+i.month.slice(0,4)));
 s.innerHTML=[...ys].sort((a,b)=>b-a).map(y=>`<option ${y==cur?'selected':''}>${y}</option>`).join('')}
-
-let rc=null,ec=null;
-function initCharts(){
-const y=getYear();
-const L=['ينا','فبر','مار','أبر','ماي','يون','يول','أغس','سبت','أكت','نوف','ديس'],inc=[],ex=[];
-L.forEach((_,i)=>{const mm=String(i+1).padStart(2,'0');inc.push(DB.income.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0));
-ex.push(DB.expenses.filter(x=>x.date.startsWith(y+'-'+mm)).reduce((s,x)=>s+ +x.amount,0)+DB.invoices.filter(x=>x.month===y+'-'+mm).reduce((s,x)=>s+ +x.amount,0))});
-if(rc)rc.destroy();if(ec)ec.destroy();
-const font={family:'Cairo',weight:'700'};
-rc=new Chart($('revenueChart'),{type:'line',data:{labels:L,datasets:[
-{label:'الإيرادات',data:inc,borderColor:'#059669',backgroundColor:'rgba(5,150,105,.14)',fill:true,tension:.4,borderWidth:3},
-{label:'المصروفات',data:ex,borderColor:'#db2777',backgroundColor:'rgba(219,39,119,.12)',fill:true,tension:.4,borderWidth:3,borderDash:[6,3]}]},
-options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font}}},scales:{x:{ticks:{font}},y:{ticks:{font,callback:v=>fmt(v)}}}}});
-const cats={};DB.expenses.filter(e=>e.date.startsWith(y)).forEach(e=>cats[e.category]=(cats[e.category]||0)+ +e.amount);
-const keys=Object.keys(cats);
-ec=new Chart($('expenseChart'),{type:'doughnut',data:{labels:keys.length?keys:['لا بيانات'],datasets:[{data:keys.length?Object.values(cats):[1],backgroundColor:keys.length?['#4f46e5','#db2777','#f59e0b','#059669','#0284c7']:['#e6e3f5'],borderColor:'#fff',borderWidth:3}]},
-options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:10}}}}}});
-}
-
 function openModal(id){$(id).classList.remove('hv')}
 function closeModal(id){$(id).classList.add('hv')}
 document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)})});
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
-
-async function initFinance(){DB=await loadDB();populateYears();renderFinance();initCharts()}
-
-async function restoreSession(){
-DB=await loadDB();
-const raw=Safe.get(SES_KEY);if(!raw)return;
-try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}catch(e){}
-}
+async function initFinance(){DB=await loadDB();populateYears();renderFinance()}
+async function restoreSession(){DB=await loadDB();const raw=Safe.get(SES_KEY);if(!raw)return;try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}catch(e){}}
 restoreSession();
 </script>
 </body>
