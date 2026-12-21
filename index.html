@@ -100,9 +100,9 @@ tbody tr:hover{background:#faf8ff}
 </div>
 <nav class="p-3 space-y-1 flex-1">
 <div class="side-section">الرئيسية</div>
-<a href="index.html" class="side-link active" data-nav="dashboard"><i class="fas fa-chart-line w-5 text-center"></i> لوحة المعلومات</a>
-<a href="index.html#finance" class="side-link" data-nav="finance"><i class="fas fa-coins w-5 text-center"></i> المالية</a>
-<a href="index.html#parents" class="side-link" data-nav="parents"><i class="fas fa-users w-5 text-center"></i> أولياء الأمور</a>
+<a href="#" class="side-link active" data-nav="dashboard" onclick="navigateTo('dashboard');return false"><i class="fas fa-chart-line w-5 text-center"></i> لوحة المعلومات</a>
+<a href="#" class="side-link" data-nav="finance" onclick="navigateTo('finance');return false"><i class="fas fa-coins w-5 text-center"></i> المالية</a>
+<a href="#" class="side-link" data-nav="parents" onclick="navigateTo('parents');return false"><i class="fas fa-users w-5 text-center"></i> أولياء الأمور</a>
 <div class="side-section">التقييمات</div>
 <a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>
 <a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>
@@ -360,15 +360,20 @@ if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId
 if(!u)return fail('❌ بيانات غير صحيحة');
 currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);}
 
+// ===== الدالة المعدّلة لقراءة الـ hash =====
 function enterSystem(u){
 $('loginView').classList.add('hv');
 if(u.role==='parent'){window.location.href='parents.html';return}
 $('adminView').classList.remove('hv');
-$('adminName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
+$('adminName').textContent=u.name;
+$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
 initAdmin();
 const hash=window.location.hash.replace('#','');
-if(hash&&['dashboard','finance','parents'].includes(hash)){showTab(hash);return}
-showTab('dashboard');
+if(hash&&['dashboard','finance','parents'].includes(hash)){
+navigateTo(hash);
+}else{
+navigateTo('dashboard');
+}
 }
 
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.del(SES_KEY);location.reload()}
@@ -378,10 +383,18 @@ function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdro
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
 
-function showTab(tab){
-document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hv'));$('tab-'+tab).classList.remove('hv');
+// ===== دالة التنقل الجديدة =====
+function navigateTo(tab){
+history.replaceState(null, '', 'index.html#'+tab);
 document.querySelectorAll('[data-nav]').forEach(b=>b.classList.remove('active'));
-const navBtn=document.querySelector(`[data-nav="${tab}"]`);if(navBtn)navBtn.classList.add('active');
+const navBtn=document.querySelector(`[data-nav="${tab}"]`);
+if(navBtn)navBtn.classList.add('active');
+showTab(tab);
+}
+
+function showTab(tab){
+document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hv'));
+$('tab-'+tab).classList.remove('hv');
 const titles={dashboard:'📊 لوحة المعلومات',finance:'💰 المالية',parents:'👨‍👩‍👧 أولياء الأمور'};
 $('pageTitle').textContent=titles[tab]||'';
 if(innerWidth<1024)closeSidebar();
@@ -445,7 +458,7 @@ ${a.data.final.mastered?`<div class="rounded-lg p-2" style="background:#dcfce7">
 ${a.data.final.needtrain?`<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 يحتاج تدريب:</b> ${esc(a.data.final.needtrain)}</div>`:''}
 ${a.data.final.recommend?`<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> ${esc(a.data.final.recommend)}</div>`:''}
 </div>`:'<p class="text-sm text-gray-400">لا يوجد ملخص نهائي</p>'}
-</div>`).join('');
+</div>`}).join('');
 }
 
 if(type==='financial'){
