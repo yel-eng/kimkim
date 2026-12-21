@@ -3,197 +3,241 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KIM KIM — إدارة أولياء الأمور</title>
+<title>KIM KIM — بوابة ولي الأمر</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="kimkim-config.js"></script>
 <style>
-:root{--ink:#241b4d;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--bg:#f3f2fb;--line:#e6e3f5}
+:root{--ink:#241b4d;--soft:#5b5480;--pri:#4f46e5;--vio:#7c3aed;--mag:#db2777;--amb:#f59e0b;--em:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
 *{font-family:'Cairo',sans-serif;box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink)}
-.hidden-view{display:none!important}
-.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none}
-.field:focus{border-color:var(--violet)}
-.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-bottom:.35rem}
-.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
-.btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff}
-.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem}
-.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff;padding:1rem;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(--ink)}
+.hv{display:none!important}
+.fade{animation:fu .4s ease both}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.btn{transition:.15s;cursor:pointer;border:none;font-family:inherit;padding:.6rem 1rem;border-radius:.8rem;font-weight:800;font-size:.85rem;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.btn:active{transform:scale(.96)}
+.bp{background:linear-gradient(100deg,var(--pri),var(--vio) 60%,var(--mag));color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.3)}
+.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-size:15px;font-family:inherit}
+.field:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--soft);margin-bottom:.3rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.tab-btn{border:2px solid var(--line);background:#fff;color:var(--soft);font-weight:800;font-size:.8rem;padding:.55rem 1.05rem;border-radius:.9rem;cursor:pointer;transition:.2s;font-family:inherit}
+.tab-btn.active{background:linear-gradient(100deg,var(--em),#0d9488);border-color:transparent;color:#fff}
+.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
+.msg-bubble{position:relative;background:linear-gradient(120deg,#eef2ff,#fce7f3);border:1px solid #e0d7fb;border-radius:1.1rem;padding:1rem 1.2rem}
+.progress-bar{height:10px;border-radius:99px;background:#eceafd;overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;border-radius:99px;transition:width .5s}
+.pay-chip{display:inline-flex;padding:.3rem .8rem;border-radius:99px;font-size:.72rem;font-weight:800;border:1.5px solid}
+.pc-paid{background:#dcfce7;color:#166534;border-color:#86efac}.pc-partial{background:#fef3c7;color:#92400e;border-color:#fcd34d}.pc-unpaid{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
 </style>
 </head>
 <body>
 
-<div id="loginView" class="min-h-screen flex items-center justify-center p-4" style="background:linear-gradient(130deg,#312e81,#6d28d9 40%,#be185d 80%)">
-<div class="bg-white p-6 rounded-3xl shadow-2xl w-full max-w-md">
+<!-- LOGIN -->
+<div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+<div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade">
 <div class="text-center mb-5">
-<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--primary),var(--magenta))">👨‍👩‍👧</div>
-<h1 class="text-xl font-extrabold">KIM KIM — إدارة أولياء الأمور</h1>
-<p class="text-gray-500 text-sm mt-2">إضافة وتعديل حسابات أولياء الأمور</p>
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--em),#0d9488)">👶</div>
+<h1 class="text-xl font-extrabold" style="background:linear-gradient(90deg,var(--em),#0d9488);-webkit-background-clip:text;color:transparent">بوابة ولي الأمر</h1>
+<div class="brand-badge mt-1">KIM KIM Academy</div>
+<p class="text-gray-500 text-sm mt-2">تابعي طفلك يومياً</p>
 </div>
 <div class="space-y-3">
-<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="field" placeholder="admin1@kimkim.com"></div>
+<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="1001"></div>
 <div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
-<div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
-<button onclick="doLogin()" class="btn btn-primary w-full p-4 rounded-xl font-extrabold">دخول</button>
+<div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
+<button onclick="doLogin()" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
+</div>
+<div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#ecfdf5,#d1fae5);border:2px solid #a7f3d0">
+<div class="font-extrabold text-sm" style="color:var(--em)">🔑 بيانات تجريبية</div>
+<div class="bg-white p-2 rounded-lg">👨‍👩‍👧 <span class="font-mono">1001 / 123456</span> (سارة أحمد)</div>
+<div class="bg-white p-2 rounded-lg">👨‍👩‍👧 <span class="font-mono">1002 / 123456</span> (عمر خالد)</div>
 </div>
 </div>
 </div>
 
-<div id="parentsView" class="hidden-view min-h-screen">
-<div class="topbar">
-<div class="max-w-5xl mx-auto flex justify-between items-center">
-<div class="flex items-center gap-2">
-<button onclick="goBack()" class="btn px-3 py-2 rounded-xl text-xs font-bold text-white" style="background:rgba(255,255,255,.2)"><i class="fas fa-arrow-right ml-1"></i> رجوع</button>
-<span class="text-xl">👨‍👩‍👧</span>
-<div>
-<div class="font-extrabold">KIM KIM — إدارة أولياء الأمور</div>
-<div class="text-[10px] text-indigo-200" id="staffName">—</div>
+<!-- PARENT VIEW -->
+<div id="parentView" class="hv min-h-screen flex flex-col">
+<nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
+<div class="max-w-4xl mx-auto flex justify-between items-center p-4">
+<div class="flex items-center gap-3"><span class="text-2xl">👶</span><div><div class="font-extrabold">بوابة ولي الأمر</div><div class="text-[11px] text-emerald-100">KIM KIM Academy</div></div></div>
+<div class="flex items-center gap-2"><span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName"></span><button onclick="logout()" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626"><i class="fas fa-sign-out-alt"></i></button></div>
 </div>
+</nav>
+<div class="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full space-y-5">
+<div class="card p-5 flex items-center gap-4 flex-wrap fade">
+<div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#34d399,#0d9488)">🧒</div>
+<div class="flex-1 min-w-0"><h2 class="text-lg md:text-xl font-extrabold truncate" id="childName">—</h2><p class="text-gray-500 text-sm">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p></div>
+<div class="text-left"><div class="text-[11px] text-gray-400 font-bold">حضور هذا الشهر</div><div class="font-extrabold text-lg" style="color:var(--em)" id="childAtt">—</div></div>
 </div>
-<button onclick="logout()" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+<div class="flex gap-2 overflow-x-auto pb-1">
+<button onclick="showParentTab('reports',this)" class="tab-btn active p-tab">📸 تقارير اليوم</button>
+<button onclick="showParentTab('assessments',this)" class="tab-btn p-tab">📋 التقييمات</button>
+<button onclick="showParentTab('payments',this)" class="tab-btn p-tab">💳 المدفوعات</button>
+<button onclick="showParentTab('contact',this)" class="tab-btn p-tab">💬 تواصلي معنا</button>
 </div>
-</div>
-<div class="max-w-5xl mx-auto p-4 space-y-4">
-<div class="card">
-<div class="flex justify-between items-center mb-3">
-<h3 class="font-extrabold">👨‍👩‍👧 حسابات أولياء الأمور</h3>
-<button onclick="openAddParent()" class="btn btn-primary px-4 py-2 rounded-xl text-sm font-bold"><i class="fas fa-plus ml-1"></i> إضافة ولي أمر</button>
-</div>
-<div id="parentsList" class="space-y-2"></div>
+<div id="parent-reports" class="parent-tab"><div id="parentReportsList" class="space-y-4"></div></div>
+<div id="parent-assessments" class="parent-tab hv"><div id="parentAssessmentsList" class="space-y-4"></div></div>
+<div id="parent-payments" class="parent-tab hv"><div class="card p-5" style="border-right:5px solid var(--em)"><h3 class="font-extrabold text-lg mb-4" style="color:var(--em)">💳 حالة الاشتراك والدفعات</h3><div id="parentPaymentInfo" class="space-y-4"></div></div></div>
+<div id="parent-contact" class="parent-tab hv card p-5">
+<h3 class="font-extrabold mb-4" style="color:var(--em)">💬 رسالة للإدارة والمعلمة</h3>
+<div class="space-y-3"><input id="msgSubject" class="field" placeholder="الموضوع"><textarea id="msgBody" rows="4" class="field" placeholder="اكتبي رسالتك..."></textarea>
+<button onclick="sendParentMessage()" class="btn text-white px-6 py-2.5 rounded-xl font-bold" style="background:var(--em)"><i class="fas fa-paper-plane ml-1"></i> إرسال</button></div>
+<div class="mt-5"><h4 class="font-extrabold text-sm mb-2 text-gray-500">رسائلك السابقة</h4><div id="parentMsgs" class="space-y-2"></div></div>
 </div>
 </div>
 </div>
 
-<div id="addParentModal" class="hidden-view fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-<div class="bg-white rounded-2xl p-6 w-full max-w-md">
-<div class="flex justify-between items-center mb-4">
-<h3 class="font-extrabold text-lg">➕ إضافة ولي أمر</h3>
-<button onclick="closeModal('addParentModal')" class="btn text-gray-400"><i class="fas fa-times text-xl"></i></button>
-</div>
-<div class="space-y-3">
-<div><label class="lbl">اختر الطالب</label><select id="parentStudent" class="field"></select></div>
-<div><label class="lbl">رقم الدخول</label><input id="parentCode" class="field" readonly style="background:#f0f0ff"></div>
-<div><label class="lbl">كلمة المرور</label><input id="parentPassword" class="field" type="text" value="123456"></div>
-<button onclick="saveParent()" class="btn btn-primary w-full py-3 rounded-xl font-extrabold">حفظ</button>
-</div>
-</div>
-</div>
+<div id="toast" class="toast"></div>
 
 <script>
 const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
-const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000'}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}try{document.cookie=k+'=;path=/;max-age=0'}catch(e){}}};
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ar-EG');
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
-
-async function loadDB(){
-  if(window.KIMKIM){
-    const fbData=await window.KIMKIM.loadFromFirestore();
-    if(fbData&&fbData.students){
-      const d=makeDB();
-      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
-      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-      return d;
-    }
-  }
-  const raw=Safe.get(DB_KEY);
-  if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}
-  return makeDB();
-}
-
-let DB=makeDB();
-let currentUser=null;
+const today=()=>new Date().toISOString().slice(0,10);
+const thisMonth=()=>today().slice(0,7);
 
 function makeDB(){
-return{
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'654321',role:'employee',name:'الموظف',type:'employee'}],
-students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550}],
-reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
+const cm=thisMonth();
+return {
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
+reports:[{id:uid(),studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'happy',rating:5,psychology:{notes:'سألت عن ماما مرة واحدة 💛'},education:{activity:'حرف الألف',learned:'كتبت حرف الألف 5 مرات'},skills:{new:'مسك القلم'},teacherMessage:'سارة كانت نجمة الفصل النهارده! 💕',files:[]}],
+monthlyAssessments:{},assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],
+messages:[],
+payments:[{id:uid()+10,studentCode:'1001',month:cm,required:500,paid:200,status:'partial',transactions:[{amount:200,method:'فودافون كاش',date:today(),notes:'دفعة أولى'}]}],
+attendance:[{id:uid()+20,studentCode:'1001',date:today(),status:'present',notes:''}],
+actionHistory:[]};
+}
+
+let DB=makeDB(), currentUser=null;
+
+async function loadDB(){
+if(window.KIMKIM){
+const fbData=await window.KIMKIM.loadFromFirestore();
+if(fbData&&fbData.students){
+const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
+try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;
 }}
-
-async function doLogin(){
-  const id=$('loginId').value.trim(),pw=$('loginPassword').value;
-  const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hidden-view')};
-  if(!id)return fail('⚠️ أدخلي البريد');
-  if(!pw)return fail('⚠️ أدخلي كلمة المرور');
-  
-  let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
-  if(!u)return fail('❌ بيانات غير صحيحة');
-  if(u.role!=='admin')return fail('⛔ هذه الصفحة للمدير فقط');
-  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);
-}
-
-function enterSystem(u){
-  $('loginView').classList.add('hidden-view');
-  $('parentsView').classList.remove('hidden-view');
-  $('staffName').textContent=u.name;
-  populateParentStudents();
-  renderParents();
-}
-
-function goBack(){window.location.href='index.html'}
-function logout(){currentUser=null;Safe.set(SES_KEY,'');location.reload()}
-$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-
-function populateParentStudents(){
-  $('parentStudent').innerHTML=DB.students.map(s=>`<option value="${s.code}">${esc(s.name)} (${s.code})</option>`).join('');
-  if(DB.students[0])$('parentCode').value=DB.students[0].code;
-  $('parentStudent').onchange=function(){$('parentCode').value=this.value};
-}
-
-function openAddParent(){$('addParentModal').classList.remove('hidden-view')}
-function closeModal(id){$(id).classList.add('hidden-view')}
-
-async function saveParent(){
-  const code=$('parentStudent').value,password=$('parentPassword').value;
-  const st=DB.students.find(s=>s.code===code);
-  if(!st)return alert('⚠️ اختاري طالب');
-  
-  const exists=DB.users.find(u=>u.type==='parent'&&u.studentCode===code);
-  if(exists){
-    exists.password=password;
-    alert('✅ اتحدث حساب ولي الأمر');
-  }else{
-    DB.users.push({id:uid(),loginId:code,password,role:'parent',name:st.parent,studentCode:code,type:'parent'});
-    alert('✅ اتضاف حساب ولي الأمر');
-  }
-  
-  await saveDB();closeModal('addParentModal');renderParents();
-}
-
-async function deleteParent(code){
-  if(!confirm('متأكدة من حذف حساب ولي الأمر؟'))return;
-  DB.users=DB.users.filter(u=>!(u.type==='parent'&&u.studentCode===code));
-  await saveDB();renderParents();
-}
-
-function renderParents(){
-  const parents=DB.users.filter(u=>u.type==='parent');
-  $('parentsList').innerHTML=parents.length?parents.map(p=>{
-    const st=DB.students.find(s=>s.code===p.studentCode);
-    return `<div class="p-3 border-b flex justify-between items-center" style="border-color:var(--line)"><div><div class="font-bold">${st?esc(st.name):'—'}</div><div class="text-xs text-gray-500">رقم الدخول: ${esc(p.loginId)} • كلمة المرور: ${esc(p.password)}</div><div class="text-xs text-gray-400">ولي الأمر: ${esc(p.name)}</div></div><button onclick="deleteParent('${p.studentCode}')" class="btn px-3 py-1 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></div>`;
-  }).join(''):'<p class="text-center text-gray-400 py-6">مفيش حسابات أولياء أمور</p>';
+const raw=Safe.get(DB_KEY);
+if(raw){try{const p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(k=>d[k]=p[k]);return d}catch(e){}}
+return makeDB();
 }
 
 async function saveDB(){
-  Safe.set(DB_KEY,JSON.stringify(DB));
-  if(window.KIMKIM){
-    window.KIMKIM.saveToFirestore(DB).then(ok=>{
-      if(ok)console.log('☁️ Parents synced to cloud');
-    });
-  }
+try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ Synced')});
 }
 
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function doLogin(){
+const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hv')};
+if(!id||!pw)return fail('⚠️ كمّلي البيانات');
+let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
+if(!u){const st=DB.students.find(s=>s.code===id);if(st&&pw==='123456')u={loginId:st.code,role:'parent',name:st.parent,studentCode:st.code,type:'parent'}}
+if(!u)return fail('❌ بيانات غير صحيحة');
+currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));enterSystem(u);
+}
+
+function enterSystem(u){
+$('loginView').classList.add('hv');$('parentView').classList.remove('hv');
+$('parentName').textContent=u.name;
+const st=DB.students.find(s=>s.code===u.studentCode);
+if(st){$('childName').textContent=st.name;$('childCode').textContent=st.code;$('childClass').textContent=st.class}
+initParent();
+}
+
+function logout(){currentUser=null;Safe.del(SES_KEY);location.reload()}
+$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function showParentTab(t,btn){document.querySelectorAll('.parent-tab').forEach(x=>x.classList.add('hv'));$('parent-'+t).classList.remove('hv');document.querySelectorAll('.p-tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active')}
+
+const PAY_META={paid:['pc-paid','مدفوعة ✅'],partial:['pc-partial','جزئي'],unpaid:['pc-unpaid','غير مدفوعة']};
+function payStatus(p){const rem=p.required-p.paid;if(rem===0)return'paid';if(rem>0)return p.paid>0?'partial':'unpaid';return'overpaid'}
+
+function initParent(){renderParentReports();renderParentAssessments();renderParentPayments();renderParentMsgs();renderChildAtt()}
+
+function renderChildAtt(){const cm=thisMonth();const recs=DB.attendance.filter(a=>a.studentCode===currentUser.studentCode&&a.date.startsWith(cm));
+const p=recs.filter(r=>r.status!=='absent').length;$('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—'}
+
+function renderParentReports(){
+const l=DB.reports.filter(r=>r.studentCode===currentUser.studentCode);
+const byDate={};l.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)});
+const dates=Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
+const el=$('parentReportsList');
+if(!dates.length){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p></div>';return}
+el.innerHTML=dates.map(date=>{
+const reports=byDate[date];
+const moodEmoji={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'}[reports[0].mood]||'😐';
+return `<div class="card overflow-hidden fade">
+<div class="rounded-xl p-4 mb-3" style="background:linear-gradient(120deg,#fff3c4,#fbbf24)"><div class="flex items-center gap-3"><div class="text-4xl">${moodEmoji}</div><div><div class="text-[10px] font-bold">تقرير يوم ${date}</div><div class="text-xl font-extrabold">${esc(reports[0].studentName)}</div><div class="text-xs mt-1">⭐ ${reports[0].rating}/5</div></div></div></div>
+${reports.map(r=>`<div class="p-4 border-b" style="border-color:var(--line)">
+${r.psychology?.notes?`<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--mag)">💖 ملاحظات نفسية</div><div class="text-sm">${esc(r.psychology.notes)}</div></div>`:''}
+${r.education?.learned?`<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">${esc(r.education.learned)}</div></div>`:''}
+${r.skills?.new?`<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">${esc(r.skills.new)}</div></div>`:''}
+${r.teacherMessage?`<div class="msg-bubble"><div class="text-sm">${esc(r.teacherMessage)}</div></div>`:''}
+</div>`).join('')}
+</div>`;
+}).join('');
+}
+
+function renderParentAssessments(){
+const code=currentUser.studentCode;
+const a=DB.monthlyAssessments&&DB.monthlyAssessments[code+'_'+thisMonth()];
+const el=$('parentAssessmentsList');
+if(!a){el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش تقييم شهري</p></div>';return}
+el.innerHTML=`<div class="card p-5"><h3 class="font-extrabold mb-2">📋 التقييم الشهري</h3>
+<p class="text-sm text-gray-500">تاريخ التقييم: ${a.evalDate||'—'} • الأخصائي: ${esc(a.specialist||'—')}</p>
+${a.final?`<div class="mt-3 space-y-2 text-xs">
+${a.final.mastered?`<div class="rounded-lg p-2.5" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> ${esc(a.final.mastered)}</div>`:''}
+${a.final.needtrain?`<div class="rounded-lg p-2.5" style="background:#fee2e2"><b style="color:#991b1b">🔍 يحتاج تدريب:</b> ${esc(a.final.needtrain)}</div>`:''}
+${a.final.recommend?`<div class="rounded-lg p-2.5" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> ${esc(a.final.recommend)}</div>`:''}
+</div>`:'<p class="text-sm text-gray-400 mt-3">لسه مفيش ملخص نهائي</p>'}
+</div>`;
+}
+
+function renderParentPayments(){
+const l=DB.payments.filter(p=>p.studentCode===currentUser.studentCode);
+$('parentPaymentInfo').innerHTML=l.length?l.map(p=>{
+p.status=payStatus(p);const m=PAY_META[p.status]||PAY_META.unpaid;const pct=Math.round(p.paid/p.required*100);const rem=p.required-p.paid;
+return `<div class="rounded-2xl p-4" style="background:linear-gradient(110deg,#ecfdf5,#f0fdfa);border:1.5px solid #a7f3d0">
+<div class="flex justify-between items-start mb-2"><div><div class="text-xs text-gray-400 font-bold">فاتورة شهر ${p.month}</div><div class="text-2xl font-extrabold">${fmt(p.required)} ج.م</div></div><span class="pay-chip ${m[0]}">${m[1]}</span></div>
+<div class="text-xs font-bold text-gray-500 mb-1">المدفوع: ${fmt(p.paid)} ج.م (${pct}%)</div>
+<div class="progress-bar"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:linear-gradient(90deg,#059669,#34d399)"></div></div>
+${rem>0?`<div class="text-xs font-extrabold mt-1" style="color:var(--red)">المتبقي: ${fmt(rem)} ج.م</div>`:'<div class="text-xs font-extrabold mt-1" style="color:var(--em)">✅ مسددة بالكامل</div>'}
+</div>`;
+}).join(''):'<div class="text-center text-gray-400 py-8">مفيش فواتير</div>';
+}
+
+function renderParentMsgs(){
+const l=DB.messages.filter(m=>m.studentCode===currentUser.studentCode).slice(-5).reverse();
+$('parentMsgs').innerHTML=l.length?l.map(m=>`<div class="rounded-xl p-3" style="background:#f6f4ff;border:1px solid var(--line)"><div class="text-sm font-extrabold">${esc(m.subject)}</div><div class="text-xs text-gray-500 mt-1">${esc(m.body)}</div></div>`).join(''):'<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';
+}
+
+async function sendParentMessage(){
+const s=$('msgSubject').value.trim(),b=$('msgBody').value.trim();
+if(!s||!b)return showToast('⚠️ اكتبي الموضوع والرسالة');
+DB.messages.push({id:uid(),from:currentUser.name,studentCode:currentUser.studentCode,subject:s,body:b,date:new Date().toISOString()});
+await saveDB();$('msgSubject').value='';$('msgBody').value='';renderParentMsgs();showToast('💌 وصلت رسالتك');
+}
+
+function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 
 async function restoreSession(){
-  DB=await loadDB();
-  const raw=Safe.get(SES_KEY);if(!raw)return;
-  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
-  if(u)enterSystem(u)}catch(e){}
+DB=await loadDB();
+const raw=Safe.get(SES_KEY);if(!raw)return;
+try{const s=JSON.parse(raw);if(s.role==='parent'){const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}}catch(e){}
 }
-
 restoreSession();
 </script>
 </body>
