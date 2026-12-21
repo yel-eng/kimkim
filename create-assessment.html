@@ -53,7 +53,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">➕</div>
 <h1 class="text-xl font-extrabold" style="background:linear-gradient(90deg,var(--pri),var(--mag));-webkit-background-clip:text;color:transparent">إنشاء استمارة تقييم</h1>
 <div class="brand-badge mt-1">👩‍⚕️ بإشراف د. منى المصري</div>
-<p class="text-gray-500 text-sm mt-2">اختاري الطالب وابدأي التقييم الشهري</p>
+<p class="text-gray-500 text-sm mt-2">اختاري الطالب والشهر وابدأي التقييم الشهري</p>
 </div>
 <div class="space-y-3">
 <div><label class="lbl">البريد أو رقم الطالب</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو 1001"></div>
@@ -114,24 +114,21 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 
 <main class="flex-1 p-3 md:p-5 max-w-5xl mx-auto w-full space-y-4">
 
-<!-- Info Card -->
 <div class="card p-5 fade" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
 <div class="flex items-center gap-3 mb-3">
 <div class="text-4xl">📝</div>
 <div>
 <h2 class="text-lg font-extrabold">إنشاء استمارة تقييم شهري</h2>
-<p class="text-sm text-gray-500">اختاري الطالب والشهر وهتفتحي الاستمارة الشاملة (14 قسم)</p>
+<p class="text-sm text-gray-500">اختاري الطالب والشهر، وهتفتحي الاستمارة الشاملة (14 قسم)</p>
 </div>
 </div>
 </div>
 
-<!-- Month Selection -->
 <div class="card p-5 fade">
 <label class="lbl">📅 الشهر</label>
 <input type="month" id="assessMonth" class="field" onchange="renderStudents()">
 </div>
 
-<!-- Students Grid -->
 <div class="card p-5 fade">
 <h3 class="font-extrabold mb-3">👨‍🎓 اختاري الطالب لإنشاء الاستمارة</h3>
 <div class="mb-3"><input id="stuSearch" oninput="renderStudents()" class="field" placeholder="🔍 ابحثي عن طالب..."></div>
@@ -222,7 +219,6 @@ return '<div class="stu-card" onclick="startAssessment(\''+s.code+'\')">'+
 
 function startAssessment(code){
 const month=$('assessMonth').value||thisMonth();
-// Save current student & month to sessionStorage so assessment.html can pick it up
 sessionStorage.setItem('current_assess_student',code);
 sessionStorage.setItem('current_assess_month',month);
 window.location.href='assessment.html?student='+code+'&month='+month;
