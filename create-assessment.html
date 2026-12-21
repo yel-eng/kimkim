@@ -40,6 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .stu-card{background:#fff;border:2px solid var(--line);border-radius:1.1rem;padding:1rem;display:flex;align-items:center;gap:.8rem;transition:.2s;cursor:pointer}
 .stu-card:hover{border-color:var(--vio);box-shadow:0 8px 20px -8px rgba(79,70,229,.2);transform:translateY(-2px)}
 .stu-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--mag));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.chip{display:inline-flex;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800}
 .brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
 </style>
@@ -113,28 +114,22 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </header>
 
 <main class="flex-1 p-3 md:p-5 max-w-5xl mx-auto w-full space-y-4">
-
 <div class="card p-5 fade" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
 <div class="flex items-center gap-3 mb-3">
 <div class="text-4xl">📝</div>
-<div>
-<h2 class="text-lg font-extrabold">إنشاء استمارة تقييم شهري</h2>
-<p class="text-sm text-gray-500">اختاري الطالب والشهر، وهتفتحي الاستمارة الشاملة (14 قسم)</p>
+<div><h2 class="text-lg font-extrabold">إنشاء استمارة تقييم شهري</h2>
+<p class="text-sm text-gray-500">اختاري الطالب والشهر، وهتفتحي الاستمارة الشاملة (14 قسم)</p></div>
 </div>
 </div>
-</div>
-
 <div class="card p-5 fade">
 <label class="lbl">📅 الشهر</label>
 <input type="month" id="assessMonth" class="field" onchange="renderStudents()">
 </div>
-
 <div class="card p-5 fade">
 <h3 class="font-extrabold mb-3">👨‍🎓 اختاري الطالب لإنشاء الاستمارة</h3>
 <div class="mb-3"><input id="stuSearch" oninput="renderStudents()" class="field" placeholder="🔍 ابحثي عن طالب..."></div>
 <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 </div>
-
 </main>
 </div>
 </div>
@@ -149,88 +144,37 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
 const today=()=>new Date().toISOString().slice(0,10);
 const thisMonth=()=>today().slice(0,7);
-
-async function loadDB(){
-if(window.KIMKIM){
-const fbData=await window.KIMKIM.loadFromFirestore();
-if(fbData&&fbData.students){
-const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;
-}}
-const raw=Safe.get(DB_KEY);
-if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}
-return makeDB();
-}
-
+async function loadDB(){if(window.KIMKIM){const fbData=await window.KIMKIM.loadFromFirestore();
+if(fbData&&fbData.students){const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;}}
+const raw=Safe.get(DB_KEY);if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}return makeDB();}
 let DB=makeDB(), currentUser=null;
-
-function makeDB(){
-return{
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
-students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
-monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
-}}
-
-async function saveDB(){
-Safe.set(DB_KEY,JSON.stringify(DB));
-if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ synced')});
-}
-
-async function doLogin(){
-const id=$('loginId').value.trim(),pw=$('loginPassword').value;
+function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
+async function doLogin(){const id=$('loginId').value.trim(),pw=$('loginPassword').value;
 const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hv')};
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-if(window.fbAuth&&id.includes('@')){
-try{await window.fbAuth.signInWithEmailAndPassword(id,pw);const uDoc=await window.fbDb.collection('users').doc(id).get();
+if(window.fbAuth&&id.includes('@')){try{await window.fbAuth.signInWithEmailAndPassword(id,pw);const uDoc=await window.fbDb.collection('users').doc(id).get();
 if(uDoc.exists){const u=uDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);return}}catch(e){console.log('Firebase auth failed')}}
-let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
-if(!u)return fail('❌ بيانات غير صحيحة');
-currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);
-}
-
-function enterSystem(u){
-$('loginView').classList.add('hv');$('mainView').classList.remove('hv');
+let u=DB.users.find(x=>x.loginId===id&&x.password===pw);if(!u)return fail('❌ بيانات غير صحيحة');
+currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);}
+function enterSystem(u){$('loginView').classList.add('hv');$('mainView').classList.remove('hv');
 $('staffName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
-$('assessMonth').value=thisMonth();
-renderStudents();
-}
-
+$('assessMonth').value=thisMonth();renderStudents()}
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.set(SES_KEY,'');location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-
-function renderStudents(){
-const month=$('assessMonth').value||thisMonth();
+function renderStudents(){const month=$('assessMonth').value||thisMonth();
 const q=($('stuSearch').value||'').toLowerCase();
 const list=DB.students.filter(s=>!q||s.name.toLowerCase().includes(q)||s.code.includes(q));
-$('studentsGrid').innerHTML=list.map(s=>{
-const key=s.code+'_'+month;
-const existing=DB.monthlyAssessments[key];
-return '<div class="stu-card" onclick="startAssessment(\''+s.code+'\')">'+
-'<div class="stu-av">'+s.name.charAt(0)+'</div>'+
-'<div class="flex-1 min-w-0">'+
-'<div class="font-extrabold truncate">'+esc(s.name)+'</div>'+
-'<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>'+
-'<div class="mt-2">'+(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅ فيه استمارة لهذا الشهر</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳ مفيش استمارة بعد</span>')+'</div>'+
-'</div><i class="fas fa-chevron-left text-gray-300"></i></div>'}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب</p>';
-}
-
-function startAssessment(code){
-const month=$('assessMonth').value||thisMonth();
+$('studentsGrid').innerHTML=list.map(s=>{const key=s.code+'_'+month;const existing=DB.monthlyAssessments[key];
+return '<div class="stu-card" onclick="startAssessment(\''+s.code+'\')"><div class="stu-av">'+s.name.charAt(0)+'</div><div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div><div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div><div class="mt-2">'+(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅ فيه استمارة لهذا الشهر</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳ مفيش استمارة بعد</span>')+'</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>'}).join('')||'<p class="text-center text-gray-400 py-8">مفيش طلاب</p>'}
+function startAssessment(code){const month=$('assessMonth').value||thisMonth();
 sessionStorage.setItem('current_assess_student',code);
 sessionStorage.setItem('current_assess_month',month);
-window.location.href='assessment.html?student='+code+'&month='+month;
-}
-
+window.location.href='assessment.html?student='+code+'&month='+month}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-
-async function restoreSession(){
-DB=await loadDB();
-const raw=Safe.get(SES_KEY);if(!raw)return;
-try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}catch(e){}
-}
+async function restoreSession(){DB=await loadDB();const raw=Safe.get(SES_KEY);if(!raw)return;try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}catch(e){}}
 restoreSession();
 </script>
 </body>
