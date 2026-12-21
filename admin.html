@@ -51,7 +51,6 @@ tbody tr:hover{background:#faf8ff}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
-.brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
 </style>
 </head>
@@ -95,12 +94,10 @@ tbody tr:hover{background:#faf8ff}
 <a href="index.html" class="side-link active"><i class="fas fa-chart-line w-5 text-center"></i> لوحة المعلومات</a>
 <a href="index.html#students" class="side-link"><i class="fas fa-user-graduate w-5 text-center"></i> الطلاب</a>
 <a href="index.html#accounts" class="side-link"><i class="fas fa-users-cog w-5 text-center"></i> الحسابات</a>
-
 <div class="side-section">التقييمات</div>
 <a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>
 <a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>
 <a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>
-
 <div class="side-section">الإدارة</div>
 <a href="admin.html" class="side-link"><i class="fas fa-user-shield w-5 text-center"></i> الإدارة الكاملة</a>
 <a href="finance.html" class="side-link"><i class="fas fa-coins w-5 text-center"></i> المالية</a>
@@ -121,15 +118,14 @@ tbody tr:hover{background:#faf8ff}
 <div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
 <div class="flex items-center gap-3 min-w-0">
 <button onclick="openSidebar()" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
-<h1 class="font-extrabold truncate text-base md:text-lg">📊 لوحة المعلومات</h1>
+<h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
 </div>
-<div class="flex items-center gap-1.5">
 <button onclick="logout()" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i></button>
-</div>
 </div>
 </header>
 
 <main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
+
 <!-- DASHBOARD -->
 <div id="tab-dashboard" class="admin-tab hv space-y-5">
 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="dashStats"></div>
@@ -137,7 +133,6 @@ tbody tr:hover{background:#faf8ff}
 <div class="card p-5 fade"><h3 class="font-extrabold mb-3">📈 الإيرادات مقابل المصروفات</h3><div class="relative h-60"><canvas id="revenueChart"></canvas></div></div>
 <div class="card p-5 fade"><h3 class="font-extrabold mb-3">💸 توزيع المصروفات</h3><div class="relative h-60"><canvas id="expenseChart"></canvas></div></div>
 </div>
-<!-- Quick Actions -->
 <div class="card p-5 fade">
 <h3 class="font-extrabold mb-3">⚡ إجراءات سريعة</h3>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -187,6 +182,7 @@ tbody tr:hover{background:#faf8ff}
 <div class="tbl-wrap"><table class="min-w-[600px]"><thead><tr><th>الطالب</th><th>رقم الدخول</th><th>كلمة المرور</th><th>ولي الأمر</th><th class="text-center">إجراءات</th></tr></thead><tbody id="parTbl"></tbody></table></div>
 </div>
 </div>
+
 </main>
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة في السحابة ☁️ Firebase + Cloudinary</footer>
 </div>
@@ -254,7 +250,7 @@ students,reports:[],assessments:{},monthlyAssessments:{},expenses,income,
 invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'}],
 salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],
 partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
-messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً على التقرير',body:'النظام ممتاز شكراً 💛',date:new Date().toISOString()}],
+messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً على النظام',body:'النظام ممتاز شكراً 💛',date:new Date().toISOString()}],
 payments:[],attendance:[],actionHistory:[]};
 }
 
@@ -303,27 +299,29 @@ if(hash&&['dashboard','students','accounts'].includes(hash)){
 const tabBtn=document.querySelector(`[data-tab="${hash}"]`);
 if(tabBtn){showAdminTab(hash,tabBtn);return}
 }
-showAdminTab('dashboard',null);
+showAdminTab('dashboard',document.querySelector('[data-tab="dashboard"]'));
 }
 
 function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.del(SES_KEY);location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 
-function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
-function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
-addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
+const TITLES={dashboard:'📊 لوحة المعلومات',students:'👨‍🎓 إدارة الطلاب',accounts:'👥 إدارة الحسابات'};
 
 function showAdminTab(tab,btn){
 document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hv'));$('tab-'+tab).classList.remove('hv');
 document.querySelectorAll('.side-link').forEach(b=>b.classList.remove('active'));
 if(btn)btn.classList.add('active');
-else document.querySelector(`.side-link[href="index.html${tab==='dashboard'?'':'#'+tab}"]`)?.classList.add('active');
+$('pageTitle').textContent=TITLES[tab]||'';
 if(innerWidth<1024)closeSidebar();
 if(tab==='dashboard'){renderDashStats();initCharts();renderInbox('inboxAdmin')}
 if(tab==='students')renderStudents();
 if(tab==='accounts'){renderEmp();renderPar();populateParStu()}
 window.scrollTo({top:0,behavior:'smooth'});
 }
+
+function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
+function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
+addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
 
 async function initAdmin(){DB=await loadDB();renderDashStats();renderStudents();renderEmp();renderPar();populateParStu();initCharts();renderInbox('inboxAdmin')}
 
