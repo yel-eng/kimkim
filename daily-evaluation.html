@@ -50,7 +50,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .skill-check:hover{border-color:var(--vio);background:#f1ecff}
 .skill-check input{width:16px;height:16px;accent-color:var(--vio);cursor:pointer}
 .brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
-@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 </style>
 </head>
 <body>
@@ -68,7 +68,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div><label class="lbl">البريد أو رقم الطالب</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو 1001"></div>
 <div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
-<button onclick="doLogin()" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
+<button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
 </div>
 <div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
 <div class="font-extrabold text-sm" style="color:var(--pri)">🔑 بيانات تجريبية</div>
@@ -84,21 +84,20 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="p-5 border-b border-white/10 flex items-center gap-3">
 <div class="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center text-2xl">🎨</div>
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200">لوحة التحكم</div></div>
-<button onclick="closeSidebar()" class="lg:hidden mr-auto text-white/70 btn"><i class="fas fa-times text-xl"></i></button>
+<button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
 <nav class="p-3 space-y-1 flex-1">
 <div class="side-section">الرئيسية</div>
 <a href="index.html" class="side-link"><i class="fas fa-chart-line w-5 text-center"></i> لوحة المعلومات</a>
-<a href="index.html#students" class="side-link"><i class="fas fa-user-graduate w-5 text-center"></i> الطلاب</a>
-<a href="index.html#accounts" class="side-link"><i class="fas fa-users-cog w-5 text-center"></i> الحسابات</a>
+<a href="index.html#finance" class="side-link"><i class="fas fa-coins w-5 text-center"></i> المالية</a>
+<a href="index.html#parents" class="side-link"><i class="fas fa-users w-5 text-center"></i> أولياء الأمور</a>
 <div class="side-section">التقييمات</div>
 <a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>
 <a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>
 <a href="daily-evaluation.html" class="side-link active"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>
+<a href="data-entrants.html" class="side-link"><i class="fas fa-user-edit w-5 text-center"></i> مُدخلو البيانات</a>
 <div class="side-section">الإدارة</div>
 <a href="admin.html" class="side-link"><i class="fas fa-user-shield w-5 text-center"></i> الإدارة الكاملة</a>
-<a href="finance.html" class="side-link"><i class="fas fa-coins w-5 text-center"></i> المالية</a>
-<a href="parents.html" class="side-link"><i class="fas fa-users w-5 text-center"></i> أولياء الأمور</a>
 </nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
@@ -106,6 +105,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="min-w-0"><div class="text-sm font-extrabold truncate" id="staffName">—</div>
 <div class="text-[11px] text-indigo-200 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> متصل بالسحابة ☁️</div></div>
 </div>
+<button id="sidebarLogoutBtn" class="btn w-full mt-2 text-xs py-2" style="background:rgba(220,38,38,.2);color:#fca5a5;box-shadow:none"><i class="fas fa-sign-out-alt ml-1"></i> خروج</button>
 </div>
 </aside>
 <div id="sidebarBackdrop" class="hv fixed inset-0 z-[55] lg:hidden" style="background:rgba(30,20,70,.5)" onclick="closeSidebar()"></div>
@@ -114,12 +114,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <header class="glass-header sticky top-0 z-40 border-b" style="border-color:var(--line)">
 <div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
 <div class="flex items-center gap-3 min-w-0">
-<button onclick="openSidebar()" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
+<button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg">📋 التقييم اليومي — د. منى المصري</h1>
 </div>
 <div class="flex items-center gap-1.5">
-<button onclick="saveAllEvaluations()" class="btn bp px-3 py-2 text-xs font-bold"><i class="fas fa-save"></i><span class="hidden sm:inline"> حفظ الكل</span></button>
-<button onclick="logout()" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777)"><i class="fas fa-sign-out-alt"></i></button>
+<button id="saveAllBtn" class="btn bp px-3 py-2 text-xs font-bold"><i class="fas fa-save"></i><span class="hidden sm:inline"> حفظ الكل</span></button>
+<button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
 </div>
 </div>
 </header>
@@ -129,7 +129,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="flex items-center justify-between flex-wrap gap-3 mb-3">
 <div><h2 class="text-lg md:text-xl font-extrabold">📋 التقييم اليومي الجماعي</h2>
 <p class="text-xs text-gray-500 mt-1">تقييم شامل لكل الطلاب في يوم واحد — بإشراف د. منى المصري</p></div>
-<input type="date" id="evalDate" class="field !w-auto !py-2 !text-sm" onchange="loadDailyEvaluations()">
+<input type="date" id="evalDate" class="field !w-auto !py-2 !text-sm">
 </div>
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="summaryStats"></div>
 </div>
@@ -143,7 +143,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 <div id="studentsContainer" class="space-y-3"></div>
 <div class="card fade text-center">
-<button onclick="saveAllEvaluations()" class="btn bp px-8 py-3 text-base font-extrabold w-full md:w-auto"><i class="fas fa-save ml-2"></i> حفظ تقييم كل الطلاب</button>
+<button id="saveAllBtnBottom" class="btn bp px-8 py-3 text-base font-extrabold w-full md:w-auto"><i class="fas fa-save ml-2"></i> حفظ تقييم كل الطلاب</button>
 <p class="text-xs text-gray-400 mt-2">💾 الحفظ تلقائي في السحابة ☁️</p>
 </div>
 </main>
@@ -153,56 +153,285 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
-const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age=31536000'}catch(e){}}};
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
-const today=()=>new Date().toISOString().slice(0,10);
-async function loadDB(){if(window.KIMKIM){const fbData=await window.KIMKIM.loadFromFirestore();
-if(fbData&&fbData.students){const d=makeDB();Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}return d;}}
-const raw=Safe.get(DB_KEY);if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}return makeDB();}
-let DB=makeDB(), currentUser=null, dailyEvals={};
-function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],dailyEvaluations:{},monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
-async function saveDB(){Safe.set(DB_KEY,JSON.stringify(DB));if(window.KIMKIM)window.KIMKIM.saveToFirestore(DB).then(ok=>{if(ok)console.log('☁️ Daily eval synced')});}
-async function doLogin(){const id=$('loginId').value.trim(),pw=$('loginPassword').value;
-const fail=m=>{$('loginError').textContent=m;$('loginError').classList.remove('hv')};
+var DB_KEY='kimkim_db_v8', SES_KEY='kimkim_ses_v8';
+var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
+function today(){return new Date().toISOString().slice(0,10)}
+
+function makeDB(){
+return{
+users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'123456',role:'employee',name:'الموظف',type:'employee'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],
+dailyEvaluations:{},monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
+}}
+
+var DB=makeDB(), currentUser=null, dailyEvals={};
+
+function loadDB(){
+return new Promise(function(resolve){
+if(window.KIMKIM){
+window.KIMKIM.loadFromFirestore().then(function(fbData){
+if(fbData&&fbData.students){
+var d=makeDB();
+Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
+try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+resolve(d);return;
+}
+resolve(makeDB());
+}).catch(function(){resolve(makeDB())});
+}else{
+var raw=Safe.get(DB_KEY);
+if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
+resolve(makeDB());
+}
+});
+}
+
+function saveDB(){
+try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Daily eval synced')});}
+}
+
+function doLogin(){
+var id=$('loginId').value.trim(),pw=$('loginPassword').value;
+var errEl=$('loginError');
+function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-if(window.fbAuth&&id.includes('@')){try{await window.fbAuth.signInWithEmailAndPassword(id,pw);const uDoc=await window.fbDb.collection('users').doc(id).get();
-if(uDoc.exists){const u=uDoc.data();currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);return}}catch(e){console.log('Firebase auth failed')}}
-let u=DB.users.find(x=>x.loginId===id&&x.password===pw);if(!u)return fail('❌ بيانات غير صحيحة');
-currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);}
-function enterSystem(u){$('loginView').classList.add('hv');$('mainView').classList.remove('hv');
-$('staffName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
-$('evalDate').value=today();loadDailyEvaluations()}
+if(window.fbAuth&&id.includes('@')){
+window.fbAuth.signInWithEmailAndPassword(id,pw).then(function(){
+return window.fbDb.collection('users').doc(id).get();
+}).then(function(uDoc){
+if(uDoc.exists){
+var u=uDoc.data();
+currentUser=u;
+Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+enterSystem(u);
+}
+}).catch(function(e){
+console.log('Firebase auth failed');
+tryLocalLogin(id,pw,fail);
+});
+}else{
+tryLocalLogin(id,pw,fail);
+}
+}
+
+function tryLocalLogin(id,pw,fail){
+var u=null,i;
+for(i=0;i<DB.users.length;i++){
+if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
+}
+if(!u)return fail('❌ بيانات غير صحيحة');
+currentUser=u;
+Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+enterSystem(u);
+}
+
+function enterSystem(u){
+$('loginView').classList.add('hv');
+$('mainView').classList.remove('hv');
+$('staffName').textContent=u.name;
+$('userIcon').textContent=u.role==='admin'?'👑':'👨‍🏫';
+$('evalDate').value=today();
+loadDailyEvaluations();
+}
+
+function doLogout(){
+if(window.fbAuth)window.fbAuth.signOut();
+currentUser=null;
+Safe.del(SES_KEY);
+location.reload();
+}
+
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
-addEventListener('resize',()=>{if(innerWidth>=1024)closeSidebar()});
-function logout(){if(window.fbAuth)window.fbAuth.signOut();currentUser=null;Safe.set(SES_KEY,'');location.reload()}
-$('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-function loadDailyEvaluations(){const date=$('evalDate').value||today();
-dailyEvals=DB.dailyEvaluations&&DB.dailyEvaluations[date]?DB.dailyEvaluations[date]:{};renderStudents();updateSummaryStats()}
-function renderStudents(){const container=$('studentsContainer');
-container.innerHTML=DB.students.map((s,i)=>{const eval_=dailyEvals[s.code]||{mood:'',participation:'',behavior:'',skills:[],notes:''};
-return '<div class="student-card fade" style="animation-delay:'+(i*0.05)+'s"><div class="student-header"><div class="student-avatar">'+s.name.charAt(0)+'</div><div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div><div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div></div><div class="text-xs font-bold px-2 py-1 rounded-full" style="background:#eef2ff;color:var(--pri)">'+(eval_.mood?'✅ مقيّم':'⏳ لم يُقيّم')+'</div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3"><div><label class="lbl">😊 المزاج العام</label><div class="flex flex-wrap gap-1">'+['😄 سعيد','🤩 متحمس','😐 عادي','😴 متعب','😢 حزين'].map(m=>{const val=m.split(' ')[1];return '<button class="mood-btn '+(eval_.mood===val?'active':'')+'" onclick="setEval(\''+s.code+'\',\'mood\',\''+val+'\',this)">'+m+'</button>'}).join('')+'</div></div><div><label class="lbl">⭐ المشاركة</label><div class="flex flex-wrap gap-1">'+['⭐⭐⭐ ممتاز','⭐⭐ جيد','⭐ يحتاج دعم'].map(p=>{const val=p.split(' ')[1];return '<button class="rating-btn '+(eval_.participation===val?'active':'')+'" onclick="setEval(\''+s.code+'\',\'participation\',\''+val+'\',this)">'+p+'</button>'}).join('')+'</div></div><div><label class="lbl">🎯 السلوك</label><div class="flex flex-wrap gap-1">'+['🌟 متميز','👍 جيد','⚠️ توجيه'].map(b=>{const val=b.split(' ')[1];return '<button class="behavior-btn '+(eval_.behavior===val?'active':'')+'" onclick="setEval(\''+s.code+'\',\'behavior\',\''+val+'\',this)">'+b+'</button>'}).join('')+'</div></div></div><div class="mb-3"><label class="lbl">🎨 المهارات</label><div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">'+['🗣️ تواصل','🤝 تفاعل','🎨 إبداع','📚 تعلم','🏃 حركة','🎵 موسيقى','✂️ دقة','🧠 تركيز'].map(sk=>{const checked=eval_.skills&&eval_.skills.includes(sk)?'checked':'';return '<label class="skill-check"><input type="checkbox" '+checked+' onchange="toggleSkill(\''+s.code+'\',\''+sk+'\',this)">'+sk+'</label>'}).join('')+'</div></div><div><label class="lbl">📝 ملاحظات المعلمة</label><textarea class="field" rows="2" placeholder="اكتبي ملاحظات عن '+esc(s.name)+' اليوم..." onchange="setEval(\''+s.code+'\',\'notes\',this.value)">'+esc(eval_.notes||'')+'</textarea></div></div>'}).join('')}
-function setEval(code,field,value,btn){if(!dailyEvals[code])dailyEvals[code]={mood:'',participation:'',behavior:'',skills:[],notes:''};
+
+function loadDailyEvaluations(){
+var date=$('evalDate').value||today();
+dailyEvals=DB.dailyEvaluations&&DB.dailyEvaluations[date]?DB.dailyEvaluations[date]:{};
+renderStudents();
+updateSummaryStats();
+}
+
+function renderStudents(){
+var container=$('studentsContainer');
+var html='';
+for(var i=0;i<DB.students.length;i++){
+var s=DB.students[i];
+var eval_=dailyEvals[s.code]||{mood:'',participation:'',behavior:'',skills:[],notes:''};
+html+='<div class="student-card fade" style="animation-delay:'+(i*0.05)+'s">';
+html+='<div class="student-header">';
+html+='<div class="student-avatar">'+s.name.charAt(0)+'</div>';
+html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';
+html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div></div>';
+html+='<div class="text-xs font-bold px-2 py-1 rounded-full" style="background:#eef2ff;color:var(--pri)">'+(eval_.mood?'✅ مقيّم':'⏳ لم يُقيّم')+'</div>';
+html+='</div>';
+html+='<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">';
+html+='<div><label class="lbl">😊 المزاج العام</label><div class="flex flex-wrap gap-1">';
+var moods=[['😄 سعيد','سعيد'],['🤩 متحمس','متحمس'],['😐 عادي','عادي'],['😴 متعب','متعب'],['😢 حزين','حزين']];
+for(var j=0;j<moods.length;j++){
+var val=moods[j][1];
+html+='<button class="mood-btn '+(eval_.mood===val?'active':'')+'" data-code="'+s.code+'" data-field="mood" data-value="'+val+'">'+moods[j][0]+'</button>';
+}
+html+='</div></div>';
+html+='<div><label class="lbl">⭐ المشاركة</label><div class="flex flex-wrap gap-1">';
+var ratings=[['⭐⭐⭐ ممتاز','ممتاز'],['⭐⭐ جيد','جيد'],['⭐ يحتاج دعم','يحتاج']];
+for(var j=0;j<ratings.length;j++){
+var val=ratings[j][1];
+html+='<button class="rating-btn '+(eval_.participation===val?'active':'')+'" data-code="'+s.code+'" data-field="participation" data-value="'+val+'">'+ratings[j][0]+'</button>';
+}
+html+='</div></div>';
+html+='<div><label class="lbl">🎯 السلوك</label><div class="flex flex-wrap gap-1">';
+var behaviors=[['🌟 متميز','متميز'],['👍 جيد','جيد'],['⚠️ توجيه','توجيه']];
+for(var j=0;j<behaviors.length;j++){
+var val=behaviors[j][1];
+html+='<button class="behavior-btn '+(eval_.behavior===val?'active':'')+'" data-code="'+s.code+'" data-field="behavior" data-value="'+val+'">'+behaviors[j][0]+'</button>';
+}
+html+='</div></div>';
+html+='</div>';
+html+='<div class="mb-3"><label class="lbl">🎨 المهارات</label><div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">';
+var skills=['🗣️ تواصل','🤝 تفاعل','🎨 إبداع','📚 تعلم','🏃 حركة','🎵 موسيقى','✂️ دقة','🧠 تركيز'];
+for(var j=0;j<skills.length;j++){
+var sk=skills[j];
+var checked=eval_.skills&&eval_.skills.indexOf(sk)!==-1?'checked':'';
+html+='<label class="skill-check"><input type="checkbox" '+checked+' data-code="'+s.code+'" data-skill="'+sk+'">'+sk+'</label>';
+}
+html+='</div></div>';
+html+='<div><label class="lbl">📝 ملاحظات المعلمة</label><textarea class="field" rows="2" data-code="'+s.code+'" data-field="notes" placeholder="اكتبي ملاحظات عن '+esc(s.name)+' اليوم...">'+esc(eval_.notes||'')+'</textarea></div>';
+html+='</div>';
+}
+container.innerHTML=html;
+
+// Attach event listeners
+var moodBtns=container.querySelectorAll('.mood-btn');
+for(var i=0;i<moodBtns.length;i++){
+moodBtns[i].addEventListener('click',function(){
+var code=this.getAttribute('data-code');
+var field=this.getAttribute('data-field');
+var value=this.getAttribute('data-value');
+setEval(code,field,value,this);
+});
+}
+var ratingBtns=container.querySelectorAll('.rating-btn');
+for(var i=0;i<ratingBtns.length;i++){
+ratingBtns[i].addEventListener('click',function(){
+var code=this.getAttribute('data-code');
+var field=this.getAttribute('data-field');
+var value=this.getAttribute('data-value');
+setEval(code,field,value,this);
+});
+}
+var behaviorBtns=container.querySelectorAll('.behavior-btn');
+for(var i=0;i<behaviorBtns.length;i++){
+behaviorBtns[i].addEventListener('click',function(){
+var code=this.getAttribute('data-code');
+var field=this.getAttribute('data-field');
+var value=this.getAttribute('data-value');
+setEval(code,field,value,this);
+});
+}
+var skillChecks=container.querySelectorAll('.skill-check input');
+for(var i=0;i<skillChecks.length;i++){
+skillChecks[i].addEventListener('change',function(){
+var code=this.getAttribute('data-code');
+var skill=this.getAttribute('data-skill');
+toggleSkill(code,skill,this);
+});
+}
+var noteAreas=container.querySelectorAll('textarea[data-field="notes"]');
+for(var i=0;i<noteAreas.length;i++){
+noteAreas[i].addEventListener('change',function(){
+var code=this.getAttribute('data-code');
+setEval(code,'notes',this.value,null);
+});
+}
+}
+
+function setEval(code,field,value,btn){
+if(!dailyEvals[code])dailyEvals[code]={mood:'',participation:'',behavior:'',skills:[],notes:''};
 dailyEvals[code][field]=value;
-if(btn){const parent=btn.parentElement;parent.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
-updateSummaryStats();showToast('✅ اتحفظ مؤقتاً')}
-function toggleSkill(code,skill,checkbox){if(!dailyEvals[code])dailyEvals[code]={mood:'',participation:'',behavior:'',skills:[],notes:''};
+if(btn){
+var parent=btn.parentElement;
+var btns=parent.querySelectorAll('button');
+for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');
+btn.classList.add('active');
+}
+updateSummaryStats();
+showToast('✅ اتحفظ مؤقتاً');
+}
+
+function toggleSkill(code,skill,checkbox){
+if(!dailyEvals[code])dailyEvals[code]={mood:'',participation:'',behavior:'',skills:[],notes:''};
 if(!dailyEvals[code].skills)dailyEvals[code].skills=[];
-if(checkbox.checked){if(!dailyEvals[code].skills.includes(skill))dailyEvals[code].skills.push(skill)}
-else{dailyEvals[code].skills=dailyEvals[code].skills.filter(s=>s!==skill)}}
-function updateSummaryStats(){const total=DB.students.length;
-const evaluated=Object.keys(dailyEvals).filter(k=>dailyEvals[k].mood).length;
-const happy=Object.values(dailyEvals).filter(e=>e.mood==='سعيد'||e.mood==='متحمس').length;
-const needsSupport=Object.values(dailyEvals).filter(e=>e.participation==='يحتاج').length;
-$('summaryStats').innerHTML='<div class="rounded-xl p-3 text-center" style="background:#eef2ff;border:1px solid #c7d2fe"><div class="text-[10px] font-bold text-gray-400">إجمالي الطلاب</div><div class="text-xl font-extrabold" style="color:var(--pri)">'+total+'</div></div><div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:1px solid #86efac"><div class="text-[10px] font-bold text-gray-400">تم تقييمهم</div><div class="text-xl font-extrabold" style="color:var(--em)">'+evaluated+'/'+total+'</div></div><div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:1px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">مزاجهم جيد</div><div class="text-xl font-extrabold" style="color:var(--amb)">'+happy+'</div></div><div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:1px solid #fca5a5"><div class="text-[10px] font-bold text-gray-400">يحتاجون دعم</div><div class="text-xl font-extrabold" style="color:var(--red)">'+needsSupport+'</div></div>'}
-async function saveAllEvaluations(){const date=$('evalDate').value||today();
-if(!DB.dailyEvaluations)DB.dailyEvaluations={};DB.dailyEvaluations[date]=dailyEvals;
-await saveDB();showToast('✅ اتحفظ تقييم كل الطلاب في السحابة ☁️');renderStudents()}
-function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2000)}
-async function restoreSession(){DB=await loadDB();const raw=Safe.get(SES_KEY);if(!raw)return;try{const s=JSON.parse(raw);const u=DB.users.find(x=>x.loginId===s.loginId);if(u)enterSystem(u)}catch(e){}}
+if(checkbox.checked){
+if(dailyEvals[code].skills.indexOf(skill)===-1)dailyEvals[code].skills.push(skill);
+}else{
+dailyEvals[code].skills=dailyEvals[code].skills.filter(function(s){return s!==skill});
+}
+}
+
+function updateSummaryStats(){
+var total=DB.students.length;
+var evaluated=0,happy=0,needsSupport=0;
+var keys=Object.keys(dailyEvals);
+for(var i=0;i<keys.length;i++){
+if(dailyEvals[keys[i]].mood)evaluated++;
+if(dailyEvals[keys[i]].mood==='سعيد'||dailyEvals[keys[i]].mood==='متحمس')happy++;
+if(dailyEvals[keys[i]].participation==='يحتاج')needsSupport++;
+}
+var html='';
+html+='<div class="rounded-xl p-3 text-center" style="background:#eef2ff;border:1px solid #c7d2fe"><div class="text-[10px] font-bold text-gray-400">إجمالي الطلاب</div><div class="text-xl font-extrabold" style="color:var(--pri)">'+total+'</div></div>';
+html+='<div class="rounded-xl p-3 text-center" style="background:#dcfce7;border:1px solid #86efac"><div class="text-[10px] font-bold text-gray-400">تم تقييمهم</div><div class="text-xl font-extrabold" style="color:var(--em)">'+evaluated+'/'+total+'</div></div>';
+html+='<div class="rounded-xl p-3 text-center" style="background:#fef3c7;border:1px solid #fcd34d"><div class="text-[10px] font-bold text-gray-400">مزاجهم جيد</div><div class="text-xl font-extrabold" style="color:var(--amb)">'+happy+'</div></div>';
+html+='<div class="rounded-xl p-3 text-center" style="background:#fee2e2;border:1px solid #fca5a5"><div class="text-[10px] font-bold text-gray-400">يحتاجون دعم</div><div class="text-xl font-extrabold" style="color:var(--red)">'+needsSupport+'</div></div>';
+$('summaryStats').innerHTML=html;
+}
+
+function saveAllEvaluations(){
+var date=$('evalDate').value||today();
+if(!DB.dailyEvaluations)DB.dailyEvaluations={};
+DB.dailyEvaluations[date]=dailyEvals;
+saveDB();
+showToast('✅ اتحفظ تقييم كل الطلاب في السحابة ☁️');
+renderStudents();
+}
+
+function showToast(msg){
+$('toast').textContent=msg;
+$('toast').classList.add('show');
+clearTimeout(window._tt);
+window._tt=setTimeout(function(){$('toast').classList.remove('show')},2000);
+}
+
+function restoreSession(){
+loadDB().then(function(){
+var raw=Safe.get(SES_KEY);
+if(!raw)return;
+try{
+var s=JSON.parse(raw);
+var u=null;
+for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+if(u)enterSystem(u);
+}catch(e){}
+});
+}
+
+// Event Listeners
+$('loginBtn').addEventListener('click',doLogin);
+$('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+$('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+$('openSidebarBtn').addEventListener('click',openSidebar);
+$('closeSidebarBtn').addEventListener('click',closeSidebar);
+$('sidebarLogoutBtn').addEventListener('click',doLogout);
+$('headerLogoutBtn').addEventListener('click',doLogout);
+$('saveAllBtn').addEventListener('click',saveAllEvaluations);
+$('saveAllBtnBottom').addEventListener('click',saveAllEvaluations);
+$('evalDate').addEventListener('change',loadDailyEvaluations);
+
+window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
+
 restoreSession();
 </script>
 </body>
