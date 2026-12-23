@@ -138,6 +138,7 @@ tbody tr:hover{background:#faf8ff}
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
 </div>
+<button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt ml-1"></i> خروج</button>
 </div>
 </header>
 
@@ -503,11 +504,15 @@ function enterSystem(u) {
   }
 }
 
-function logout() {
+function doLogout() {
   if (window.fbAuth) window.fbAuth.signOut();
   currentUser = null;
   Safe.del(SES_KEY);
-  location.reload();
+  $('adminView').classList.add('hv');
+  $('loginView').classList.remove('hv');
+  $('loginId').value = '';
+  $('loginPassword').value = '';
+  window.location.hash = '';
 }
 
 function openSidebar() {
@@ -1206,7 +1211,8 @@ $('loginBtn').addEventListener('click', doLogin);
 $('loginPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
 $('loginId').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
 $('togglePassBtn').addEventListener('click', togglePass);
-$('logoutBtn').addEventListener('click', logout);
+$('logoutBtn').addEventListener('click', doLogout);
+$('headerLogoutBtn').addEventListener('click', doLogout);
 $('openSidebarBtn').addEventListener('click', openSidebar);
 $('closeSidebarBtn').addEventListener('click', closeSidebar);
 $('closeStudentViewBtn').addEventListener('click', closeStudentView);
