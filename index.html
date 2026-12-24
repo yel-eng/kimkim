@@ -99,7 +99,9 @@ tbody tr:hover{background:#faf8ff}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
+<div class="side-section">جاري التحميل...</div>
+</nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -338,6 +340,25 @@ function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftMonths(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
 
+// ===== PERMISSIONS SYSTEM (Fallback if kimkim-config.js not loaded) =====
+var PERMISSIONS={
+admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_entry:['create-assessment','assessment','daily-evaluation'],
+parent:['parent-portal']
+};
+
+function hasPermission(user,perm){
+if(!user||!user.role)return false;
+var allowed=PERMISSIONS[user.role]||[];
+return allowed.indexOf(perm)!==-1;
+}
+
+function getRoleNameAr(role){
+var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+return names[role]||role;
+}
+
 function makeDB(){
 var cm=thisMonth();
 var students=[
@@ -402,11 +423,6 @@ try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
 if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
 }
 
-function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
-}
-
 function togglePass(){
 var i=$('loginPassword');
 var ic=$('passIcon');
@@ -447,7 +463,7 @@ buildMenu();
 initAdmin();
 var hash=window.location.hash.replace('#','');
 if(hash&&['dashboard','finance','parents','students','accounts'].indexOf(hash)!==-1){
-if(window.KIMKIM.hasPermission(u,hash)){navigateTo(hash)}
+if(hasPermission(u,hash)){navigateTo(hash)}
 else{navigateTo('dashboard')}
 }else{
 navigateTo('dashboard');
@@ -471,32 +487,32 @@ function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBac
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
-if(window.KIMKIM.hasPermission(currentUser,'dashboard')){
+if(hasPermission(currentUser,'dashboard')){
 menuItems.push({section:'الرئيسية'});
 menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'لوحة المعلومات',nav:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'finance')){
+if(hasPermission(currentUser,'finance')){
 menuItems.push({id:'finance',icon:'fa-coins',label:'المالية',nav:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'parents')){
+if(hasPermission(currentUser,'parents')){
 menuItems.push({id:'parents',icon:'fa-users',label:'أولياء الأمور',nav:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'students')){
+if(hasPermission(currentUser,'students')){
 menuItems.push({id:'students',icon:'fa-user-graduate',label:'الطلاب',nav:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'accounts')){
+if(hasPermission(currentUser,'accounts')){
 menuItems.push({id:'accounts',icon:'fa-users-cog',label:'الحسابات',nav:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'create-assessment')){
+if(hasPermission(currentUser,'create-assessment')){
 menuItems.push({section:'التقييمات'});
 menuItems.push({id:'create-assessment',icon:'fa-plus-circle',label:'إنشاء استمارة',href:'create-assessment.html'});
 menuItems.push({id:'assessment',icon:'fa-clipboard-list',label:'التقييم الشهري',href:'assessment.html'});
 menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'التقييم اليومي',href:'daily-evaluation.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'data-entrants')){
+if(hasPermission(currentUser,'data-entrants')){
 menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'مُدخلو البيانات',href:'data-entrants.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'admin-panel')){
+if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({section:'الإدارة'});
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'الإدارة الكاملة',href:'admin.html'});
 }
