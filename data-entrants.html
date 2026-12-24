@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html dir="ltr" lang="en">
+<html dir="rtl" lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KIM KIM — Daily Report</title>
+<title>KIM KIM — مُدخلو البيانات</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
@@ -35,36 +35,20 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-size:15px;font-family:inherit}
 .field:focus{border-color:var(--vio);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 .lbl{display:block;font-size:.74rem;font-weight:800;color:var(--soft);margin-bottom:.3rem}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+thead th{background:#f6f4ff;color:var(--soft);font-size:.72rem;font-weight:800;padding:.6rem;text-align:right;border-bottom:2px solid var(--line)}
+tbody td{padding:.6rem;font-size:.83rem;border-top:1px solid #f0eefc}
+tbody tr:hover{background:#faf8ff}
+.chip{display:inline-flex;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800}
+.modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
+.mc{background:#fff;border-radius:1.3rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
 .gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .login-orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:float 9s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
-.modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
-.mc{background:#fff;border-radius:1.3rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
-.report-container{max-width:850px;margin:0 auto;background:#fff;border:2px solid #000;padding:25px;font-family:'Segoe UI',Tahoma,sans-serif}
-.report-logo{text-align:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #000}
-.report-logo h1{color:#4f46e5;font-size:26px;margin:0;font-weight:800}
-.report-logo p{color:#666;font-size:13px;margin:4px 0}
-.report-header{display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap}
-.report-header-field{flex:1;min-width:200px}
-.report-header-field label{display:block;font-size:12px;color:#666;font-weight:700;margin-bottom:3px}
-.report-header-field input{width:100%;padding:6px;border:none;border-bottom:1px solid #000;font-size:14px;background:transparent}
-.report-section{margin-bottom:18px;padding:15px;border:1px solid #ddd;border-radius:8px;background:#fafafa}
-.report-section-title{font-weight:800;font-size:15px;margin-bottom:10px;color:#333;border-bottom:2px solid #4f46e5;padding-bottom:5px}
-.report-field-row{display:flex;gap:15px;margin-bottom:8px;flex-wrap:wrap}
-.report-field{flex:1;min-width:180px}
-.report-field label{display:block;font-size:12px;color:#666;margin-bottom:3px;font-weight:700}
-.report-field input,.report-field select,.report-field textarea{width:100%;padding:6px;border:1px solid #ccc;border-radius:4px;font-size:14px;background:#fff}
-.report-field textarea{min-height:60px;resize:vertical}
-.checkbox-group{display:flex;flex-wrap:wrap;gap:12px}
-.checkbox-item{display:flex;align-items:center;gap:6px;font-size:13px}
-.checkbox-item input{width:16px;height:16px;accent-color:#4f46e5}
-.radio-group{display:flex;flex-wrap:wrap;gap:12px}
-.radio-item{display:flex;align-items:center;gap:6px;font-size:13px}
-.radio-item input{width:16px;height:16px;accent-color:#4f46e5}
-@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}.report-container{padding:15px}}
-@media print{.app-sidebar,.glass-header,.no-print{display:none!important}.app-main{margin:0!important}.report-container{border:none;padding:0}}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 </style>
 </head>
 <body>
@@ -75,24 +59,23 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
 <div class="bg-white/95 backdrop-blur p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-md fade relative">
 <div class="text-center mb-5">
-<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">📋</div>
-<h1 class="text-2xl font-extrabold" style="background:linear-gradient(90deg,var(--pri),var(--mag));-webkit-background-clip:text;color:transparent">Daily Report</h1>
-<p class="text-gray-500 text-sm mt-1">KIM KIM Academy</p>
+<div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">✏️</div>
+<h1 class="text-2xl font-extrabold" style="background:linear-gradient(90deg,var(--pri),var(--mag));-webkit-background-clip:text;color:transparent">مُدخلو البيانات</h1>
+<p class="text-gray-500 text-sm mt-1">إدارة حسابات مُدخلي البيانات</p>
 </div>
 <div class="space-y-4">
-<div><label class="lbl">Email or Student Number</label><input id="loginId" class="field" placeholder="admin1@kimkim.com or 1001"></div>
-<div><label class="lbl">Password</label>
+<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em"></div>
+<div><label class="lbl">كلمة المرور</label>
 <div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
 <button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
 </div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
-<button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> Login</button>
+<button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> تسجيل الدخول</button>
 </div>
 <div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
-<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--pri)"><i class="fas fa-key" style="color:var(--amb)"></i> Login Info</div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--pri)">👑 Admin:</b> <span class="font-mono">admin1@kimkim.com / 102030</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--sky)">👨‍💼 Manager:</b> <span class="font-mono">em / 111213</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--em)">✏️ Entry:</b> <span class="font-mono">entry1@kimkim.com / 123456</span></div>
+<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--pri)"><i class="fas fa-key" style="color:var(--amb)"></i> بيانات الدخول</div>
+<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--pri)">👑 المدير:</b> <span class="font-mono">admin1@kimkim.com / 102030</span></div>
+<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--sky)">👨‍💼 مدير الإدخال:</b> <span class="font-mono">em / 111213</span></div>
 </div>
 </div>
 </div>
@@ -102,7 +85,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <aside id="adminSidebar" class="app-sidebar">
 <div class="p-5 border-b border-white/10 flex items-center gap-3">
 <div class="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center text-2xl">🎨</div>
-<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">Control Panel</div></div>
+<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
 <nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
@@ -110,9 +93,9 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
 <div class="min-w-0"><div class="text-sm font-extrabold truncate" id="adminName">—</div>
-<div class="text-[11px] text-indigo-200 flex items-center gap-1" id="userRoleDisplay"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> Connected ☁️</div></div>
+<div class="text-[11px] text-indigo-200 flex items-center gap-1" id="userRoleDisplay"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> متصل ☁️</div></div>
 </div>
-<button id="sidebarLogoutBtn" class="btn w-full mt-2 text-xs py-2" style="background:rgba(220,38,38,.2);color:#fca5a5;box-shadow:none"><i class="fas fa-sign-out-alt ml-1"></i> Logout</button>
+<button id="sidebarLogoutBtn" class="btn w-full mt-2 text-xs py-2" style="background:rgba(220,38,38,.2);color:#fca5a5;box-shadow:none"><i class="fas fa-sign-out-alt ml-1"></i> خروج</button>
 </div>
 </aside>
 <div id="sidebarBackdrop" class="hv fixed inset-0 z-[55] lg:hidden" style="background:rgba(30,20,70,.5)" onclick="closeSidebar()"></div>
@@ -122,85 +105,39 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
 <div class="flex items-center gap-3 min-w-0">
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
-<h1 class="font-extrabold truncate text-base md:text-lg">📋 Daily Report</h1>
+<h1 class="font-extrabold truncate text-base md:text-lg">✏️ مُدخلو البيانات</h1>
 </div>
-<div class="flex items-center gap-1.5">
-<button id="editTemplateBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold hv" style="background:var(--amb);color:#fff;box-shadow:none"><i class="fas fa-cog ml-1"></i><span class="hidden sm:inline">Edit Template</span></button>
 <button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
-</div>
 </div>
 </header>
 
 <main class="flex-1 p-3 md:p-5 max-w-5xl mx-auto w-full space-y-4">
 
-<!-- Controls -->
-<div class="card p-4 fade no-print">
-<div class="flex flex-wrap gap-3 items-end">
-<div class="flex-1 min-w-[200px]">
-<label class="lbl">👶 Select Student</label>
-<select id="reportStudent" class="field"></select>
-</div>
-<div>
-<label class="lbl">📅 Date</label>
-<input type="date" id="reportDate" class="field">
-</div>
-<div class="flex gap-2 flex-wrap">
-<button id="saveReportBtn" class="btn bp"><i class="fas fa-save ml-1"></i> Save Report</button>
-<button id="printReportBtn" class="btn" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-print ml-1"></i> Print</button>
-<button id="viewHistoryBtn" class="btn" style="background:var(--sky);color:#fff;box-shadow:none"><i class="fas fa-history ml-1"></i> History</button>
-</div>
+<!-- Info Card -->
+<div class="card p-5 fade" style="background:linear-gradient(110deg,#fef3c7,#fde68a);border:2px solid #fcd34d">
+<div class="flex items-center gap-3">
+<div class="text-4xl">ℹ️</div>
+<div><h2 class="text-lg font-extrabold" style="color:#92400e">مُدخلو البيانات</h2>
+<p class="text-sm" style="color:#78350f">هؤلاء المستخدمون يمكنهم إدخال بيانات الطلاب والتقييمات فقط</p></div>
 </div>
 </div>
 
-<!-- REPORT -->
-<div class="report-container fade" id="reportContainer">
-<div class="report-logo">
-<h1>KIM KIM Academy</h1>
-<p>Academy For Skills Development</p>
-<p style="color:#999;font-size:11px">Daily Report</p>
+<!-- Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<div class="card p-4 text-center" style="border-right:4px solid var(--pri)"><div class="text-xs text-gray-400 mb-1">إجمالي المُدخلين</div><div class="text-2xl font-extrabold" style="color:var(--pri)" id="totalEntrants">0</div></div>
+<div class="card p-4 text-center" style="border-right:4px solid var(--em)"><div class="text-xs text-gray-400 mb-1">النشطين</div><div class="text-2xl font-extrabold" style="color:var(--em)" id="activeEntrants">0</div></div>
+<div class="card p-4 text-center" style="border-right:4px solid var(--red)"><div class="text-xs text-gray-400 mb-1">المعطّلين</div><div class="text-2xl font-extrabold" style="color:var(--red)" id="inactiveEntrants">0</div></div>
 </div>
 
-<div class="report-header">
-<div class="report-header-field">
-<label>Child's Name:</label>
-<input type="text" id="r_childName" readonly>
-</div>
-<div class="report-header-field">
-<label>Date:</label>
-<input type="text" id="r_date" readonly>
-</div>
+<!-- Add Button -->
+<div class="flex justify-end">
+<button id="addEntrantBtn" class="btn bp"><i class="fas fa-user-plus ml-1"></i> إضافة مُدخل بيانات</button>
 </div>
 
-<div id="reportSections"></div>
-
-<div class="report-section">
-<div class="report-section-title">📝 Teacher's Notes</div>
-<div class="report-field">
-<textarea id="r_teacherNotes" class="field" rows="3" placeholder="Any additional notes..."></textarea>
-</div>
-</div>
-
-<div class="flex justify-between items-end mt-6 pt-4" style="border-top:1px solid #000">
-<div>
-<div style="font-size:12px;color:#666">Teacher's Signature</div>
-<div style="margin-top:30px;border-top:1px solid #000;width:200px;padding-top:4px;font-size:12px" id="r_teacherName">—</div>
-</div>
-<div style="text-align:left">
-<div style="font-size:12px;color:#666">Parent's Signature</div>
-<div style="margin-top:30px;border-top:1px solid #000;width:200px;padding-top:4px;font-size:12px">—</div>
-</div>
-</div>
-</div>
-
-<!-- History Panel -->
-<div id="historyPanel" class="hv">
+<!-- Entrants List -->
 <div class="card p-5 fade">
-<div class="flex justify-between items-center mb-3">
-<h3 class="font-extrabold text-lg">📜 Previous Reports</h3>
-<button id="closeHistoryBtn" class="btn text-xs" style="background:#fee2e2;color:#991b1b;box-shadow:none"><i class="fas fa-times ml-1"></i> Close</button>
-</div>
-<div id="historyList" class="space-y-2"></div>
-</div>
+<h3 class="font-extrabold mb-3">👥 قائمة مُدخلي البيانات</h3>
+<div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>البريد</th><th>كلمة المرور</th><th>الحالة</th><th>تاريخ الإنشاء</th><th></th></tr></thead><tbody id="entrantsTable"></tbody></table></div>
 </div>
 
 </main>
@@ -208,35 +145,34 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
-<!-- TEMPLATE EDIT MODAL -->
-<div id="templateModal" class="modal hv"><div class="mc" style="max-width:700px">
+<!-- MODAL: إضافة/تعديل -->
+<div id="entrantModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4">
-<h3 class="text-lg font-extrabold">⚙️ Edit Report Template</h3>
-<button class="btn text-gray-400 closeModal-btn" data-modal="templateModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
+<h3 class="text-lg font-extrabold" id="entrantModalTitle">➕ إضافة مُدخل بيانات</h3>
+<button class="btn text-gray-400 closeModal-btn" data-modal="entrantModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<div class="text-xs text-gray-500 mb-3 p-2 rounded" style="background:#f6f4ff">
-💡 You can add/remove sections and questions. Changes apply to all new reports.
-</div>
-<div id="templateEditor" class="space-y-3"></div>
-<div class="flex gap-2 mt-4">
-<button id="addSectionBtn" class="btn bp flex-1"><i class="fas fa-plus ml-1"></i> Add Section</button>
-<button id="saveTemplateBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--em);box-shadow:none"><i class="fas fa-save ml-1"></i> Save Template</button>
-</div>
+<div class="space-y-3"><input type="hidden" id="editEntrantId">
+<div><label class="lbl">الاسم الكامل *</label><input id="entrantName" class="field"></div>
+<div><label class="lbl">البريد الإلكتروني *</label><input id="entrantEmail" class="field" type="email"></div>
+<div><label class="lbl">كلمة المرور *</label><input id="entrantPass" class="field" value="123456"></div>
+<div><label class="lbl">الحالة</label><select id="entrantStatus" class="field"><option value="active">نشط ✅</option><option value="inactive">مُعطّل ⏸️</option></select></div>
+<div><label class="lbl">ملاحظات (اختياري)</label><textarea id="entrantNotes" class="field" rows="2"></textarea></div>
+<button id="saveEntrantBtn" class="btn bp w-full py-3 font-extrabold">حفظ</button></div>
 </div></div>
 
 <!-- CONFIRM MODAL -->
 <div id="confirmModal" class="modal hv" style="z-index:88"><div class="mc max-w-sm p-6 text-center" style="border-top-color:var(--red)">
 <div class="text-4xl mb-3">🗑️</div>
-<h3 class="font-extrabold text-lg mb-2" id="confirmTitle">Confirm</h3>
-<p class="text-sm text-gray-500 mb-5" id="confirmMsg">Are you sure?</p>
-<div class="flex gap-2"><button id="confirmYes" class="btn flex-1 py-2.5 rounded-xl font-extrabold text-white" style="background:var(--red);box-shadow:none">Yes, Delete</button>
-<button id="confirmNo" class="btn flex-1 py-2.5 rounded-xl font-bold" style="background:#eceafd;color:var(--soft);box-shadow:none">Cancel</button></div>
+<h3 class="font-extrabold text-lg mb-2" id="confirmTitle">تأكيد الحذف</h3>
+<p class="text-sm text-gray-500 mb-5" id="confirmMsg">هل أنتِ متأكدة؟</p>
+<div class="flex gap-2"><button id="confirmYes" class="btn flex-1 py-2.5 rounded-xl font-extrabold text-white" style="background:var(--red);box-shadow:none">نعم، احذف</button>
+<button id="confirmNo" class="btn flex-1 py-2.5 rounded-xl font-bold" style="background:#eceafd;color:var(--soft);box-shadow:none">إلغاء</button></div>
 </div></div>
 
 <div id="toast" class="toast"></div>
 
 <script>
-var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
+var DB_KEY='kimkim_db_v8', SES_KEY='kimkim_ses_v8';
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -250,424 +186,63 @@ data_entry:['create-assessment','assessment','daily-evaluation'],
 parent:['parent-portal']
 };
 
-function hasPermission(user,perm){
-if(!user||!user.role)return false;
-var allowed=PERMISSIONS[user.role]||[];
-return allowed.indexOf(perm)!==-1;
-}
+function hasPermission(user,perm){if(!user||!user.role)return false;var allowed=PERMISSIONS[user.role]||[];return allowed.indexOf(perm)!==-1}
+function getRoleNameAr(role){var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};return names[role]||role}
 
-function getRoleNameAr(role){
-var names={'admin':'👑 Admin','data_manager':'👨‍💼 Data Manager','data_entry':'✏️ Data Entry','parent':'👨‍👩‍👧 Parent'};
-return names[role]||role;
-}
-
-function getDefaultTemplate(){
-return [
-{id:'hygiene',title:'Personal Hygiene & Daily Care',type:'checkbox_group',
-items:[{id:'hand_hygiene',label:'Hand Hygiene',type:'checkbox'},{id:'facial_cleansing',label:'Facial Cleansing',type:'checkbox'},{id:'change_clothing',label:'Change of Clothing (When Necessary)',type:'checkbox'}],
-extra:[{id:'took_nap',label:'Took a Nap:',type:'yesno'}]},
-{id:'diapering',title:'Diapering & Elimination Record',type:'number_fields',
-items:[{id:'total_diapers',label:'Total Diaper Changes:',type:'number'},{id:'urination',label:'Urination (Wet Diapers):',type:'number'},{id:'bowel_movement',label:'Bowel Movement Frequency:',type:'number'},{id:'remaining_supply',label:'Remaining Diaper Supply:',type:'number'}]},
-{id:'mood',title:'Mood & Emotional Well-being',type:'checkbox_group',
-items:[{id:'happy_cheerful',label:'Happy & Cheerful',type:'checkbox'},{id:'calm_relaxed',label:'Calm & Relaxed',type:'checkbox'},{id:'frequent_crying',label:'Frequent Crying',type:'checkbox'},{id:'mood_fluctuations',label:'Mood Fluctuations',type:'checkbox'}]},
-{id:'educational',title:'Educational & Developmental Activities',type:'text_fields',
-items:[{id:'general_knowledge',label:'General Knowledge:',type:'text'},{id:'fine_motor',label:'Fine Motor Skills:',type:'text'},{id:'today_subject',label:"Today's Subject:",type:'text'},{id:'topic_covered',label:'Topic Covered:',type:'text'}]},
-{id:'response',title:"Child's Response During the Session",type:'radio_group',
-items:[{id:'excellent',label:'Excellent Engagement',type:'radio'},{id:'good',label:'Good Participation',type:'radio'},{id:'moderate',label:'Moderate Participation',type:'radio'},{id:'needed_assistance',label:'Needed Assistance & Encouragement',type:'radio'},{id:'limited',label:'Limited Engagement',type:'radio'}]},
-{id:'homework',title:'Previous Homework Status',type:'radio_group',
-items:[{id:'completed',label:'Completed',type:'radio'},{id:'partial',label:'Partially Completed',type:'radio'},{id:'not_completed',label:'Not Completed',type:'radio'},{id:'no_homework',label:'No Homework Assigned',type:'radio'}]}
-];
-}
-
-function makeDB(){
-return{
-users:[
-{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'Admin',type:'admin'},
-{id:2,loginId:'em',password:'111213',role:'data_manager',name:'Data Manager',type:'employee'},
-{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'Data Entry 1',type:'data_entry'},
-{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'Data Entry 2',type:'data_entry'}
-],
-students:[
-{id:1,code:'1001',name:'Sara Ahmed',age:6,class:'Arts & Creativity',parent:'Ahmed Mohamed',fees:500},
-{id:2,code:'1002',name:'Omar Khaled',age:7,class:'Music',parent:'Khaled Ibrahim',fees:550},
-{id:3,code:'1003',name:'Youssef Mohamed',age:5,class:'Arts & Creativity',parent:'Mohamed Ali',fees:500}
-],
-dailyReports:[],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],
-reportTemplate:getDefaultTemplate()
-};
-}
+function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry',status:'active',createdAt:today()},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry',status:'active',createdAt:today()}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dataEntrants:[]}}
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
-function loadDB(){
-return new Promise(function(resolve){
-if(window.KIMKIM){
-window.KIMKIM.loadFromFirestore().then(function(fbData){
-if(fbData&&fbData.students){
-var d=makeDB();
-Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-resolve(d);return;
-}
-resolve(makeDB());
-}).catch(function(){resolve(makeDB())});
-}else{
-var raw=Safe.get(DB_KEY);
-if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
-resolve(makeDB());
-}
-});
-}
+function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;resolve(d);return}catch(e){}}resolve(makeDB())})}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
 
-function saveDB(){
-try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
-}
+function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-function togglePass(){
-var i=$('loginPassword');
-var ic=$('passIcon');
-if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
-else{i.type='password';ic.className='fas fa-eye'}
-}
+function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(u.role!=='admin'&&u.role!=='data_manager')return fail('⛔ هذه الصفحة للمدير ومدير الإدخال فقط');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
 
-function doLogin(){
-var id=$('loginId').value.trim(),pw=$('loginPassword').value;
-var errEl=$('loginError');
-function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
-if(!id||!pw)return fail('⚠️ Please fill all fields');
-var u=null,i;
-for(i=0;i<DB.users.length;i++){
-if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
-}
-if(!u){
-for(i=0;i<DB.students.length;i++){
-if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
-}
-}
-if(!u)return fail('❌ Invalid credentials');
-if(u.role==='parent'){window.location.href='parents.html';return}
-if(!hasPermission(u,'daily-evaluation'))return fail('⛔ No permission');
-currentUser=u;
-Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-enterSystem(u);
-}
+function enterSystem(u){currentUser=u;$('loginView').classList.add('hv');$('mainView').classList.remove('hv');$('adminName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':'👨‍💼';$('sidebarRole').textContent=getRoleNameAr(u.role);$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);buildMenu();renderEntrants()}
 
-// ✅ FIX: currentUser=u في أول سطر
-function enterSystem(u){
-currentUser=u;
-$('loginView').classList.add('hv');
-$('mainView').classList.remove('hv');
-$('adminName').textContent=u.name;
-$('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
-$('sidebarRole').textContent=getRoleNameAr(u.role);
-$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
-if(u.role==='admin'){$('editTemplateBtn').classList.remove('hv')}
-else{$('editTemplateBtn').classList.add('hv')}
-buildMenu();
-populateStudents();
-$('reportDate').value=today();
-loadReportForDate();
-}
-
-function doLogout(){
-if(window.fbAuth)window.fbAuth.signOut();
-currentUser=null;
-Safe.del(SES_KEY);
-location.reload();
-}
+function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
 
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-function buildMenu(){
-if(!currentUser)return;
-var menuItems=[];
-if(hasPermission(currentUser,'dashboard')){
-menuItems.push({section:'Home'});
-menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'Dashboard',href:'index.html'});
-}
-if(hasPermission(currentUser,'finance')){
-menuItems.push({id:'finance',icon:'fa-coins',label:'Finance',href:'index.html#finance'});
-}
-if(hasPermission(currentUser,'parents')){
-menuItems.push({id:'parents',icon:'fa-users',label:'Parents',href:'index.html#parents'});
-}
-if(hasPermission(currentUser,'create-assessment')){
-menuItems.push({section:'Assessments'});
-menuItems.push({id:'create-assessment',icon:'fa-plus-circle',label:'Create Assessment',href:'create-assessment.html'});
-menuItems.push({id:'assessment',icon:'fa-clipboard-list',label:'Monthly Assessment',href:'assessment.html'});
-menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'Daily Report',href:'daily-evaluation.html',active:true});
-}
-if(hasPermission(currentUser,'data-entrants')){
-menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'Data Entrants',href:'data-entrants.html'});
-}
-if(hasPermission(currentUser,'admin-panel')){
-menuItems.push({section:'Admin'});
-menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'Full Admin',href:'admin.html'});
-}
-var html='';
-for(var i=0;i<menuItems.length;i++){
-var item=menuItems[i];
-if(item.section){html+='<div class="side-section">'+item.section+'</div>'}
-else{
-var isActive=item.active?'active':'';
-html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>';
-}
-}
-$('sidebarMenu').innerHTML=html;
-}
+function buildMenu(){if(!currentUser)return;var menuItems=[];if(hasPermission(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}if(hasPermission(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}if(hasPermission(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}if(hasPermission(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}if(hasPermission(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}if(hasPermission(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}if(hasPermission(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html',active:true})}if(hasPermission(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
 
-function populateStudents(){
-var html='<option value="">— Select Student —</option>';
-for(var i=0;i<DB.students.length;i++){
-var s=DB.students[i];
-html+='<option value="'+s.code+'">'+esc(s.name)+' ('+s.code+')</option>';
-}
-$('reportStudent').innerHTML=html;
-if(DB.students.length>0){$('reportStudent').value=DB.students[0].code}
-}
+function renderEntrants(){var entrants=DB.users.filter(function(u){return u.role==='data_entry'});$('totalEntrants').textContent=entrants.length;$('activeEntrants').textContent=entrants.filter(function(e){return e.status!=='inactive'}).length;$('inactiveEntrants').textContent=entrants.filter(function(e){return e.status==='inactive'}).length;var html='';if(entrants.length===0){html='<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش مُدخلين بيانات</td></tr>'}else{for(var i=0;i<entrants.length;i++){var e=entrants[i];var statusChip=e.status==='inactive'?'<span class="chip" style="background:#fee2e2;color:#991b1b">مُعطّل ⏸️</span>':'<span class="chip" style="background:#dcfce7;color:#166534">نشط ✅</span>';html+='<tr><td class="font-bold">'+esc(e.name)+'</td><td class="font-mono text-xs">'+esc(e.loginId)+'</td><td class="font-mono text-xs">'+esc(e.password)+'</td><td>'+statusChip+'</td><td class="text-xs text-gray-500">'+(e.createdAt||'—')+'</td><td class="text-center">';html+='<button onclick="editEntrant('+e.id+')" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-edit"></i></button> ';html+='<button onclick="toggleEntrantStatus('+e.id+')" class="btn text-xs px-2 py-1" style="background:#fef3c7;color:#92400e;box-shadow:none;min-height:auto"><i class="fas fa-'+(e.status==='inactive'?'play':'pause')+'"></i></button> ';html+='<button onclick="delEntrant('+e.id+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';html+='</td></tr>'}}$('entrantsTable').innerHTML=html}
 
-function renderReportSections(template,data){
-var html='';
-for(var i=0;i<template.length;i++){
-var section=template[i];
-var sectionData=data&&data[section.id]?data[section.id]:{};
-html+='<div class="report-section">';
-html+='<div class="report-section-title">'+esc(section.title)+'</div>';
+function openEntrantModal(){$('entrantModalTitle').textContent='➕ إضافة مُدخل بيانات';$('editEntrantId').value='';$('entrantName').value='';$('entrantEmail').value='';$('entrantPass').value='123456';$('entrantStatus').value='active';$('entrantNotes').value='';openModal('entrantModal')}
 
-if(section.type==='checkbox_group'){
-html+='<div class="checkbox-group">';
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-var checked=sectionData[item.id]?'checked':'';
-html+='<label class="checkbox-item"><input type="checkbox" data-section="'+section.id+'" data-item="'+item.id+'" '+checked+'> '+esc(item.label)+'</label>';
-}
-html+='</div>';
-if(section.extra){
-for(var j=0;j<section.extra.length;j++){
-var ex=section.extra[j];
-if(ex.type==='yesno'){
-var yesVal=sectionData[ex.id]==='yes'?'checked':'';
-var noVal=sectionData[ex.id]==='no'?'checked':'';
-html+='<div class="report-field-row" style="margin-top:10px">';
-html+='<label class="checkbox-item"><strong>'+esc(ex.label)+'</strong></label>';
-html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="yes" '+yesVal+'> Yes</label>';
-html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="no" '+noVal+'> No</label>';
-html+='</div>';
-}
-}
-}
-}
-else if(section.type==='number_fields'||section.type==='text_fields'){
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-var val=sectionData[item.id]||'';
-html+='<div class="report-field-row">';
-html+='<div class="report-field"><label>'+esc(item.label)+'</label>';
-html+='<input type="'+item.type+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+esc(val)+'"></div>';
-html+='</div>';
-}
-}
-else if(section.type==='radio_group'){
-html+='<div class="radio-group">';
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-var checked=sectionData[section.id]===item.id?'checked':'';
-html+='<label class="radio-item"><input type="radio" name="radio_'+section.id+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+item.id+'" '+checked+'> '+esc(item.label)+'</label>';
-}
-html+='</div>';
-}
-html+='</div>';
-}
-$('reportSections').innerHTML=html;
-}
+function editEntrant(id){var e=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].id===id){e=DB.users[i];break}}if(!e)return;$('entrantModalTitle').textContent='✏️ تعديل مُدخل بيانات';$('editEntrantId').value=id;$('entrantName').value=e.name;$('entrantEmail').value=e.loginId;$('entrantPass').value=e.password;$('entrantStatus').value=e.status||'active';$('entrantNotes').value=e.notes||'';openModal('entrantModal')}
 
-function collectReportData(){
-var template=DB.reportTemplate||getDefaultTemplate();
-var data={};
-for(var i=0;i<template.length;i++){
-var section=template[i];
-data[section.id]={};
-if(section.type==='checkbox_group'){
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-var el=document.querySelector('input[data-section="'+section.id+'"][data-item="'+item.id+'"]');
-if(el)data[section.id][item.id]=el.checked;
-}
-if(section.extra){
-for(var j=0;j<section.extra.length;j++){
-var ex=section.extra[j];
-if(ex.type==='yesno'){
-var checked=document.querySelector('input[data-section="'+section.id+'"][data-item="'+ex.id+'"]:checked');
-if(checked)data[section.id][ex.id]=checked.value;
-}
-}
-}
-}
-else if(section.type==='number_fields'||section.type==='text_fields'){
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-var el=document.querySelector('input[data-section="'+section.id+'"][data-item="'+item.id+'"]');
-if(el)data[section.id][item.id]=el.value;
-}
-}
-else if(section.type==='radio_group'){
-var checked=document.querySelector('input[name="radio_'+section.id+'"]:checked');
-if(checked)data[section.id]=checked.value;
-}
-}
-return data;
-}
+function saveEntrant(){var name=$('entrantName').value.trim();var email=$('entrantEmail').value.trim();var pass=$('entrantPass').value;var status=$('entrantStatus').value;var notes=$('entrantNotes').value.trim();var eid=$('editEntrantId').value;if(!name||!email||!pass)return showToast('⚠️ كمّلي الحقول المطلوبة');if(eid){for(var i=0;i<DB.users.length;i++){if(DB.users[i].id==eid){DB.users[i].name=name;DB.users[i].loginId=email;DB.users[i].password=pass;DB.users[i].status=status;DB.users[i].notes=notes;break}}showToast('✅ اتعدل')}else{if(DB.users.some(function(u){return u.loginId===email}))return showToast('⚠️ البريد موجود');DB.users.push({id:uid(),loginId:email,password:pass,role:'data_entry',name:name,type:'data_entry',status:status,notes:notes,createdAt:today()});showToast('✅ اتضاف')}saveDB();closeModal('entrantModal');renderEntrants()}
 
-function loadReportForDate(){
-var code=$('reportStudent').value;
-var date=$('reportDate').value||today();
-if(!code){$('reportSections').innerHTML='';return}
-var s=null;
-for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
-if(!s)return;
-$('r_childName').value=s.name;
-$('r_date').value=date;
-var report=null;
-for(var i=0;i<DB.dailyReports.length;i++){
-if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){report=DB.dailyReports[i];break}
-}
-var template=DB.reportTemplate||getDefaultTemplate();
-renderReportSections(template,report?report.data:null);
-$('r_teacherNotes').value=report?report.teacherNotes||'':'';
-$('r_teacherName').textContent=currentUser?currentUser.name:'—';
-}
+function toggleEntrantStatus(id){var e=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].id===id){e=DB.users[i];break}}if(!e)return;e.status=e.status==='active'?'inactive':'active';saveDB();renderEntrants();showToast('✅ اتغيرت الحالة')}
 
-function saveReport(){
-var code=$('reportStudent').value;
-var date=$('reportDate').value||today();
-if(!code)return showToast('⚠️ Please select a student');
-var s=null;
-for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
-if(!s)return;
-var data=collectReportData();
-var report={id:uid(),studentCode:code,studentName:s.name,date:date,data:data,teacherNotes:$('r_teacherNotes').value,teacherName:currentUser?currentUser.name:'—',createdAt:new Date().toISOString()};
-var found=false;
-for(var i=0;i<DB.dailyReports.length;i++){
-if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){DB.dailyReports[i]=report;found=true;break}
-}
-if(!found)DB.dailyReports.push(report);
-saveDB();
-showToast('✅ Report saved successfully');
-}
-
-function showHistory(){
-var code=$('reportStudent').value;
-if(!code)return showToast('⚠️ Please select a student first');
-var reports=DB.dailyReports.filter(function(r){return r.studentCode===code}).sort(function(a,b){return b.date.localeCompare(a.date)});
-var html='';
-if(reports.length===0){html='<p class="text-center text-gray-400 py-6">No reports found</p>'}
-else{
-for(var i=0;i<reports.length;i++){
-var r=reports[i];
-html+='<div class="p-3 rounded-lg flex justify-between items-center" style="background:#f6f4ff;border:1px solid var(--line)">';
-html+='<div><div class="font-bold">'+r.date+'</div><div class="text-xs text-gray-500">By: '+esc(r.teacherName||'—')+'</div></div>';
-html+='<div class="flex gap-2">';
-html+='<button onclick="loadReport(\''+r.studentCode+'\',\''+r.date+'\')" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-eye"></i></button>';
-html+='<button onclick="deleteReport('+r.id+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';
-html+='</div></div>';
-}
-}
-$('historyList').innerHTML=html;
-$('historyPanel').classList.remove('hv');
-}
-
-window.loadReport=function(code,date){$('reportStudent').value=code;$('reportDate').value=date;loadReportForDate();$('historyPanel').classList.add('hv')};
-window.deleteReport=function(id){askConfirm('Delete Report','Are you sure?',function(){DB.dailyReports=DB.dailyReports.filter(function(r){return r.id!==id});saveDB();showHistory();loadReportForDate();showToast('🗑️ Deleted')})};
-function closeHistory(){$('historyPanel').classList.add('hv')}
-
-function openTemplateEditor(){
-var template=DB.reportTemplate||getDefaultTemplate();
-var html='';
-for(var i=0;i<template.length;i++){
-var section=template[i];
-html+='<div class="p-3 rounded-lg border-2 mb-3" style="border-color:var(--line)">';
-html+='<div class="flex justify-between items-center mb-2">';
-html+='<input class="field" style="flex:1;font-weight:bold" value="'+esc(section.title)+'" data-section-title="'+i+'">';
-html+='<button onclick="removeSection('+i+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';
-html+='</div>';
-html+='<div class="text-xs text-gray-500 mb-2">Type: <select class="field" style="padding:4px" data-section-type="'+i+'" onchange="updateSectionType('+i+',this.value)"><option value="checkbox_group"'+(section.type==='checkbox_group'?' selected':'')+'>Checkboxes</option><option value="radio_group"'+(section.type==='radio_group'?' selected':'')+'>Radio Buttons</option><option value="number_fields"'+(section.type==='number_fields'?' selected':'')+'>Number Fields</option><option value="text_fields"'+(section.type==='text_fields'?' selected':'')+'>Text Fields</option></select></div>';
-html+='<div class="space-y-2" id="items-'+i+'">';
-for(var j=0;j<section.items.length;j++){
-var item=section.items[j];
-html+='<div class="flex gap-2 items-center">';
-html+='<input class="field" style="flex:1;padding:4px" value="'+esc(item.label)+'" data-item-label="'+i+'-'+j+'">';
-html+='<button onclick="removeItem('+i+','+j+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-times"></i></button>';
-html+='</div>';
-}
-html+='</div>';
-html+='<button onclick="addItem('+i+')" class="btn text-xs mt-2" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-plus ml-1"></i> Add Item</button>';
-html+='</div>';
-}
-$('templateEditor').innerHTML=html;
-openModal('templateModal');
-}
-
-window.updateSectionType=function(idx,type){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[idx].type=type};
-window.addItem=function(sectionIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[sectionIdx].items.push({id:'item_'+uid(),label:'New Item',type:DB.reportTemplate[sectionIdx].type==='radio_group'?'radio':'checkbox'});openTemplateEditor()};
-window.removeItem=function(sectionIdx,itemIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[sectionIdx].items.splice(itemIdx,1);openTemplateEditor()};
-window.removeSection=function(sectionIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate.splice(sectionIdx,1);openTemplateEditor()};
-
-$('addSectionBtn').addEventListener('click',function(){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate.push({id:'section_'+uid(),title:'New Section',type:'checkbox_group',items:[{id:'item_'+uid(),label:'New Item',type:'checkbox'}]});openTemplateEditor()});
-$('saveTemplateBtn').addEventListener('click',function(){
-var titleInputs=document.querySelectorAll('[data-section-title]');
-var typeInputs=document.querySelectorAll('[data-section-type]');
-var labelInputs=document.querySelectorAll('[data-item-label]');
-for(var i=0;i<titleInputs.length;i++){var idx=parseInt(titleInputs[i].getAttribute('data-section-title'));if(DB.reportTemplate[idx])DB.reportTemplate[idx].title=titleInputs[i].value}
-for(var i=0;i<typeInputs.length;i++){var idx=parseInt(typeInputs[i].getAttribute('data-section-type'));if(DB.reportTemplate[idx])DB.reportTemplate[idx].type=typeInputs[i].value}
-for(var i=0;i<labelInputs.length;i++){var parts=labelInputs[i].getAttribute('data-item-label').split('-');var sIdx=parseInt(parts[0]),iIdx=parseInt(parts[1]);if(DB.reportTemplate[sIdx]&&DB.reportTemplate[sIdx].items[iIdx]){DB.reportTemplate[sIdx].items[iIdx].label=labelInputs[i].value}}
-saveDB();closeModal('templateModal');loadReportForDate();showToast('✅ Template saved');
-});
+function delEntrant(id){askConfirm('حذف مُدخل البيانات','متأكدة من الحذف؟',function(){DB.users=DB.users.filter(function(u){return u.id!==id});saveDB();renderEntrants();showToast('🗑️ اتحذف')})}
 
 function openModal(id){$(id).classList.remove('hv')}
 function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
-// ✅ FIX: currentUser=u في restoreSession
-function restoreSession(){
-loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw)return;
-try{
-var s=JSON.parse(raw);
-var u=null;
-for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u&&hasPermission(u,'daily-evaluation')){currentUser=u;enterSystem(u)}
-else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-}catch(e){}
-});
-}
+function restoreSession(){loadDB().then(function(){var raw=Safe.get(SES_KEY);if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}try{var s=JSON.parse(raw);var u=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}if(u&&(u.role==='admin'||u.role==='data_manager')){currentUser=u;enterSystem(u)}else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}}catch(e){$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}})}
 
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('togglePassBtn').addEventListener('click',togglePass);
-$('logoutBtn').addEventListener('click',doLogout);
-$('headerLogoutBtn').addEventListener('click',doLogout);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
+$('headerLogoutBtn').addEventListener('click',doLogout);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
-$('reportStudent').addEventListener('change',loadReportForDate);
-$('reportDate').addEventListener('change',loadReportForDate);
-$('saveReportBtn').addEventListener('click',saveReport);
-$('printReportBtn').addEventListener('click',function(){window.print()});
-$('viewHistoryBtn').addEventListener('click',showHistory);
-$('closeHistoryBtn').addEventListener('click',closeHistory);
-$('editTemplateBtn').addEventListener('click',openTemplateEditor);
+$('addEntrantBtn').addEventListener('click',openEntrantModal);
+$('saveEntrantBtn').addEventListener('click',saveEntrant);
 $('confirmYes').addEventListener('click',function(){closeModal('confirmModal');if(confirmCb){var f=confirmCb;confirmCb=null;f()}});
 $('confirmNo').addEventListener('click',function(){closeModal('confirmModal')});
-
-var closeBtns=document.querySelectorAll('.closeModal-btn');
-for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))})}
-
+var closeBtns=document.querySelectorAll('.closeModal-btn');for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))})}
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
+window.editEntrant=editEntrant;window.toggleEntrantStatus=toggleEntrantStatus;window.delEntrant=delEntrant;
 
 restoreSession();
 </script>
