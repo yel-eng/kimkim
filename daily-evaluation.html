@@ -42,8 +42,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
 .mc{background:#fff;border-radius:1.3rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
-
-/* Report Styles */
 .report-container{max-width:850px;margin:0 auto;background:#fff;border:2px solid #000;padding:25px;font-family:'Segoe UI',Tahoma,sans-serif}
 .report-logo{text-align:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid #000}
 .report-logo h1{color:#4f46e5;font-size:26px;margin:0;font-weight:800}
@@ -65,7 +63,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .radio-group{display:flex;flex-wrap:wrap;gap:12px}
 .radio-item{display:flex;align-items:center;gap:6px;font-size:13px}
 .radio-item input{width:16px;height:16px;accent-color:#4f46e5}
-
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}.report-container{padding:15px}}
 @media print{.app-sidebar,.glass-header,.no-print{display:none!important}.app-main{margin:0!important}.report-container{border:none;padding:0}}
 </style>
@@ -108,9 +105,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">Control Panel</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
-<div class="side-section">Loading...</div>
-</nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -248,7 +243,6 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 
-// ===== PERMISSIONS SYSTEM (Fallback) =====
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
@@ -267,7 +261,6 @@ var names={'admin':'👑 Admin','data_manager':'👨‍💼 Data Manager','data_
 return names[role]||role;
 }
 
-// ===== DEFAULT TEMPLATE =====
 function getDefaultTemplate(){
 return [
 {id:'hygiene',title:'Personal Hygiene & Daily Care',type:'checkbox_group',
@@ -354,12 +347,15 @@ if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:
 }
 if(!u)return fail('❌ Invalid credentials');
 if(u.role==='parent'){window.location.href='parents.html';return}
+if(!hasPermission(u,'daily-evaluation'))return fail('⛔ No permission');
 currentUser=u;
 Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
 enterSystem(u);
 }
 
+// ✅ FIX: currentUser=u في أول سطر
 function enterSystem(u){
+currentUser=u;
 $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
 $('adminName').textContent=u.name;
@@ -432,7 +428,6 @@ $('reportStudent').innerHTML=html;
 if(DB.students.length>0){$('reportStudent').value=DB.students[0].code}
 }
 
-// ===== RENDER REPORT SECTIONS =====
 function renderReportSections(template,data){
 var html='';
 for(var i=0;i<template.length;i++){
@@ -464,7 +459,6 @@ html+='</div>';
 }
 }
 }
-
 else if(section.type==='number_fields'||section.type==='text_fields'){
 for(var j=0;j<section.items.length;j++){
 var item=section.items[j];
@@ -475,7 +469,6 @@ html+='<input type="'+item.type+'" data-section="'+section.id+'" data-item="'+it
 html+='</div>';
 }
 }
-
 else if(section.type==='radio_group'){
 html+='<div class="radio-group">';
 for(var j=0;j<section.items.length;j++){
@@ -485,7 +478,6 @@ html+='<label class="radio-item"><input type="radio" name="radio_'+section.id+'"
 }
 html+='</div>';
 }
-
 html+='</div>';
 }
 $('reportSections').innerHTML=html;
@@ -497,7 +489,6 @@ var data={};
 for(var i=0;i<template.length;i++){
 var section=template[i];
 data[section.id]={};
-
 if(section.type==='checkbox_group'){
 for(var j=0;j<section.items.length;j++){
 var item=section.items[j];
@@ -514,7 +505,6 @@ if(checked)data[section.id][ex.id]=checked.value;
 }
 }
 }
-
 else if(section.type==='number_fields'||section.type==='text_fields'){
 for(var j=0;j<section.items.length;j++){
 var item=section.items[j];
@@ -522,7 +512,6 @@ var el=document.querySelector('input[data-section="'+section.id+'"][data-item="'
 if(el)data[section.id][item.id]=el.value;
 }
 }
-
 else if(section.type==='radio_group'){
 var checked=document.querySelector('input[name="radio_'+section.id+'"]:checked');
 if(checked)data[section.id]=checked.value;
@@ -540,12 +529,10 @@ for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.studen
 if(!s)return;
 $('r_childName').value=s.name;
 $('r_date').value=date;
-
 var report=null;
 for(var i=0;i<DB.dailyReports.length;i++){
 if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){report=DB.dailyReports[i];break}
 }
-
 var template=DB.reportTemplate||getDefaultTemplate();
 renderReportSections(template,report?report.data:null);
 $('r_teacherNotes').value=report?report.teacherNotes||'':'';
@@ -559,23 +546,13 @@ if(!code)return showToast('⚠️ Please select a student');
 var s=null;
 for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
 if(!s)return;
-
 var data=collectReportData();
-var report={
-id:uid(),studentCode:code,studentName:s.name,date:date,data:data,
-teacherNotes:$('r_teacherNotes').value,
-teacherName:currentUser?currentUser.name:'—',
-createdAt:new Date().toISOString()
-};
-
+var report={id:uid(),studentCode:code,studentName:s.name,date:date,data:data,teacherNotes:$('r_teacherNotes').value,teacherName:currentUser?currentUser.name:'—',createdAt:new Date().toISOString()};
 var found=false;
 for(var i=0;i<DB.dailyReports.length;i++){
-if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){
-DB.dailyReports[i]=report;found=true;break;
-}
+if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){DB.dailyReports[i]=report;found=true;break}
 }
 if(!found)DB.dailyReports.push(report);
-
 saveDB();
 showToast('✅ Report saved successfully');
 }
@@ -601,23 +578,10 @@ $('historyList').innerHTML=html;
 $('historyPanel').classList.remove('hv');
 }
 
-window.loadReport=function(code,date){
-$('reportStudent').value=code;
-$('reportDate').value=date;
-loadReportForDate();
-$('historyPanel').classList.add('hv');
-};
-
-window.deleteReport=function(id){
-askConfirm('Delete Report','Are you sure?',function(){
-DB.dailyReports=DB.dailyReports.filter(function(r){return r.id!==id});
-saveDB();showHistory();loadReportForDate();showToast('🗑️ Deleted');
-});
-};
-
+window.loadReport=function(code,date){$('reportStudent').value=code;$('reportDate').value=date;loadReportForDate();$('historyPanel').classList.add('hv')};
+window.deleteReport=function(id){askConfirm('Delete Report','Are you sure?',function(){DB.dailyReports=DB.dailyReports.filter(function(r){return r.id!==id});saveDB();showHistory();loadReportForDate();showToast('🗑️ Deleted')})};
 function closeHistory(){$('historyPanel').classList.add('hv')}
 
-// ===== TEMPLATE EDITOR =====
 function openTemplateEditor(){
 var template=DB.reportTemplate||getDefaultTemplate();
 var html='';
@@ -645,63 +609,28 @@ $('templateEditor').innerHTML=html;
 openModal('templateModal');
 }
 
-window.updateSectionType=function(idx,type){
-if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();
-DB.reportTemplate[idx].type=type;
-};
+window.updateSectionType=function(idx,type){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[idx].type=type};
+window.addItem=function(sectionIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[sectionIdx].items.push({id:'item_'+uid(),label:'New Item',type:DB.reportTemplate[sectionIdx].type==='radio_group'?'radio':'checkbox'});openTemplateEditor()};
+window.removeItem=function(sectionIdx,itemIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[sectionIdx].items.splice(itemIdx,1);openTemplateEditor()};
+window.removeSection=function(sectionIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate.splice(sectionIdx,1);openTemplateEditor()};
 
-window.addItem=function(sectionIdx){
-if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();
-DB.reportTemplate[sectionIdx].items.push({id:'item_'+uid(),label:'New Item',type:DB.reportTemplate[sectionIdx].type==='radio_group'?'radio':'checkbox'});
-openTemplateEditor();
-};
-
-window.removeItem=function(sectionIdx,itemIdx){
-if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();
-DB.reportTemplate[sectionIdx].items.splice(itemIdx,1);
-openTemplateEditor();
-};
-
-window.removeSection=function(sectionIdx){
-if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();
-DB.reportTemplate.splice(sectionIdx,1);
-openTemplateEditor();
-};
-
-$('addSectionBtn').addEventListener('click',function(){
-if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();
-DB.reportTemplate.push({id:'section_'+uid(),title:'New Section',type:'checkbox_group',items:[{id:'item_'+uid(),label:'New Item',type:'checkbox'}]});
-openTemplateEditor();
-});
-
+$('addSectionBtn').addEventListener('click',function(){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate.push({id:'section_'+uid(),title:'New Section',type:'checkbox_group',items:[{id:'item_'+uid(),label:'New Item',type:'checkbox'}]});openTemplateEditor()});
 $('saveTemplateBtn').addEventListener('click',function(){
 var titleInputs=document.querySelectorAll('[data-section-title]');
 var typeInputs=document.querySelectorAll('[data-section-type]');
 var labelInputs=document.querySelectorAll('[data-item-label]');
-for(var i=0;i<titleInputs.length;i++){
-var idx=parseInt(titleInputs[i].getAttribute('data-section-title'));
-if(DB.reportTemplate[idx])DB.reportTemplate[idx].title=titleInputs[i].value;
-}
-for(var i=0;i<typeInputs.length;i++){
-var idx=parseInt(typeInputs[i].getAttribute('data-section-type'));
-if(DB.reportTemplate[idx])DB.reportTemplate[idx].type=typeInputs[i].value;
-}
-for(var i=0;i<labelInputs.length;i++){
-var parts=labelInputs[i].getAttribute('data-item-label').split('-');
-var sIdx=parseInt(parts[0]),iIdx=parseInt(parts[1]);
-if(DB.reportTemplate[sIdx]&&DB.reportTemplate[sIdx].items[iIdx]){
-DB.reportTemplate[sIdx].items[iIdx].label=labelInputs[i].value;
-}
-}
+for(var i=0;i<titleInputs.length;i++){var idx=parseInt(titleInputs[i].getAttribute('data-section-title'));if(DB.reportTemplate[idx])DB.reportTemplate[idx].title=titleInputs[i].value}
+for(var i=0;i<typeInputs.length;i++){var idx=parseInt(typeInputs[i].getAttribute('data-section-type'));if(DB.reportTemplate[idx])DB.reportTemplate[idx].type=typeInputs[i].value}
+for(var i=0;i<labelInputs.length;i++){var parts=labelInputs[i].getAttribute('data-item-label').split('-');var sIdx=parseInt(parts[0]),iIdx=parseInt(parts[1]);if(DB.reportTemplate[sIdx]&&DB.reportTemplate[sIdx].items[iIdx]){DB.reportTemplate[sIdx].items[iIdx].label=labelInputs[i].value}}
 saveDB();closeModal('templateModal');loadReportForDate();showToast('✅ Template saved');
 });
 
-// ===== UTILS =====
 function openModal(id){$(id).classList.remove('hv')}
 function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
+// ✅ FIX: currentUser=u في restoreSession
 function restoreSession(){
 loadDB().then(function(){
 var raw=Safe.get(SES_KEY);
@@ -710,13 +639,12 @@ try{
 var s=JSON.parse(raw);
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u&&hasPermission(u,'daily-evaluation'))enterSystem(u);
+if(u&&hasPermission(u,'daily-evaluation')){currentUser=u;enterSystem(u)}
 else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
 }catch(e){}
 });
 }
 
-// Event Listeners
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
@@ -737,16 +665,9 @@ $('confirmYes').addEventListener('click',function(){closeModal('confirmModal');i
 $('confirmNo').addEventListener('click',function(){closeModal('confirmModal')});
 
 var closeBtns=document.querySelectorAll('.closeModal-btn');
-for(var i=0;i<closeBtns.length;i++){
-closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))});
-}
+for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))})}
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
-
-// Make functions global for onclick
-window.editEntrant=function(){};
-window.toggleEntrantStatus=function(){};
-window.delEntrant=function(){};
 
 restoreSession();
 </script>
