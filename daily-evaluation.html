@@ -235,7 +235,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-var DB_KEY='kimkim_db_v8', SES_KEY='kimkim_ses_v8';
+var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -268,7 +268,39 @@ function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'1020
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
-function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;resolve(d);return}catch(e){}}resolve(makeDB())})}
+// ✅ الحل: force update users بعد كل تحميل
+function forceUpdateUsers(){
+  var required=[
+    {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
+    {id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},
+    {id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
+    {id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
+  ];
+  for(var i=0;i<required.length;i++){
+    var req=required[i];
+    var found=false;
+    for(var j=0;j<DB.users.length;j++){
+      if(DB.users[j].loginId===req.loginId){
+        DB.users[j].password=req.password;
+        DB.users[j].role=req.role;
+        DB.users[j].name=req.name;
+        found=true;
+        break;
+      }
+    }
+    if(!found)DB.users.push(req);
+  }
+  // حذف الـ users القديمة اللي مش محتاجاها
+  var validIds=[];
+  for(var i=0;i<required.length;i++)validIds.push(required[i].loginId);
+  DB.users=DB.users.filter(function(u){
+    return validIds.indexOf(u.loginId)!==-1 || u.type==='parent';
+  });
+  saveDB();
+  console.log('✅ Users updated:', DB.users.length);
+}
+
+function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;forceUpdateUsers();resolve(d);return}catch(e){}}resolve(makeDB())})}
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
