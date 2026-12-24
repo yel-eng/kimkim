@@ -228,16 +228,20 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
-// ✅ FIX: إضافة employee في PERMISSIONS
+// ✅ FIX: صلاحيات صحيحة - data_manager مش يشوف finance/accounts/dashboard
 var PERMISSIONS={
-  admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
-  data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+  admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
+  data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees'],
   data_entry:['create-assessment','assessment','daily-evaluation'],
   parent:['parent-portal'],
-  employee:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel']
+  employee:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees']
 };
 
+// ✅ FIX: hasPerm تستخدم window.KIMKIM.checkPermission لو متاح
 function hasPerm(user,perm){
+  if(window.KIMKIM && window.KIMKIM.checkPermission){
+    return window.KIMKIM.checkPermission(user, perm);
+  }
   if(!user||!user.role)return false;
   var role=user.role;
   if(role==='employee') role='data_manager';
@@ -245,7 +249,11 @@ function hasPerm(user,perm){
   return allowed.indexOf(perm)!==-1;
 }
 
-function getRoleNameAr(role){var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};return names[role]||role}
+function getRoleNameAr(role){
+  if(window.KIMKIM && window.KIMKIM.getRoleName) return window.KIMKIM.getRoleName(role);
+  var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+  return names[role]||role;
+}
 
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -253,7 +261,6 @@ function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'1020
 
 var DB=makeDB();
 
-// ✅ FIX: forceUpdateUsers
 function forceUpdateUsers(){
   var required=[
     {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
@@ -278,14 +285,12 @@ function forceUpdateUsers(){
 
 function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;forceUpdateUsers();resolve(d);return}catch(e){}}resolve(makeDB())})}
 
-// ✅ FIX: saveDB مع cleanupOldData
 function saveDB(){
   cleanupOldData();
   try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
 }
 
-// ✅ CLEANUP
 function cleanupOldData(){
   var MAX_DAILY=30, MAX_MONTHLY=30, deleted=0;
   if(DB.dailyReports && DB.dailyReports.length>MAX_DAILY){DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});var toDelete=DB.dailyReports.length-MAX_DAILY;DB.dailyReports=DB.dailyReports.slice(0,MAX_DAILY);deleted+=toDelete;console.log('🗑️ تم حذف '+toDelete+' تقرير يومي قديم')}
@@ -298,7 +303,6 @@ function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='pas
 
 function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
 
-// ✅ FIX: enterSystem بدون loadDB()
 function enterSystem(u){
   currentUser=u;
   $('loginView').classList.add('hv');
@@ -320,7 +324,38 @@ function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}cur
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-function buildMenu(){if(!currentUser){var html='<div class="side-section">التقييمات</div>';html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';html+='<a href="assessment.html" class="side-link active"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}var menuItems=[];if(hasPerm(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}if(hasPerm(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}if(hasPerm(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}if(hasPerm(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}if(hasPerm(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}if(hasPerm(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html',active:true});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}if(hasPerm(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}if(hasPerm(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
+// ✅ FIX: buildMenu مع الموظفين + صلاحيات صحيحة
+function buildMenu(){
+  if(!currentUser){
+    var html='<div class="side-section">التقييمات</div>';
+    html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';
+    html+='<a href="assessment.html" class="side-link active"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';
+    html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';
+    html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';
+    $('sidebarMenu').innerHTML=html;
+    return;
+  }
+  var menuItems=[];
+  if(hasPerm(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
+  if(hasPerm(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}
+  if(hasPerm(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}
+  if(hasPerm(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}
+  if(hasPerm(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}
+  if(hasPerm(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html',active:true});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}
+  if(hasPerm(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}
+  if(hasPerm(currentUser,'admin-panel')||hasPerm(currentUser,'employees')){
+    menuItems.push({section:'الإدارة'});
+    if(hasPerm(currentUser,'admin-panel')){menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}
+    if(hasPerm(currentUser,'employees')){menuItems.push({label:'👔 الموظفين',icon:'fa-user-tie',href:'employees.html'})}
+  }
+  var html='';
+  for(var i=0;i<menuItems.length;i++){
+    var item=menuItems[i];
+    if(item.section){html+='<div class="side-section">'+item.section+'</div>'}
+    else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}
+  }
+  $('sidebarMenu').innerHTML=html;
+}
 
 function renderStudentsList(){$('studentSelector').classList.remove('hv');$('assessmentForm').classList.add('hv');currentMonth=$('assessMonth').value||thisMonth();var q=($('stuSearch').value||'').toLowerCase();var list=DB.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)!==-1||s.code.indexOf(q)!==-1});var html='';if(list.length===0){html='<p class="text-center text-gray-400 py-8">مفيش طلاب</p>'}else{for(var i=0;i<list.length;i++){var s=list[i];var key=s.code+'_'+currentMonth;var existing=DB.monthlyAssessments[key];var pct=existing?calcPct(existing.responses||{}).pct:0;html+='<div class="stu-card" data-code="'+s.code+'">';html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳</span>');html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>'}}$('studentsGrid').innerHTML=html;var cards=$('studentsGrid').querySelectorAll('.stu-card');for(var i=0;i<cards.length;i++){cards[i].addEventListener('click',function(){openAssessment(this.getAttribute('data-code'))})}}
 
@@ -396,7 +431,6 @@ function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('sho
 
 function printAssessment(){var heads=document.querySelectorAll('.acc-head');for(var i=0;i<heads.length;i++)heads[i].classList.add('open');var bodies=document.querySelectorAll('.acc-body');for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');setTimeout(function(){window.print()},300)}
 
-// ✅ FIX: restoreSession مع forceUpdateUsers + قبول employee
 function restoreSession(){
   loadDB().then(function(){
     var raw=Safe.get(SES_KEY);
@@ -405,24 +439,10 @@ function restoreSession(){
       var s=JSON.parse(raw);
       var u=null;
       for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-      // ✅ FIX: لو الـ user مش موجود، نعمله من الـ session
-      if(!u && s.role){
-        u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role};
-      }
-      if(u&&hasPerm(u,'assessment')){
-        console.log('Restoring session for:', u.name, 'role:', u.role);
-        currentUser=u;
-        enterSystem(u);
-      }else{
-        console.log('No valid session or no permission. User:', u);
-        $('loginView').classList.remove('hv');
-        $('mainView').classList.add('hv');
-      }
-    }catch(e){
-      console.error('Session restore error:', e);
-      $('loginView').classList.remove('hv');
-      $('mainView').classList.add('hv');
-    }
+      if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
+      if(u&&hasPerm(u,'assessment')){console.log('Restoring session for:', u.name, 'role:', u.role);currentUser=u;enterSystem(u)}
+      else{console.log('No valid session or no permission. User:', u);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
+    }catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
   });
 }
 
