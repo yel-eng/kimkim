@@ -17,6 +17,7 @@
     folder: 'kimkim-reports'
   };
 
+  // ===== نظام الصلاحيات =====
   const ROLES = {
     ADMIN: 'admin',
     DATA_MANAGER: 'data_manager',
@@ -120,6 +121,7 @@
     } catch (e) { console.error('❌ Lock failed:', e); return false; }
   }
 
+  // ===== دوال الصلاحيات =====
   function checkPermission(user, permission) {
     if (!user || !user.role) return false;
     let role = user.role;
@@ -150,6 +152,7 @@
     return names[role] || role;
   }
 
+  // ===== الحسابات الافتراضية =====
   const DEFAULT_USERS = [
     {id: 1, loginId: 'admin1@kimkim.com', password: '102030', role: 'admin', name: 'المدير الرئيسي', type: 'admin'},
     {id: 2, loginId: 'em', password: '111213', role: 'data_manager', name: 'مدير إدخال البيانات', type: 'employee'},
@@ -175,43 +178,42 @@
     getRoleName
   };
 
-  // ✅ إضافة CSS لإخفاء صندوق بيانات الدخول
-  var hideStyle = document.createElement('style');
-  hideStyle.textContent = `
-    /* إخفاء صندوق بيانات الدخول من جميع الصفحات */
-    div[style*="background:linear-gradient(120deg,#eef2ff"] {
-      display: none !important;
-    }
-  `;
-  if (document.head) {
-    document.head.appendChild(hideStyle);
-  } else {
-    document.addEventListener('DOMContentLoaded', function() {
-      document.head.appendChild(hideStyle);
-    });
-  }
-
-  // ✅ JavaScript لإخفاء الصندوق ديناميكياً
-  function hideLoginCredentials() {
-    var allDivs = document.querySelectorAll('div');
-    for (var i = 0; i < allDivs.length; i++) {
-      var div = allDivs[i];
-      if (div.textContent.includes('بيانات الدخول') && div.querySelector('.font-mono')) {
-        div.style.display = 'none';
+  // ✅ إخفاء صندوق بيانات الدخول (آمن - بيستهدف الصندوق فقط)
+  function hideLoginBox() {
+    try {
+      // نبحث عن أيقونة المفتاح 🔑 اللي جوه صندوق بيانات الدخول
+      var keyIcons = document.querySelectorAll('i.fa-key');
+      for (var i = 0; i < keyIcons.length; i++) {
+        var icon = keyIcons[i];
+        // نتأكد إن الأيقونة جوه div فيه كلمة "بيانات الدخول"
+        var textParent = icon.parentElement;
+        if (textParent && textParent.textContent.includes('بيانات الدخول')) {
+          // نطلع للأب الكبير اللي فيه class "mt-5" (ده الصندوق كله)
+          var box = textParent.closest('.mt-5');
+          if (box) {
+            box.style.display = 'none';
+            console.log('🔒 تم إخفاء صندوق بيانات الدخول بأمان');
+          }
+        }
       }
+    } catch (e) {
+      console.warn('⚠️ خطأ في إخفاء صندوق بيانات الدخول:', e);
     }
   }
 
+  // تشغيل الإخفاء بعد تحميل الصفحة
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
       loadSDK().then(init);
-      hideLoginCredentials();
+      hideLoginBox();
     });
   } else {
     loadSDK().then(init);
-    hideLoginCredentials();
+    hideLoginBox();
   }
 
-  // إعادة المحاولة بعد ثانية (للتأكد من تحميل كل العناصر)
-  setTimeout(hideLoginCredentials, 1000);
+  // إعادة المحاولة بعد فترات (للتأكد من تحميل كل العناصر)
+  setTimeout(hideLoginBox, 500);
+  setTimeout(hideLoginBox, 1500);
+  setTimeout(hideLoginBox, 3000);
 })();
