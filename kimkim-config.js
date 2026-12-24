@@ -25,9 +25,10 @@
     PARENT: 'parent'
   };
 
+  // ✅ التعديل هنا: شيلنا finance و accounts من data_manager، ضفنا admin-panel
   const PERMISSIONS = {
     admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel'],
-    data_manager: ['parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel'],
+    data_manager: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel'],
     data_entry: ['create-assessment', 'assessment', 'daily-evaluation'],
     parent: ['parent-portal']
   };
