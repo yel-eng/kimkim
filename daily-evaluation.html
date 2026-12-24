@@ -254,7 +254,17 @@ items:{hand_hygiene:'Hand Hygiene',facial_cleansing:'Facial Cleansing',change_cl
 yes:'Yes',no:'No',yesLabel:'Yes',noLabel:'No'}
 };
 
-function t(key){var keys=key.split('.');var obj=translations[currentLang];for(var i=0;i<keys.length;i++){if(obj[keys[i]]===undefined)return key;obj=obj[keys[i]]}return obj}
+// ✅ FIX: دالة t() تتعامل مع undefined
+function t(key){
+  if(!key || typeof key !== 'string') return key || '';
+  var keys=key.split('.');
+  var obj=translations[currentLang];
+  for(var i=0;i<keys.length;i++){
+    if(obj[keys[i]]===undefined) return key;
+    obj=obj[keys[i]];
+  }
+  return obj;
+}
 
 function setLang(lang){currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langAr').classList.toggle('active',lang==='ar');$('langEn').classList.toggle('active',lang==='en');var els=document.querySelectorAll('[data-i18n]');for(var i=0;i<els.length;i++){var key=els[i].getAttribute('data-i18n');els[i].textContent=t(key)}var placeholders=document.querySelectorAll('[data-i18n-placeholder]');for(var i=0;i<placeholders.length;i++){var key=placeholders[i].getAttribute('data-i18n-placeholder');placeholders[i].placeholder=t(key)}if(currentUser){populateStudents();loadReportForDate()}}
 
@@ -268,7 +278,6 @@ function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'1020
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
-// ✅ الحل: force update users بعد كل تحميل
 function forceUpdateUsers(){
   var required=[
     {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
@@ -290,12 +299,9 @@ function forceUpdateUsers(){
     }
     if(!found)DB.users.push(req);
   }
-  // حذف الـ users القديمة اللي مش محتاجاها
   var validIds=[];
   for(var i=0;i<required.length;i++)validIds.push(required[i].loginId);
-  DB.users=DB.users.filter(function(u){
-    return validIds.indexOf(u.loginId)!==-1 || u.type==='parent';
-  });
+  DB.users=DB.users.filter(function(u){return validIds.indexOf(u.loginId)!==-1 || u.type==='parent'});
   saveDB();
   console.log('✅ Users updated:', DB.users.length);
 }
@@ -317,7 +323,67 @@ function buildMenu(){if(!currentUser){var html='<div class="side-section">الت
 
 function populateStudents(){var html='<option value="">'+t('selectStudent')+'</option>';for(var i=0;i<DB.students.length;i++){var s=DB.students[i];html+='<option value="'+s.code+'">'+esc(s.name)+' ('+s.code+')</option>'}$('reportStudent').innerHTML=html;if(DB.students.length>0){$('reportStudent').value=DB.students[0].code}}
 
-function renderReportSections(template,data){var html='';for(var i=0;i<template.length;i++){var section=template[i];var sectionData=data&&data[section.id]?data[section.id]:{};html+='<div class="report-section">';html+='<div class="report-section-title">'+t(section.titleKey)+'</div>';if(section.type==='checkbox_group'){html+='<div class="checkbox-group">';for(var j=0;j<section.items.length;j++){var item=section.items[j];var checked=sectionData[item.id]?'checked':'';html+='<label class="checkbox-item"><input type="checkbox" data-section="'+section.id+'" data-item="'+item.id+'" '+checked+'> '+t(item.labelKey)+'</label>'}html+='</div>';if(section.extra){for(var j=0;j<section.extra.length;j++){var ex=section.extra[j];if(ex.type==='yesno'){var yesVal=sectionData[ex.id]==='yes'?'checked':'';var noVal=sectionData[ex.id]==='no'?'checked':'';html+='<div class="report-field-row" style="margin-top:10px">';html+='<label class="checkbox-item"><strong>'+t(ex.labelKey)+'</strong></label>';html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="yes" '+yesVal+'> '+t('yesLabel')+'</label>';html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="no" '+noVal+'> '+t('noLabel')+'</label>';html+='</div>'}}}}else if(section.type==='number_fields'||section.type==='text_fields'){for(var j=0;j<section.items.length;j++){var item=section.items[j];var val=sectionData[item.id]||'';html+='<div class="report-field-row">';html+='<div class="report-field"><label>'+t(item.labelKey)+'</label>';html+='<input type="'+item.type+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+esc(val)+'"></div>';html+='</div>'}}else if(section.type==='radio_group'){html+='<div class="radio-group">';for(var j=0;j<section.items.length;j++){var item=section.items[j];var checked=sectionData[section.id]===item.id?'checked':'';html+='<label class="radio-item"><input type="radio" name="radio_'+section.id+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+item.id+'" '+checked+'> '+t(item.labelKey)+'</label>'}html+='</div>'}html+='</div>'}$('reportSections').innerHTML=html}
+// ✅ FIX: renderReportSections مع fallback للبيانات القديمة
+function renderReportSections(template,data){
+  var html='';
+  for(var i=0;i<template.length;i++){
+    var section=template[i];
+    var sectionData=data&&data[section.id]?data[section.id]:{};
+    html+='<div class="report-section">';
+    // ✅ fallback: titleKey || title
+    var sectionTitle=section.titleKey?t(section.titleKey):(section.title||'');
+    html+='<div class="report-section-title">'+esc(sectionTitle)+'</div>';
+    if(section.type==='checkbox_group'){
+      html+='<div class="checkbox-group">';
+      for(var j=0;j<section.items.length;j++){
+        var item=section.items[j];
+        var checked=sectionData[item.id]?'checked':'';
+        // ✅ fallback: labelKey || label
+        var itemLabel=item.labelKey?t(item.labelKey):(item.label||'');
+        html+='<label class="checkbox-item"><input type="checkbox" data-section="'+section.id+'" data-item="'+item.id+'" '+checked+'> '+esc(itemLabel)+'</label>';
+      }
+      html+='</div>';
+      if(section.extra){
+        for(var j=0;j<section.extra.length;j++){
+          var ex=section.extra[j];
+          if(ex.type==='yesno'){
+            var yesVal=sectionData[ex.id]==='yes'?'checked':'';
+            var noVal=sectionData[ex.id]==='no'?'checked':'';
+            var exLabel=ex.labelKey?t(ex.labelKey):(ex.label||'');
+            html+='<div class="report-field-row" style="margin-top:10px">';
+            html+='<label class="checkbox-item"><strong>'+esc(exLabel)+'</strong></label>';
+            html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="yes" '+yesVal+'> '+t('yesLabel')+'</label>';
+            html+='<label class="checkbox-item"><input type="radio" name="extra_'+section.id+'_'+ex.id+'" data-section="'+section.id+'" data-item="'+ex.id+'" value="no" '+noVal+'> '+t('noLabel')+'</label>';
+            html+='</div>';
+          }
+        }
+      }
+    }
+    else if(section.type==='number_fields'||section.type==='text_fields'){
+      for(var j=0;j<section.items.length;j++){
+        var item=section.items[j];
+        var val=sectionData[item.id]||'';
+        var itemLabel=item.labelKey?t(item.labelKey):(item.label||'');
+        html+='<div class="report-field-row">';
+        html+='<div class="report-field"><label>'+esc(itemLabel)+'</label>';
+        html+='<input type="'+item.type+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+esc(val)+'"></div>';
+        html+='</div>';
+      }
+    }
+    else if(section.type==='radio_group'){
+      html+='<div class="radio-group">';
+      for(var j=0;j<section.items.length;j++){
+        var item=section.items[j];
+        var checked=sectionData[section.id]===item.id?'checked':'';
+        var itemLabel=item.labelKey?t(item.labelKey):(item.label||'');
+        html+='<label class="radio-item"><input type="radio" name="radio_'+section.id+'" data-section="'+section.id+'" data-item="'+item.id+'" value="'+item.id+'" '+checked+'> '+esc(itemLabel)+'</label>';
+      }
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  $('reportSections').innerHTML=html;
+}
 
 function collectReportData(){var template=DB.reportTemplate||getDefaultTemplate();var data={};for(var i=0;i<template.length;i++){var section=template[i];data[section.id]={};if(section.type==='checkbox_group'){for(var j=0;j<section.items.length;j++){var item=section.items[j];var el=document.querySelector('input[data-section="'+section.id+'"][data-item="'+item.id+'"]');if(el)data[section.id][item.id]=el.checked}if(section.extra){for(var j=0;j<section.extra.length;j++){var ex=section.extra[j];if(ex.type==='yesno'){var checked=document.querySelector('input[data-section="'+section.id+'"][data-item="'+ex.id+'"]:checked');if(checked)data[section.id][ex.id]=checked.value}}}}else if(section.type==='number_fields'||section.type==='text_fields'){for(var j=0;j<section.items.length;j++){var item=section.items[j];var el=document.querySelector('input[data-section="'+section.id+'"][data-item="'+item.id+'"]');if(el)data[section.id][item.id]=el.value}}else if(section.type==='radio_group'){var checked=document.querySelector('input[name="radio_'+section.id+'"]:checked');if(checked)data[section.id]=checked.value}}return data}
 
@@ -331,7 +397,7 @@ window.loadReport=function(code,date){$('reportStudent').value=code;$('reportDat
 window.deleteReport=function(id){askConfirm('حذف تقرير',t('confirmDelete'),function(){DB.dailyReports=DB.dailyReports.filter(function(r){return r.id!==id});saveDB();showHistory();loadReportForDate();showToast(t('deleted'))})}
 function closeHistory(){$('historyPanel').classList.add('hv')}
 
-function openTemplateEditor(){var template=DB.reportTemplate||getDefaultTemplate();var html='';for(var i=0;i<template.length;i++){var section=template[i];html+='<div class="p-3 rounded-lg border-2 mb-3" style="border-color:var(--line)">';html+='<div class="flex justify-between items-center mb-2">';html+='<input class="field" style="flex:1;font-weight:bold" value="'+t(section.titleKey)+'" data-section-title="'+i+'">';html+='<button onclick="removeSection('+i+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';html+='</div>';html+='<div class="text-xs text-gray-500 mb-2">النوع: <select class="field" style="padding:4px" data-section-type="'+i+'" onchange="updateSectionType('+i+',this.value)"><option value="checkbox_group"'+(section.type==='checkbox_group'?' selected':'')+'>مربعات اختيار</option><option value="radio_group"'+(section.type==='radio_group'?' selected':'')+'>أزرار اختيار</option><option value="number_fields"'+(section.type==='number_fields'?' selected':'')+'>حقول أرقام</option><option value="text_fields"'+(section.type==='text_fields'?' selected':'')+'>حقول نصية</option></select></div>';html+='<div class="space-y-2" id="items-'+i+'">';for(var j=0;j<section.items.length;j++){var item=section.items[j];html+='<div class="flex gap-2 items-center">';html+='<input class="field" style="flex:1;padding:4px" value="'+t(item.labelKey)+'" data-item-label="'+i+'-'+j+'">';html+='<button onclick="removeItem('+i+','+j+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-times"></i></button>';html+='</div>'}html+='</div>';html+='<button onclick="addItem('+i+')" class="btn text-xs mt-2" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-plus ml-1"></i> إضافة عنصر</button>';html+='</div>'}$('templateEditor').innerHTML=html;openModal('templateModal')}
+function openTemplateEditor(){var template=DB.reportTemplate||getDefaultTemplate();var html='';for(var i=0;i<template.length;i++){var section=template[i];html+='<div class="p-3 rounded-lg border-2 mb-3" style="border-color:var(--line)">';html+='<div class="flex justify-between items-center mb-2">';var sectionTitle=section.titleKey?t(section.titleKey):(section.title||'');html+='<input class="field" style="flex:1;font-weight:bold" value="'+esc(sectionTitle)+'" data-section-title="'+i+'">';html+='<button onclick="removeSection('+i+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';html+='</div>';html+='<div class="text-xs text-gray-500 mb-2">النوع: <select class="field" style="padding:4px" data-section-type="'+i+'" onchange="updateSectionType('+i+',this.value)"><option value="checkbox_group"'+(section.type==='checkbox_group'?' selected':'')+'>مربعات اختيار</option><option value="radio_group"'+(section.type==='radio_group'?' selected':'')+'>أزرار اختيار</option><option value="number_fields"'+(section.type==='number_fields'?' selected':'')+'>حقول أرقام</option><option value="text_fields"'+(section.type==='text_fields'?' selected':'')+'>حقول نصية</option></select></div>';html+='<div class="space-y-2" id="items-'+i+'">';for(var j=0;j<section.items.length;j++){var item=section.items[j];var itemLabel=item.labelKey?t(item.labelKey):(item.label||'');html+='<div class="flex gap-2 items-center">';html+='<input class="field" style="flex:1;padding:4px" value="'+esc(itemLabel)+'" data-item-label="'+i+'-'+j+'">';html+='<button onclick="removeItem('+i+','+j+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-times"></i></button>';html+='</div>'}html+='</div>';html+='<button onclick="addItem('+i+')" class="btn text-xs mt-2" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-plus ml-1"></i> إضافة عنصر</button>';html+='</div>'}$('templateEditor').innerHTML=html;openModal('templateModal')}
 
 window.updateSectionType=function(idx,type){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[idx].type=type}
 window.addItem=function(sectionIdx){if(!DB.reportTemplate)DB.reportTemplate=getDefaultTemplate();DB.reportTemplate[sectionIdx].items.push({id:'item_'+uid(),labelKey:'items.new_item',type:DB.reportTemplate[sectionIdx].type==='radio_group'?'radio':'checkbox'});openTemplateEditor()}
