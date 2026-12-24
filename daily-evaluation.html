@@ -235,7 +235,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-// ✅ v8 موحد مع باقي الملفات
 var DB_KEY='kimkim_db_v8', SES_KEY='kimkim_ses_v8';
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function $(id){return document.getElementById(id)}
@@ -257,95 +256,33 @@ yes:'Yes',no:'No',yesLabel:'Yes',noLabel:'No'}
 
 function t(key){var keys=key.split('.');var obj=translations[currentLang];for(var i=0;i<keys.length;i++){if(obj[keys[i]]===undefined)return key;obj=obj[keys[i]]}return obj}
 
-function setLang(lang){
-currentLang=lang;
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-$('langAr').classList.toggle('active',lang==='ar');
-$('langEn').classList.toggle('active',lang==='en');
-var els=document.querySelectorAll('[data-i18n]');
-for(var i=0;i<els.length;i++){var key=els[i].getAttribute('data-i18n');els[i].textContent=t(key)}
-var placeholders=document.querySelectorAll('[data-i18n-placeholder]');
-for(var i=0;i<placeholders.length;i++){var key=placeholders[i].getAttribute('data-i18n-placeholder');placeholders[i].placeholder=t(key)}
-if(currentUser){populateStudents();loadReportForDate()}
-}
+function setLang(lang){currentLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('langAr').classList.toggle('active',lang==='ar');$('langEn').classList.toggle('active',lang==='en');var els=document.querySelectorAll('[data-i18n]');for(var i=0;i<els.length;i++){var key=els[i].getAttribute('data-i18n');els[i].textContent=t(key)}var placeholders=document.querySelectorAll('[data-i18n-placeholder]');for(var i=0;i<placeholders.length;i++){var key=placeholders[i].getAttribute('data-i18n-placeholder');placeholders[i].placeholder=t(key)}if(currentUser){populateStudents();loadReportForDate()}}
 
 var PERMISSIONS={admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_entry:['create-assessment','assessment','daily-evaluation'],parent:['parent-portal']};
-
 function hasPermission(user,perm){if(!user||!user.role)return false;var allowed=PERMISSIONS[user.role]||[];return allowed.indexOf(perm)!==-1}
 function getRoleNameAr(role){var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};return names[role]||role}
 
-function getDefaultTemplate(){return [
-{id:'hygiene',titleKey:'sections.hygiene',type:'checkbox_group',items:[{id:'hand_hygiene',labelKey:'items.hand_hygiene',type:'checkbox'},{id:'facial_cleansing',labelKey:'items.facial_cleansing',type:'checkbox'},{id:'change_clothing',labelKey:'items.change_clothing',type:'checkbox'}],extra:[{id:'took_nap',labelKey:'items.took_nap',type:'yesno'}]},
-{id:'diapering',titleKey:'sections.diapering',type:'number_fields',items:[{id:'total_diapers',labelKey:'items.total_diapers',type:'number'},{id:'urination',labelKey:'items.urination',type:'number'},{id:'bowel_movement',labelKey:'items.bowel_movement',type:'number'},{id:'remaining_supply',labelKey:'items.remaining_supply',type:'number'}]},
-{id:'mood',titleKey:'sections.mood',type:'checkbox_group',items:[{id:'happy_cheerful',labelKey:'items.happy_cheerful',type:'checkbox'},{id:'calm_relaxed',labelKey:'items.calm_relaxed',type:'checkbox'},{id:'frequent_crying',labelKey:'items.frequent_crying',type:'checkbox'},{id:'mood_fluctuations',labelKey:'items.mood_fluctuations',type:'checkbox'}]},
-{id:'educational',titleKey:'sections.educational',type:'text_fields',items:[{id:'general_knowledge',labelKey:'items.general_knowledge',type:'text'},{id:'fine_motor',labelKey:'items.fine_motor',type:'text'},{id:'today_subject',labelKey:'items.today_subject',type:'text'},{id:'topic_covered',labelKey:'items.topic_covered',type:'text'}]},
-{id:'response',titleKey:'sections.response',type:'radio_group',items:[{id:'excellent',labelKey:'items.excellent',type:'radio'},{id:'good',labelKey:'items.good',type:'radio'},{id:'moderate',labelKey:'items.moderate',type:'radio'},{id:'needed_assistance',labelKey:'items.needed_assistance',type:'radio'},{id:'limited',labelKey:'items.limited',type:'radio'}]},
-{id:'homework',titleKey:'sections.homework',type:'radio_group',items:[{id:'completed',labelKey:'items.completed',type:'radio'},{id:'partial',labelKey:'items.partial',type:'radio'},{id:'not_completed',labelKey:'items.not_completed',type:'radio'},{id:'no_homework',labelKey:'items.no_homework',type:'radio'}]}
-]}
+function getDefaultTemplate(){return [{id:'hygiene',titleKey:'sections.hygiene',type:'checkbox_group',items:[{id:'hand_hygiene',labelKey:'items.hand_hygiene',type:'checkbox'},{id:'facial_cleansing',labelKey:'items.facial_cleansing',type:'checkbox'},{id:'change_clothing',labelKey:'items.change_clothing',type:'checkbox'}],extra:[{id:'took_nap',labelKey:'items.took_nap',type:'yesno'}]},{id:'diapering',titleKey:'sections.diapering',type:'number_fields',items:[{id:'total_diapers',labelKey:'items.total_diapers',type:'number'},{id:'urination',labelKey:'items.urination',type:'number'},{id:'bowel_movement',labelKey:'items.bowel_movement',type:'number'},{id:'remaining_supply',labelKey:'items.remaining_supply',type:'number'}]},{id:'mood',titleKey:'sections.mood',type:'checkbox_group',items:[{id:'happy_cheerful',labelKey:'items.happy_cheerful',type:'checkbox'},{id:'calm_relaxed',labelKey:'items.calm_relaxed',type:'checkbox'},{id:'frequent_crying',labelKey:'items.frequent_crying',type:'checkbox'},{id:'mood_fluctuations',labelKey:'items.mood_fluctuations',type:'checkbox'}]},{id:'educational',titleKey:'sections.educational',type:'text_fields',items:[{id:'general_knowledge',labelKey:'items.general_knowledge',type:'text'},{id:'fine_motor',labelKey:'items.fine_motor',type:'text'},{id:'today_subject',labelKey:'items.today_subject',type:'text'},{id:'topic_covered',labelKey:'items.topic_covered',type:'text'}]},{id:'response',titleKey:'sections.response',type:'radio_group',items:[{id:'excellent',labelKey:'items.excellent',type:'radio'},{id:'good',labelKey:'items.good',type:'radio'},{id:'moderate',labelKey:'items.moderate',type:'radio'},{id:'needed_assistance',labelKey:'items.needed_assistance',type:'radio'},{id:'limited',labelKey:'items.limited',type:'radio'}]},{id:'homework',titleKey:'sections.homework',type:'radio_group',items:[{id:'completed',labelKey:'items.completed',type:'radio'},{id:'partial',labelKey:'items.partial',type:'radio'},{id:'not_completed',labelKey:'items.not_completed',type:'radio'},{id:'no_homework',labelKey:'items.no_homework',type:'radio'}]}]}
 
 function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],dailyReports:[],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],reportTemplate:getDefaultTemplate()}}
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
 function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;resolve(d);return}catch(e){}}resolve(makeDB())})}
-
 function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-function doLogin(){
-var id=$('loginId').value.trim(),pw=$('loginPassword').value;
-var errEl=$('loginError');
-function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
-if(!id||!pw)return fail(t('fillAllFields'));
-var u=null,i;
-for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
-if(!u){for(i=0;i<DB.students.length;i++){if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}}}
-if(!u)return fail(t('invalidCredentials'));
-if(u.role==='parent'){window.location.href='parents.html';return}
-if(!hasPermission(u,'daily-evaluation'))return fail(t('noPermission'));
-currentUser=u;
-Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-enterSystem(u);
-}
+function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail(t('fillAllFields'));var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u){for(i=0;i<DB.students.length;i++){if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}}}if(!u)return fail(t('invalidCredentials'));if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPermission(u,'daily-evaluation'))return fail(t('noPermission'));currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
 
-// ✅ FIX: NO loadDB() call inside enterSystem()
-function enterSystem(u){
-currentUser=u;
-$('loginView').classList.add('hv');
-$('mainView').classList.remove('hv');
-$('adminName').textContent=u.name;
-$('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
-$('sidebarRole').textContent=getRoleNameAr(u.role);
-$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
-if(u.role==='admin'){$('editTemplateBtn').classList.remove('hv')}
-else{$('editTemplateBtn').classList.add('hv')}
-buildMenu();
-populateStudents();
-$('reportDate').value=today();
-loadReportForDate();
-}
+// ✅ FIX: NO loadDB() inside enterSystem()
+function enterSystem(u){currentUser=u;$('loginView').classList.add('hv');$('mainView').classList.remove('hv');$('adminName').textContent=u.name;$('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');$('sidebarRole').textContent=getRoleNameAr(u.role);$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);if(u.role==='admin'){$('editTemplateBtn').classList.remove('hv')}else{$('editTemplateBtn').classList.add('hv')}buildMenu();populateStudents();$('reportDate').value=today();loadReportForDate()}
 
 function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-function buildMenu(){
-if(!currentUser){var html='<div class="side-section">التقييمات</div>';html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';html+='<a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';html+='<a href="daily-evaluation.html" class="side-link active"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}
-var menuItems=[];
-if(hasPermission(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
-if(hasPermission(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}
-if(hasPermission(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}
-if(hasPermission(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}
-if(hasPermission(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}
-if(hasPermission(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html',active:true})}
-if(hasPermission(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}
-if(hasPermission(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}
-var html='';
-for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}
-$('sidebarMenu').innerHTML=html;
-}
+function buildMenu(){if(!currentUser){var html='<div class="side-section">التقييمات</div>';html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';html+='<a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';html+='<a href="daily-evaluation.html" class="side-link active"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}var menuItems=[];if(hasPermission(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}if(hasPermission(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}if(hasPermission(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}if(hasPermission(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}if(hasPermission(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}if(hasPermission(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html',active:true})}if(hasPermission(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}if(hasPermission(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
 
 function populateStudents(){var html='<option value="">'+t('selectStudent')+'</option>';for(var i=0;i<DB.students.length;i++){var s=DB.students[i];html+='<option value="'+s.code+'">'+esc(s.name)+' ('+s.code+')</option>'}$('reportStudent').innerHTML=html;if(DB.students.length>0){$('reportStudent').value=DB.students[0].code}}
 
@@ -378,32 +315,15 @@ function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
-// ✅ FIXED RESTORE SESSION - No double loadDB()
-function restoreSession(){
-loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
-try{
-var s=JSON.parse(raw);
-var u=null;
-for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u&&hasPermission(u,'daily-evaluation')){
-console.log('Restoring session for:', u.name);
-// ✅ مباشرة enterSystem بدون loadDB() تاني
-enterSystem(u);
-}else{
-console.log('No valid session or no permission');
-$('loginView').classList.remove('hv');$('mainView').classList.add('hv');
-}
-}catch(e){console.log('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-});
-}
+// ✅ FIXED RESTORE SESSION
+function restoreSession(){loadDB().then(function(){var raw=Safe.get(SES_KEY);if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}try{var s=JSON.parse(raw);var u=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}if(u&&hasPermission(u,'daily-evaluation')){console.log('Restoring session for:', u.name);enterSystem(u)}else{console.log('No valid session or no permission');$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}}catch(e){console.log('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}})}
 
+// ✅ FIXED EVENT LISTENERS - Removed $('logoutBtn') which doesn't exist
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('togglePassBtn').addEventListener('click',togglePass);
-$('logoutBtn').addEventListener('click',doLogout);
+// ❌ REMOVED: $('logoutBtn').addEventListener('click',doLogout); // element doesn't exist
 $('headerLogoutBtn').addEventListener('click',doLogout);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
 $('openSidebarBtn').addEventListener('click',openSidebar);
@@ -417,8 +337,7 @@ $('closeHistoryBtn').addEventListener('click',closeHistory);
 $('editTemplateBtn').addEventListener('click',openTemplateEditor);
 $('confirmYes').addEventListener('click',function(){closeModal('confirmModal');if(confirmCb){var f=confirmCb;confirmCb=null;f()}});
 $('confirmNo').addEventListener('click',function(){closeModal('confirmModal')});
-var closeBtns=document.querySelectorAll('.closeModal-btn');
-for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))})}
+var closeBtns=document.querySelectorAll('.closeModal-btn');for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('data-modal'))})}
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 window.editEntrant=function(){};window.toggleEntrantStatus=function(){};window.delEntrant=function(){};window.setLang=setLang;
 
