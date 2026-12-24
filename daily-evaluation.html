@@ -251,7 +251,8 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
+// ✅ FIX: v8 موحد مع باقي الملفات
+var DB_KEY='kimkim_db_v8', SES_KEY='kimkim_ses_v8';
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -391,7 +392,6 @@ document.documentElement.lang=lang;
 document.documentElement.dir=lang==='ar'?'rtl':'ltr';
 $('langAr').classList.toggle('active',lang==='ar');
 $('langEn').classList.toggle('active',lang==='en');
-// Update all translatable elements
 var els=document.querySelectorAll('[data-i18n]');
 for(var i=0;i<els.length;i++){
 var key=els[i].getAttribute('data-i18n');
@@ -402,7 +402,6 @@ for(var i=0;i<placeholders.length;i++){
 var key=placeholders[i].getAttribute('data-i18n-placeholder');
 placeholders[i].placeholder=t(key);
 }
-// Re-render report if visible
 if(currentUser){
 populateStudents();
 loadReportForDate();
@@ -812,11 +811,9 @@ function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirm
 
 // ✅ FIXED RESTORE SESSION
 function restoreSession(){
-// First load DB
 loadDB().then(function(){
 var raw=Safe.get(SES_KEY);
 if(!raw){
-// No session - show login
 $('loginView').classList.remove('hv');
 $('mainView').classList.add('hv');
 return;
@@ -869,13 +866,11 @@ for(var i=0;i<closeBtns.length;i++){closeBtns[i].addEventListener('click',functi
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
-// Make functions global for onclick
 window.editEntrant=function(){};
 window.toggleEntrantStatus=function(){};
 window.delEntrant=function(){};
 window.setLang=setLang;
 
-// Start
 restoreSession();
 </script>
 </body>
