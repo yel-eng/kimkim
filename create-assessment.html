@@ -63,7 +63,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <p class="text-gray-500 text-sm mt-2">اختاري الطالب والشهر وابدأي التقييم الشهري</p>
 </div>
 <div class="space-y-4">
-<div><label class="lbl">البريد أو اسم المستخدم</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em أو entry1@kimkim.com"></div>
+<div><label class="lbl">البريد أو اسم المستخدم</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em"></div>
 <div><label class="lbl">كلمة المرور</label>
 <div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
 <button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
@@ -93,7 +93,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
 <div class="min-w-0"><div class="text-sm font-extrabold truncate" id="staffName">—</div>
-<div class="text-[11px] text-indigo-200 flex items-center gap-1" id="userRoleDisplay"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> متصل بالسحابة ☁️</div></div>
+<div class="text-[11px] text-indigo-200 flex items-center gap-1" id="userRoleDisplay"><span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> متصل ☁️</div></div>
 </div>
 <button id="sidebarLogoutBtn" class="btn w-full mt-2 text-xs py-2" style="background:rgba(220,38,38,.2);color:#fca5a5;box-shadow:none"><i class="fas fa-sign-out-alt ml-1"></i> خروج</button>
 </div>
@@ -143,7 +143,6 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
-// ===== PERMISSIONS (Fallback) =====
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
@@ -182,32 +181,27 @@ var DB=makeDB(), currentUser=null;
 
 function loadDB(){
 return new Promise(function(resolve){
-if(window.KIMKIM){
-window.KIMKIM.loadFromFirestore().then(function(fbData){
-if(fbData&&fbData.students){
-var d=makeDB();
-Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-resolve(d);return;
-}
-resolve(makeDB());
-}).catch(function(){resolve(makeDB())});
-}else{
 var raw=Safe.get(DB_KEY);
-if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
-resolve(makeDB());
+if(raw){
+try{
+var p=JSON.parse(raw);
+var d=makeDB();
+Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+DB=d;
+resolve(d);return;
+}catch(e){}
 }
+resolve(makeDB());
 });
 }
 
 function saveDB(){
 try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
+if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
 }
 
 function togglePass(){
-var i=$('loginPassword');
-var ic=$('passIcon');
+var i=$('loginPassword'),ic=$('passIcon');
 if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
 else{i.type='password';ic.className='fas fa-eye'}
 }
@@ -223,13 +217,12 @@ if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
 }
 if(!u)return fail('❌ بيانات غير صحيحة');
 if(u.role==='parent'){window.location.href='parents.html';return}
-if(!hasPermission(u,'create-assessment'))return fail('⛔ مفيش صلاحية لفتح هذه الصفحة');
+if(!hasPermission(u,'create-assessment'))return fail('⛔ مفيش صلاحية');
 currentUser=u;
 Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
 enterSystem(u);
 }
 
-// ✅ FIX: currentUser=u في أول السطر
 function enterSystem(u){
 currentUser=u;
 $('loginView').classList.add('hv');
@@ -239,12 +232,14 @@ $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨
 $('sidebarRole').textContent=getRoleNameAr(u.role);
 $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
 buildMenu();
+loadDB().then(function(){
 $('assessMonth').value=thisMonth();
 renderStudents();
+});
 }
 
 function doLogout(){
-if(window.fbAuth)window.fbAuth.signOut();
+if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}
 currentUser=null;
 Safe.del(SES_KEY);
 location.reload();
@@ -253,6 +248,7 @@ location.reload();
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
+// ✅ buildMenu محدّث — فيه "الطلاب" و"الحسابات"
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
@@ -265,6 +261,12 @@ menuItems.push({id:'finance',icon:'fa-coins',label:'المالية',href:'index.
 }
 if(hasPermission(currentUser,'parents')){
 menuItems.push({id:'parents',icon:'fa-users',label:'أولياء الأمور',href:'index.html#parents'});
+}
+if(hasPermission(currentUser,'students')){
+menuItems.push({id:'students',icon:'fa-user-graduate',label:'الطلاب',href:'index.html#students'});
+}
+if(hasPermission(currentUser,'accounts')){
+menuItems.push({id:'accounts',icon:'fa-users-cog',label:'الحسابات',href:'index.html#accounts'});
 }
 if(hasPermission(currentUser,'create-assessment')){
 menuItems.push({section:'التقييمات'});
@@ -343,20 +345,26 @@ window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
 }
 
 function restoreSession(){
-loadDB().then(function(){
 var raw=Safe.get(SES_KEY);
-if(!raw)return;
+if(!raw){
+$('loginView').classList.remove('hv');
+$('mainView').classList.add('hv');
+return;
+}
 try{
 var s=JSON.parse(raw);
+loadDB().then(function(){
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
 if(u&&hasPermission(u,'create-assessment')){currentUser=u;enterSystem(u)}
 else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-}catch(e){}
 });
+}catch(e){
+$('loginView').classList.remove('hv');
+$('mainView').classList.add('hv');
+}
 }
 
-// Event Listeners
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
