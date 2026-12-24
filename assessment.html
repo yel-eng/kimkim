@@ -219,18 +219,15 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-// ===== GLOBALS =====
 var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var currentUser=null, currentStudentCode=null, currentMonth=null, confirmCb=null;
 
-// ===== HELPERS =====
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
-// ===== PERMISSIONS =====
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
@@ -249,14 +246,12 @@ var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍�
 return names[role]||role;
 }
 
-// ===== STORAGE =====
 var Safe={
 get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
 set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
 del:function(k){try{localStorage.removeItem(k)}catch(e){}}
 };
 
-// ===== DB =====
 function makeDB(){
 return{
 users:[
@@ -294,12 +289,9 @@ resolve(makeDB());
 
 function saveDB(){
 try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){
-try{window.KIMKIM.saveToFirestore(DB)}catch(e){}
-}
+if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
 }
 
-// ===== LOGIN =====
 function togglePass(){
 var i=$('loginPassword'),ic=$('passIcon');
 if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
@@ -323,39 +315,22 @@ Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
 enterSystem(u);
 }
 
-// ===== ENTER SYSTEM (THE FIX) =====
 function enterSystem(u){
-// ✅ MUST SET currentUser FIRST
 currentUser=u;
-
-// Hide login, show main
 $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
-
-// Update UI
 $('staffName').textContent=u.name||'—';
 $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
 $('sidebarRole').textContent=getRoleNameAr(u.role);
 $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
-
-// ✅ BUILD MENU IMMEDIATELY
 buildMenu();
-
-// Load data
 loadDB().then(function(){
-// Set month
 $('assessMonth').value=thisMonth();
-
-// Check URL params
 var params=new URLSearchParams(window.location.search);
 currentStudentCode=params.get('student')||sessionStorage.getItem('current_assess_student');
 currentMonth=params.get('month')||sessionStorage.getItem('current_assess_month')||thisMonth();
-
-if(currentStudentCode){
-openAssessment(currentStudentCode);
-}else{
-renderStudentsList();
-}
+if(currentStudentCode){openAssessment(currentStudentCode)}
+else{renderStudentsList()}
 });
 }
 
@@ -366,15 +341,11 @@ Safe.del(SES_KEY);
 location.reload();
 }
 
-// ===== SIDEBAR =====
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
 function buildMenu(){
-console.log('buildMenu called, currentUser:', currentUser);
 if(!currentUser){
-console.log('No currentUser, building default menu');
-// Build default menu for safety
 var html='<div class="side-section">التقييمات</div>';
 html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';
 html+='<a href="assessment.html" class="side-link active"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';
@@ -395,6 +366,12 @@ menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'
 }
 if(hasPerm(currentUser,'parents')){
 menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'});
+}
+if(hasPerm(currentUser,'students')){
+menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'});
+}
+if(hasPerm(currentUser,'accounts')){
+menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'});
 }
 if(hasPerm(currentUser,'create-assessment')){
 menuItems.push({section:'التقييمات'});
@@ -420,12 +397,9 @@ var isActive=item.active?'active':'';
 html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>';
 }
 }
-
-console.log('Menu HTML:', html);
 $('sidebarMenu').innerHTML=html;
 }
 
-// ===== STUDENTS LIST =====
 function renderStudentsList(){
 $('studentSelector').classList.remove('hv');
 $('assessmentForm').classList.add('hv');
@@ -511,7 +485,6 @@ if(months<0){years--;months+=12}
 $('as_age').value=years+' سنة و '+months+' شهر';
 }
 
-// ===== SECTIONS (14) =====
 var SECTIONS=[
 {id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',desc:'قياس قدرة الطفل على الانتباه.',skills:[
 {id:'v_att',title:'1- الانتباه البصري',items:[{id:'va1',s:'تثبيت النظر على مثير واحد',e:'النظر إلى الكرة'},{id:'va2',s:'متابعة مثير متحرك',e:'متابعة كرة'},{id:'va3',s:'تتبع مثير بصري',e:'تتبع ضوء'},{id:'va4',s:'الانتباه لصورة محددة',e:'النظر لصورة'},{id:'va5',s:'البحث عن مثير',e:'استخراج سيارة'},{id:'va6',s:'الانتباه وسط مشتتات',e:'تحديد تفاحة'},{id:'va7',s:'المسح البصري',e:'البحث عن صورة'},{id:'va8',s:'الانتباه الانتقائي',e:'اختيار الأحمر'},{id:'va9',s:'الانتباه المستمر',e:'إكمال النشاط'}]},
@@ -726,11 +699,9 @@ for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');
 setTimeout(function(){window.print()},300);
 }
 
-// ===== RESTORE SESSION =====
 function restoreSession(){
 var raw=Safe.get(SES_KEY);
 if(!raw){
-// No session - show login
 $('loginView').classList.remove('hv');
 $('mainView').classList.add('hv');
 return;
@@ -742,23 +713,15 @@ var u=null;
 for(var i=0;i<DB.users.length;i++){
 if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}
 }
-if(u&&hasPerm(u,'assessment')){
-console.log('Restoring session for:', u.name);
-enterSystem(u);
-}else{
-console.log('No valid session found');
-$('loginView').classList.remove('hv');
-$('mainView').classList.add('hv');
-}
+if(u&&hasPerm(u,'assessment')){currentUser=u;enterSystem(u)}
+else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
 });
 }catch(e){
-console.log('Session restore error:', e);
 $('loginView').classList.remove('hv');
 $('mainView').classList.add('hv');
 }
 }
 
-// ===== EVENT LISTENERS =====
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
@@ -779,7 +742,6 @@ $('stuSearch').addEventListener('input',renderStudentsList);
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
-// Start
 restoreSession();
 </script>
 </body>
