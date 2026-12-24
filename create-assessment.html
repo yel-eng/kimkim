@@ -62,19 +62,11 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <p class="text-gray-500 text-sm mt-2">اختاري الطالب والشهر وابدأي التقييم الشهري</p>
 </div>
 <div class="space-y-4">
-<div>
-<label class="lbl">البريد أو اسم المستخدم</label>
-<input id="loginId" class="field" placeholder="admin1@kimkim.com أو em أو entry1@kimkim.com">
-</div>
-<div>
-<label class="lbl">كلمة المرور</label>
-<div class="relative">
-<input type="password" id="loginPassword" class="field" placeholder="••••••••">
-<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem">
-<i class="fas fa-eye" id="passIcon"></i>
-</button>
-</div>
-</div>
+<div><label class="lbl">البريد أو اسم المستخدم</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em أو entry1@kimkim.com"></div>
+<div><label class="lbl">كلمة المرور</label>
+<div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
+<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
+</div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> تسجيل الدخول</button>
 </div>
@@ -95,7 +87,9 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
+<div class="side-section">جاري التحميل...</div>
+</nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -122,34 +116,20 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="card p-5 fade" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
 <div class="flex items-center gap-3 mb-3">
 <div class="text-4xl">📝</div>
-<div>
-<h2 class="text-lg font-extrabold">إنشاء استمارة تقييم شهري</h2>
-<p class="text-sm text-gray-500">اختاري الطالب والشهر، وهتفتحي الاستمارة الشاملة (14 قسم)</p>
+<div><h2 class="text-lg font-extrabold">إنشاء استمارة تقييم شهري</h2>
+<p class="text-sm text-gray-500">اختاري الطالب والشهر، وهتفتحي الاستمارة الشاملة (14 قسم)</p></div>
 </div>
 </div>
-</div>
-
-<!-- Filters -->
 <div class="card p-5 fade">
-<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-<div>
 <label class="lbl">📅 الشهر</label>
 <input type="month" id="assessMonth" class="field">
 </div>
-<div>
-<label class="lbl">🔍 البحث</label>
-<input id="stuSearch" class="field" placeholder="ابحثي بالاسم أو الرقم...">
-</div>
-</div>
-</div>
-
-<!-- Students Grid -->
 <div class="card p-5 fade">
 <h3 class="font-extrabold mb-3">👨‍🎓 اختاري الطالب لإنشاء الاستمارة</h3>
+<div class="mb-3"><input id="stuSearch" class="field" placeholder="🔍 ابحثي عن طالب..."></div>
 <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 </div>
 </main>
-<footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy</footer>
 </div>
 </div>
 
@@ -164,6 +144,25 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
+// ===== PERMISSIONS SYSTEM (Fallback) =====
+var PERMISSIONS={
+admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_entry:['create-assessment','assessment','daily-evaluation'],
+parent:['parent-portal']
+};
+
+function hasPermission(user,perm){
+if(!user||!user.role)return false;
+var allowed=PERMISSIONS[user.role]||[];
+return allowed.indexOf(perm)!==-1;
+}
+
+function getRoleNameAr(role){
+var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+return names[role]||role;
+}
+
 function makeDB(){
 return{
 users:[
@@ -177,7 +176,7 @@ students:[
 {id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
 {id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}
 ],
-monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dataEntrants:[]
+monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
 }}
 
 var DB=makeDB(), currentUser=null;
@@ -205,11 +204,6 @@ resolve(makeDB());
 function saveDB(){
 try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
 if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
-}
-
-function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
 }
 
 function togglePass(){
@@ -240,7 +234,7 @@ $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
 $('staffName').textContent=u.name;
 $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
-$('sidebarRole').textContent=window.KIMKIM?window.KIMKIM.getRoleName(u.role):u.role;
+$('sidebarRole').textContent=getRoleNameAr(u.role);
 $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
 buildMenu();
 $('assessMonth').value=thisMonth();
@@ -260,26 +254,26 @@ function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBac
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
-if(window.KIMKIM.hasPermission(currentUser,'dashboard')){
+if(hasPermission(currentUser,'dashboard')){
 menuItems.push({section:'الرئيسية'});
 menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'لوحة المعلومات',href:'index.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'finance')){
+if(hasPermission(currentUser,'finance')){
 menuItems.push({id:'finance',icon:'fa-coins',label:'المالية',href:'index.html#finance'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'parents')){
+if(hasPermission(currentUser,'parents')){
 menuItems.push({id:'parents',icon:'fa-users',label:'أولياء الأمور',href:'index.html#parents'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'create-assessment')){
+if(hasPermission(currentUser,'create-assessment')){
 menuItems.push({section:'التقييمات'});
 menuItems.push({id:'create-assessment',icon:'fa-plus-circle',label:'إنشاء استمارة',href:'create-assessment.html',active:true});
 menuItems.push({id:'assessment',icon:'fa-clipboard-list',label:'التقييم الشهري',href:'assessment.html'});
 menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'التقييم اليومي',href:'daily-evaluation.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'data-entrants')){
+if(hasPermission(currentUser,'data-entrants')){
 menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'مُدخلو البيانات',href:'data-entrants.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'admin-panel')){
+if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({section:'الإدارة'});
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'الإدارة الكاملة',href:'admin.html'});
 }
@@ -327,7 +321,6 @@ cards[i].addEventListener('click',function(){startAssessment(this.getAttribute('
 
 function calcPct(responses){
 var total=0,done=0;
-// Approximate total from sections (14 sections × ~9 items avg)
 total=126;
 var keys=Object.keys(responses||{});
 done=keys.length;
@@ -356,7 +349,7 @@ try{
 var s=JSON.parse(raw);
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u&&window.KIMKIM.hasPermission(u,'create-assessment'))enterSystem(u);
+if(u&&hasPermission(u,'create-assessment'))enterSystem(u);
 else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
 }catch(e){}
 });
@@ -367,7 +360,6 @@ $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('togglePassBtn').addEventListener('click',togglePass);
-$('logoutBtn')&&$('logoutBtn').addEventListener('click',doLogout);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
 $('headerLogoutBtn').addEventListener('click',doLogout);
 $('openSidebarBtn').addEventListener('click',openSidebar);
