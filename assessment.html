@@ -228,262 +228,115 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
-var PERMISSIONS={
-admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
-data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
-data_entry:['create-assessment','assessment','daily-evaluation'],
-parent:['parent-portal']
-};
+var PERMISSIONS={admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_entry:['create-assessment','assessment','daily-evaluation'],parent:['parent-portal'],employee:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel']};
 
 function hasPerm(user,perm){
-if(!user||!user.role)return false;
-var allowed=PERMISSIONS[user.role]||[];
-return allowed.indexOf(perm)!==-1;
+  if(!user||!user.role)return false;
+  var role=user.role;
+  if(role==='employee') role='data_manager';
+  var allowed=PERMISSIONS[role]||[];
+  return allowed.indexOf(perm)!==-1;
 }
 
-function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
-}
+function getRoleNameAr(role){var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};return names[role]||role}
 
-var Safe={
-get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
-set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
-del:function(k){try{localStorage.removeItem(k)}catch(e){}}
-};
+var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function makeDB(){
-return{
-users:[
-{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
-{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},
-{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
-{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
-],
-students:[
-{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
-{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
-{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}
-],
-monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
-}}
+function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]}}
 
 var DB=makeDB();
 
-function loadDB(){
-return new Promise(function(resolve){
-var raw=Safe.get(DB_KEY);
-if(raw){
-try{
-var p=JSON.parse(raw);
-var d=makeDB();
-Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
-DB=d;
-resolve(d);
-return;
-}catch(e){}
-}
-resolve(makeDB());
-});
+function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;resolve(d);return}catch(e){}}resolve(makeDB())})}
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
+
+// ✅ CLEANUP: حذف البيانات القديمة (آخر 30 فقط)
+function cleanupOldData(){
+  var MAX_DAILY = 30;
+  var MAX_MONTHLY = 30;
+  var deleted = 0;
+  
+  // 1️⃣ تنظيف التقارير اليومية
+  if(DB.dailyReports && DB.dailyReports.length > MAX_DAILY){
+    DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});
+    var toDelete = DB.dailyReports.length - MAX_DAILY;
+    DB.dailyReports = DB.dailyReports.slice(0, MAX_DAILY);
+    deleted += toDelete;
+    console.log('🗑️ تم حذف ' + toDelete + ' تقرير يومي قديم');
+  }
+  
+  // 2️⃣ تنظيف التقييمات الشهرية
+  if(DB.monthlyAssessments){
+    var keys = Object.keys(DB.monthlyAssessments);
+    if(keys.length > MAX_MONTHLY){
+      keys.sort(function(a,b){
+        var dateA = DB.monthlyAssessments[a].updatedAt || '';
+        var dateB = DB.monthlyAssessments[b].updatedAt || '';
+        return dateB.localeCompare(dateA);
+      });
+      var toDelete = keys.length - MAX_MONTHLY;
+      for(var i = MAX_MONTHLY; i < keys.length; i++){
+        delete DB.monthlyAssessments[keys[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم شهري قديم');
+    }
+  }
+  
+  // 3️⃣ تنظيف التقييمات اليومية القديمة
+  if(DB.dailyEvaluations){
+    var dates = Object.keys(DB.dailyEvaluations);
+    if(dates.length > MAX_DAILY){
+      dates.sort(function(a,b){return b.localeCompare(a)});
+      var toDelete = dates.length - MAX_DAILY;
+      for(var i = MAX_DAILY; i < dates.length; i++){
+        delete DB.dailyEvaluations[dates[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم يومي قديم');
+    }
+  }
+  
+  if(deleted > 0){
+    console.log('✅ إجمالي المحذوف: ' + deleted + ' عنصر');
+  }
 }
 
-function saveDB(){
-try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
-}
+function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-function togglePass(){
-var i=$('loginPassword'),ic=$('passIcon');
-if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
-else{i.type='password';ic.className='fas fa-eye'}
-}
-
-function doLogin(){
-var id=$('loginId').value.trim(),pw=$('loginPassword').value;
-var errEl=$('loginError');
-function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
-if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-var u=null,i;
-for(i=0;i<DB.users.length;i++){
-if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
-}
-if(!u)return fail('❌ بيانات غير صحيحة');
-if(u.role==='parent'){window.location.href='parents.html';return}
-if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');
-currentUser=u;
-Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-enterSystem(u);
-}
+function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
 
 function enterSystem(u){
-currentUser=u;
-$('loginView').classList.add('hv');
-$('mainView').classList.remove('hv');
-$('staffName').textContent=u.name||'—';
-$('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
-$('sidebarRole').textContent=getRoleNameAr(u.role);
-$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
-buildMenu();
-loadDB().then(function(){
-$('assessMonth').value=thisMonth();
-var params=new URLSearchParams(window.location.search);
-currentStudentCode=params.get('student')||sessionStorage.getItem('current_assess_student');
-currentMonth=params.get('month')||sessionStorage.getItem('current_assess_month')||thisMonth();
-if(currentStudentCode){openAssessment(currentStudentCode)}
-else{renderStudentsList()}
-});
+  currentUser=u;
+  $('loginView').classList.add('hv');
+  $('mainView').classList.remove('hv');
+  $('staffName').textContent=u.name||'—';
+  $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
+  $('sidebarRole').textContent=getRoleNameAr(u.role);
+  $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
+  buildMenu();
+  loadDB().then(function(){
+    $('assessMonth').value=thisMonth();
+    var params=new URLSearchParams(window.location.search);
+    currentStudentCode=params.get('student')||sessionStorage.getItem('current_assess_student');
+    currentMonth=params.get('month')||sessionStorage.getItem('current_assess_month')||thisMonth();
+    if(currentStudentCode){openAssessment(currentStudentCode)}
+    else{renderStudentsList()}
+  });
 }
 
-function doLogout(){
-if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}
-currentUser=null;
-Safe.del(SES_KEY);
-location.reload();
-}
-
+function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-function buildMenu(){
-if(!currentUser){
-var html='<div class="side-section">التقييمات</div>';
-html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';
-html+='<a href="assessment.html" class="side-link active"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';
-html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';
-html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';
-$('sidebarMenu').innerHTML=html;
-return;
-}
+function buildMenu(){if(!currentUser){var html='<div class="side-section">التقييمات</div>';html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';html+='<a href="assessment.html" class="side-link active"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}var menuItems=[];if(hasPerm(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}if(hasPerm(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}if(hasPerm(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}if(hasPerm(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}if(hasPerm(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}if(hasPerm(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html',active:true});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}if(hasPerm(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}if(hasPerm(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
 
-var menuItems=[];
+function renderStudentsList(){$('studentSelector').classList.remove('hv');$('assessmentForm').classList.add('hv');currentMonth=$('assessMonth').value||thisMonth();var q=($('stuSearch').value||'').toLowerCase();var list=DB.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)!==-1||s.code.indexOf(q)!==-1});var html='';if(list.length===0){html='<p class="text-center text-gray-400 py-8">مفيش طلاب</p>'}else{for(var i=0;i<list.length;i++){var s=list[i];var key=s.code+'_'+currentMonth;var existing=DB.monthlyAssessments[key];var pct=existing?calcPct(existing.responses||{}).pct:0;html+='<div class="stu-card" data-code="'+s.code+'">';html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳</span>');html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>'}}$('studentsGrid').innerHTML=html;var cards=$('studentsGrid').querySelectorAll('.stu-card');for(var i=0;i<cards.length;i++){cards[i].addEventListener('click',function(){openAssessment(this.getAttribute('data-code'))})}}
 
-if(hasPerm(currentUser,'dashboard')){
-menuItems.push({section:'الرئيسية'});
-menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'});
-}
-if(hasPerm(currentUser,'finance')){
-menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'});
-}
-if(hasPerm(currentUser,'parents')){
-menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'});
-}
-if(hasPerm(currentUser,'students')){
-menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'});
-}
-if(hasPerm(currentUser,'accounts')){
-menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'});
-}
-if(hasPerm(currentUser,'create-assessment')){
-menuItems.push({section:'التقييمات'});
-menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});
-menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html',active:true});
-menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'});
-}
-if(hasPerm(currentUser,'data-entrants')){
-menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'});
-}
-if(hasPerm(currentUser,'admin-panel')){
-menuItems.push({section:'الإدارة'});
-menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'});
-}
+function openAssessment(code){currentStudentCode=code;currentMonth=$('assessMonth').value||thisMonth();var s=null;for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}if(!s)return;$('studentSelector').classList.add('hv');$('assessmentForm').classList.remove('hv');$('formStudentName').textContent=s.name;$('formStudentCode').textContent=s.code;$('formMonth').textContent=currentMonth;var key=code+'_'+currentMonth;var saved=DB.monthlyAssessments[key]||{};$('as_childName').value=saved.childName||s.name;$('as_birthDate').value=saved.birthDate||'';$('as_age').value=saved.age||'';$('as_gender').value=saved.gender||'';$('as_evalDate').value=saved.evalDate||today();$('as_specialist').value=saved.specialist||'د.منى المصري';$('as_reason').value=saved.reason||'';$('as_diagnosis').value=saved.diagnosis||'';$('as_level').value=saved.level||'';var finFields=['fin_mastered','fin_assisted','fin_foundation','fin_notyet','fin_needtrain','fin_acquired','fin_stilltrain','fin_recommend','fin_improve'];for(var i=0;i<finFields.length;i++){var v=saved.final?saved.final[finFields[i]]:'';$(finFields[i]).value=v||''}$('fin_redate').value=(saved.final&&saved.final.redate)||'';$('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';renderSections(saved.responses||{});updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
 
-var html='';
-for(var i=0;i<menuItems.length;i++){
-var item=menuItems[i];
-if(item.section){
-html+='<div class="side-section">'+item.section+'</div>';
-}else{
-var isActive=item.active?'active':'';
-html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>';
-}
-}
-$('sidebarMenu').innerHTML=html;
-}
+function backToList(){currentStudentCode=null;$('assessmentForm').classList.add('hv');renderStudentsList()}
 
-function renderStudentsList(){
-$('studentSelector').classList.remove('hv');
-$('assessmentForm').classList.add('hv');
-currentMonth=$('assessMonth').value||thisMonth();
-var q=($('stuSearch').value||'').toLowerCase();
-var list=DB.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)!==-1||s.code.indexOf(q)!==-1});
-var html='';
-if(list.length===0){
-html='<p class="text-center text-gray-400 py-8">مفيش طلاب</p>';
-}else{
-for(var i=0;i<list.length;i++){
-var s=list[i];
-var key=s.code+'_'+currentMonth;
-var existing=DB.monthlyAssessments[key];
-var pct=existing?calcPct(existing.responses||{}).pct:0;
-html+='<div class="stu-card" data-code="'+s.code+'">';
-html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';
-html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';
-html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';
-html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
-html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';
-html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳</span>');
-html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>';
-}
-}
-$('studentsGrid').innerHTML=html;
-var cards=$('studentsGrid').querySelectorAll('.stu-card');
-for(var i=0;i<cards.length;i++){
-cards[i].addEventListener('click',function(){openAssessment(this.getAttribute('data-code'))});
-}
-}
-
-function openAssessment(code){
-currentStudentCode=code;
-currentMonth=$('assessMonth').value||thisMonth();
-var s=null;
-for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
-if(!s)return;
-$('studentSelector').classList.add('hv');
-$('assessmentForm').classList.remove('hv');
-$('formStudentName').textContent=s.name;
-$('formStudentCode').textContent=s.code;
-$('formMonth').textContent=currentMonth;
-var key=code+'_'+currentMonth;
-var saved=DB.monthlyAssessments[key]||{};
-$('as_childName').value=saved.childName||s.name;
-$('as_birthDate').value=saved.birthDate||'';
-$('as_age').value=saved.age||'';
-$('as_gender').value=saved.gender||'';
-$('as_evalDate').value=saved.evalDate||today();
-$('as_specialist').value=saved.specialist||'د.منى المصري';
-$('as_reason').value=saved.reason||'';
-$('as_diagnosis').value=saved.diagnosis||'';
-$('as_level').value=saved.level||'';
-var finFields=['fin_mastered','fin_assisted','fin_foundation','fin_notyet','fin_needtrain','fin_acquired','fin_stilltrain','fin_recommend','fin_improve'];
-for(var i=0;i<finFields.length;i++){
-var v=saved.final?saved.final[finFields[i]]:'';
-$(finFields[i]).value=v||'';
-}
-$('fin_redate').value=(saved.final&&saved.final.redate)||'';
-$('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';
-renderSections(saved.responses||{});
-updateProgress();
-window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function backToList(){
-currentStudentCode=null;
-$('assessmentForm').classList.add('hv');
-renderStudentsList();
-}
-
-function calcAgeFromDOB(){
-var dob=$('as_birthDate').value;
-if(!dob){$('as_age').value='';return}
-var birth=new Date(dob),now=new Date();
-var years=now.getFullYear()-birth.getFullYear();
-var months=now.getMonth()-birth.getMonth();
-if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;
-if(months<0)months+=12;
-if(now.getDate()<birth.getDate())months--;
-if(months<0){years--;months+=12}
-$('as_age').value=years+' سنة و '+months+' شهر';
-}
+function calcAgeFromDOB(){var dob=$('as_birthDate').value;if(!dob){$('as_age').value='';return}var birth=new Date(dob),now=new Date();var years=now.getFullYear()-birth.getFullYear();var months=now.getMonth()-birth.getMonth();if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;if(months<0)months+=12;if(now.getDate()<birth.getDate())months--;if(months<0){years--;months+=12}$('as_age').value=years+' سنة و '+months+' شهر'}
 
 var SECTIONS=[
 {id:'s1',title:'القسم الأول: الانتباه والتركيز',icon:'👁️',color:'#4f46e5',desc:'قياس قدرة الطفل على الانتباه.',skills:[
@@ -522,227 +375,4 @@ var SECTIONS=[
 {id:'s10',title:'القسم العاشر: المفاهيم الزمنية',icon:'⏰',color:'#7c3aed',desc:'فهم الزمن.',skills:[
 {id:'tc',title:'المفاهيم الزمنية',items:[{id:'tc1',s:'صباح/مساء',e:''},{id:'tc2',s:'نهار/ليل',e:''},{id:'tc3',s:'قبل/بعد',e:''},{id:'tc4',s:'الآن/لاحقاً',e:''},{id:'tc5',s:'أمس/اليوم/غداً',e:''},{id:'tc6',s:'ترتيب الأيام',e:''},{id:'tc7',s:'تسمية الشهور',e:''},{id:'tc8',s:'ملابس وطقس',e:''},{id:'tc9',s:'إدراك المدة',e:''},{id:'tc10',s:'قراءة الساعة',e:''},{id:'tc11',s:'تقدير الزمن',e:''},{id:'tc12',s:'تنظيم أحداث',e:''}]}]},
 {id:'s11',title:'القسم 11: التقليد',icon:'🎭',color:'#059669',desc:'القدرة على التقليد.',skills:[
-{id:'im',title:'التقليد والمحاكاة',items:[{id:'im1',s:'حركة واحدة',e:''},{id:'im2',s:'حركتين',e:''},{id:'im3',s:'سلسلة حركية',e:''},{id:'im4',s:'حركات وجه',e:''},{id:'im5',s:'استخدام أدوات',e:''},{id:'im6',s:'نموذج مكعبات',e:''},{id:'im7',s:'رسم شكل',e:''},{id:'im8',s:'تعلم بالملاحظة',e:''},{id:'im9',s:'إعادة تنفيذ',e:''}]}]},
-{id:'s12',title:'القسم 12: المهارات الحركية',icon:'✋',color:'#b45309',desc:'المهارات الحركية الدقيقة.',skills:[
-{id:'fm',title:'المهارات الحركية الدقيقة',items:[{id:'fm1',s:'التقاط الكبير',e:''},{id:'fm2',s:'التقاط الصغير',e:''},{id:'fm3',s:'التقاط حبات',e:''},{id:'fm4',s:'استخدام أصابع',e:''},{id:'fm5',s:'القبضة الثلاثية',e:''},{id:'fm6',s:'إدخال أشكال',e:''},{id:'fm7',s:'الخرز',e:''},{id:'fm8',s:'فك وتركيب',e:''},{id:'fm9',s:'استخدام مشابك',e:''},{id:'fm10',s:'القص بالمقص',e:''},{id:'fm11',s:'تتبع مسارات',e:''},{id:'fm12',s:'نسخ أشكال',e:''},{id:'fm13',s:'تلوين داخل حدود',e:''},{id:'fm14',s:'رسم من ذاكرة',e:''},{id:'fm15',s:'تنسيق اليدين',e:''}]}]},
-{id:'s13',title:'القسم 13: المهارات الاجتماعية',icon:'👥',color:'#0d9488',desc:'التفاعل الاجتماعي.',skills:[
-{id:'sc',title:'التواصل الوظيفي',items:[{id:'sc1',s:'تواصل بصري',e:''},{id:'sc2',s:'التفات عند مناداة',e:''},{id:'sc3',s:'بدء تفاعل',e:''},{id:'sc4',s:'تبادل أدوار',e:''},{id:'sc5',s:'تعبير عن احتياجات',e:''},{id:'sc6',s:'فهم مشاعر',e:''},{id:'sc7',s:'تسمية مشاعر',e:''},{id:'sc8',s:'مشاعر الآخرين',e:''},{id:'sc9',s:'فهم نوايا',e:''},{id:'sc10',s:'قواعد اجتماعية',e:''},{id:'sc11',s:'حل خلافات',e:''},{id:'sc12',s:'مواقف اجتماعية',e:''},{id:'sc13',s:'تلميحات بسيطة',e:''}]}]},
-{id:'s14',title:'القسم 14: الاستقلالية',icon:'🎯',color:'#4f46e5',desc:'الاعتماد على النفس.',skills:[
-{id:'ind',title:'الاستقلالية والتكيف',items:[{id:'ind1',s:'تناول طعام',e:''},{id:'ind2',s:'الشرب',e:''},{id:'ind3',s:'ارتداء ملابس',e:''},{id:'ind4',s:'خلع ملابس',e:''},{id:'ind5',s:'نظافة شخصية',e:''},{id:'ind6',s:'دورة مياه',e:''},{id:'ind7',s:'ترتيب أدوات',e:''},{id:'ind8',s:'اتباع روتين',e:''},{id:'ind9',s:'تعامل مع نقود',e:''},{id:'ind10',s:'تسوق بسيط',e:''},{id:'ind11',s:'سلامة شخصية',e:''},{id:'ind12',s:'مواقف طارئة',e:''}]}]}
-];
-
-function renderSections(responses){
-var container=$('sectionsContainer');
-var html='';
-for(var si=0;si<SECTIONS.length;si++){
-var sec=SECTIONS[si];
-var secTotal=0,secDone=0;
-for(var ski=0;ski<sec.skills.length;ski++){secTotal+=sec.skills[ski].items.length;
-for(var iti=0;iti<sec.skills[ski].items.length;iti++){var it=sec.skills[ski].items[iti];if(responses[it.id]&&responses[it.id].answer)secDone++;}}
-html+='<div class="card overflow-hidden">';
-html+='<div class="acc-head" data-acc-head="1" style="background:linear-gradient(100deg,'+sec.color+'15,transparent)">';
-html+='<div class="acc-ico" style="background:linear-gradient(135deg,'+sec.color+','+sec.color+'cc)">'+sec.icon+'</div>';
-html+='<div class="flex-1 min-w-0"><div class="acc-title">'+esc(sec.title)+'</div><div class="acc-sub">'+esc(sec.desc)+'</div></div>';
-html+='<span class="acc-badge '+(secDone===secTotal?'done':'')+'">'+secDone+'/'+secTotal+'</span>';
-html+='<i class="fas fa-chevron-down acc-chev"></i></div>';
-html+='<div class="acc-body">';
-for(var ski=0;ski<sec.skills.length;ski++){
-var sk=sec.skills[ski];
-var skTotal=sk.items.length,skDone=0;
-for(var iti=0;iti<sk.items.length;iti++){var it=sk.items[iti];if(responses[it.id]&&responses[it.id].answer)skDone++;}
-html+='<div class="mb-3">';
-html+='<div class="acc-head" data-acc-head="1" style="padding:.7rem;background:#f6f4ff;border-radius:.8rem">';
-html+='<div class="acc-title" style="font-size:.85rem;color:'+sec.color+'">'+esc(sk.title)+'</div>';
-html+='<span class="acc-badge '+(skDone===skTotal?'done':'')+'">'+skDone+'/'+skTotal+'</span>';
-html+='<i class="fas fa-chevron-down acc-chev"></i></div>';
-html+='<div class="acc-body">';
-for(var iti=0;iti<sk.items.length;iti++){
-var it=sk.items[iti];
-var r=responses[it.id]||{};
-var ans=r.answer||'';
-html+='<div class="sk '+(ans?'answered':'')+'" id="sk-'+it.id+'">';
-html+='<div class="sk-name"><span class="sk-num" style="background:'+sec.color+'">'+(iti+1)+'</span>'+esc(it.s)+'</div>';
-html+='<div class="sk-ex">💡 '+esc(it.e)+'</div>';
-html+='<div class="resp-row">';
-html+='<button class="resp-btn yes '+(ans==='نعم'?'active':'')+'" data-id="'+it.id+'" data-answer="نعم"><i class="fas fa-check"></i> نعم</button>';
-html+='<button class="resp-btn no '+(ans==='لا'?'active':'')+'" data-id="'+it.id+'" data-answer="لا"><i class="fas fa-times"></i> لا</button>';
-html+='<button class="resp-btn partial '+(ans==='جزئياً'?'active':'')+'" data-id="'+it.id+'" data-answer="جزئياً"><i class="fas fa-minus"></i> جزئي</button>';
-html+='</div>';
-html+='<button class="btn text-xs px-2 py-1 rounded-lg undo-btn" data-id="'+it.id+'" style="background:#fef3c7;color:#92400e;box-shadow:none;min-height:auto"><i class="fas fa-undo"></i> تراجع</button>';
-html+='</div>';
-}
-html+='</div></div>';
-}
-html+='</div></div>';
-}
-container.innerHTML=html;
-
-var heads=container.querySelectorAll('[data-acc-head="1"]');
-for(var i=0;i<heads.length;i++){heads[i].addEventListener('click',function(){toggleAcc(this)})}
-var respBtns=container.querySelectorAll('.resp-btn');
-for(var i=0;i<respBtns.length;i++){respBtns[i].addEventListener('click',function(){setResp(this.getAttribute('data-id'),this.getAttribute('data-answer'),this)})}
-var undoBtns=container.querySelectorAll('.undo-btn');
-for(var i=0;i<undoBtns.length;i++){undoBtns[i].addEventListener('click',function(){undoResp(this.getAttribute('data-id'),this)})}
-}
-
-function toggleAcc(head){
-head.classList.toggle('open');
-var body=head.nextElementSibling;
-if(body)body.classList.toggle('open');
-}
-
-function undoResp(id,btn){
-if(!DB.monthlyAssessments)DB.monthlyAssessments={};
-var key=currentStudentCode+'_'+currentMonth;
-if(!DB.monthlyAssessments[key])DB.monthlyAssessments[key]={responses:{}};
-if(!DB.monthlyAssessments[key].responses)DB.monthlyAssessments[key].responses={};
-DB.monthlyAssessments[key].responses[id]={answer:''};
-var sk=btn.closest('.sk');
-var btns=sk.querySelectorAll('.resp-btn');
-for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');
-sk.classList.remove('answered');
-saveDB();updateProgress();
-showToast('↩️ تم التراجع');
-}
-
-function getRespObj(id){
-if(!DB.monthlyAssessments)DB.monthlyAssessments={};
-var key=currentStudentCode+'_'+currentMonth;
-if(!DB.monthlyAssessments[key])DB.monthlyAssessments[key]={responses:{}};
-if(!DB.monthlyAssessments[key].responses)DB.monthlyAssessments[key].responses={};
-if(!DB.monthlyAssessments[key].responses[id])DB.monthlyAssessments[key].responses[id]={};
-return DB.monthlyAssessments[key].responses[id];
-}
-
-function setResp(id,answer,btn){
-var r=getRespObj(id);
-r.answer=answer;
-r.ts=new Date().toISOString();
-var sk=btn.closest('.sk');
-var btns=sk.querySelectorAll('.resp-btn');
-for(var i=0;i<btns.length;i++)btns[i].classList.remove('active');
-btn.classList.add('active');
-sk.classList.add('answered');
-saveDB();updateProgress();
-}
-
-function calcPct(responses){
-var total=0,done=0;
-for(var si=0;si<SECTIONS.length;si++){
-for(var ski=0;ski<SECTIONS[si].skills.length;ski++){
-total+=SECTIONS[si].skills[ski].items.length;
-for(var iti=0;iti<SECTIONS[si].skills[ski].items.length;iti++){
-var it=SECTIONS[si].skills[ski].items[iti];
-if(responses[it.id]&&responses[it.id].answer)done++;
-}}}
-return{done:done,total:total,pct:total?Math.round(done/total*100):0};
-}
-
-function updateProgress(){
-var key=currentStudentCode+'_'+currentMonth;
-var a=DB.monthlyAssessments[key]||{};
-var c=calcPct(a.responses||{});
-$('formProg').style.width=c.pct+'%';
-$('formProgText').textContent=c.done+' من '+c.total;
-$('formProgPct').textContent=c.pct+'%';
-}
-
-function saveAssessment(){
-if(!currentStudentCode)return showToast('⚠️ اختاري طالب الأول');
-if(!DB.monthlyAssessments)DB.monthlyAssessments={};
-var key=currentStudentCode+'_'+currentMonth;
-var prev=DB.monthlyAssessments[key]||{};
-DB.monthlyAssessments[key]={
-childName:$('as_childName').value,
-birthDate:$('as_birthDate').value,
-age:$('as_age').value,
-gender:$('as_gender').value,
-evalDate:$('as_evalDate').value,
-specialist:$('as_specialist').value||'د.منى المصري',
-reason:$('as_reason').value,
-diagnosis:$('as_diagnosis').value,
-level:$('as_level').value,
-responses:prev.responses||{},
-final:{
-mastered:$('fin_mastered').value,
-assisted:$('fin_assisted').value,
-foundation:$('fin_foundation').value,
-notyet:$('fin_notyet').value,
-needtrain:$('fin_needtrain').value,
-acquired:$('fin_acquired').value,
-stilltrain:$('fin_stilltrain').value,
-recommend:$('fin_recommend').value,
-improve:$('fin_improve').value,
-redate:$('fin_redate').value,
-specialist:$('fin_specialist').value||'د.منى المصري'
-},
-updatedAt:new Date().toISOString(),
-updatedBy:currentUser?currentUser.name:'—'
-};
-saveDB();
-var c=calcPct(DB.monthlyAssessments[key].responses);
-showToast('✅ تم الحفظ — '+c.pct+'%');
-}
-
-function showToast(msg){
-$('toast').textContent=msg;
-$('toast').classList.add('show');
-clearTimeout(window._tt);
-window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
-}
-
-function printAssessment(){
-var heads=document.querySelectorAll('.acc-head');
-for(var i=0;i<heads.length;i++)heads[i].classList.add('open');
-var bodies=document.querySelectorAll('.acc-body');
-for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');
-setTimeout(function(){window.print()},300);
-}
-
-function restoreSession(){
-var raw=Safe.get(SES_KEY);
-if(!raw){
-$('loginView').classList.remove('hv');
-$('mainView').classList.add('hv');
-return;
-}
-try{
-var s=JSON.parse(raw);
-loadDB().then(function(){
-var u=null;
-for(var i=0;i<DB.users.length;i++){
-if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}
-}
-if(u&&hasPerm(u,'assessment')){currentUser=u;enterSystem(u)}
-else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-});
-}catch(e){
-$('loginView').classList.remove('hv');
-$('mainView').classList.add('hv');
-}
-}
-
-$('loginBtn').addEventListener('click',doLogin);
-$('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
-$('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
-$('togglePassBtn').addEventListener('click',togglePass);
-$('openSidebarBtn').addEventListener('click',openSidebar);
-$('closeSidebarBtn').addEventListener('click',closeSidebar);
-$('sidebarLogoutBtn').addEventListener('click',doLogout);
-$('headerLogoutBtn').addEventListener('click',doLogout);
-$('backToListBtn').addEventListener('click',backToList);
-$('backToListBtn2').addEventListener('click',backToList);
-$('saveBtnHeader').addEventListener('click',saveAssessment);
-$('saveBtnForm').addEventListener('click',saveAssessment);
-$('saveBtnBottom').addEventListener('click',saveAssessment);
-$('printBtn').addEventListener('click',printAssessment);
-$('as_birthDate').addEventListener('change',calcAgeFromDOB);
-$('assessMonth').addEventListener('change',renderStudentsList);
-$('stuSearch').addEventListener('input',renderStudentsList);
-
-window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
-
-restoreSession();
-</script>
-</body>
-</html>
+{id:'im',title:'التقليد
