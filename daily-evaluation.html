@@ -84,7 +84,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 <div class="space-y-4">
 <div><label class="lbl">Email or Student Number</label><input id="loginId" class="field" placeholder="admin1@kimkim.com or 1001"></div>
-<div><label class="lbl">Password</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
+<div><label class="lbl">Password</label>
+<div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
+<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
+</div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> Login</button>
 </div>
@@ -105,7 +108,9 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">Control Panel</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
+<div class="side-section">Loading...</div>
+</nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -171,10 +176,8 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
-<!-- Sections will be rendered here dynamically -->
 <div id="reportSections"></div>
 
-<!-- Teacher Notes -->
 <div class="report-section">
 <div class="report-section-title">📝 Teacher's Notes</div>
 <div class="report-field">
@@ -182,7 +185,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
-<!-- Signature -->
 <div class="flex justify-between items-end mt-6 pt-4" style="border-top:1px solid #000">
 <div>
 <div style="font-size:12px;color:#666">Teacher's Signature</div>
@@ -246,76 +248,41 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 
+// ===== PERMISSIONS SYSTEM (Fallback) =====
+var PERMISSIONS={
+admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_entry:['create-assessment','assessment','daily-evaluation'],
+parent:['parent-portal']
+};
+
+function hasPermission(user,perm){
+if(!user||!user.role)return false;
+var allowed=PERMISSIONS[user.role]||[];
+return allowed.indexOf(perm)!==-1;
+}
+
+function getRoleNameAr(role){
+var names={'admin':'👑 Admin','data_manager':'👨‍💼 Data Manager','data_entry':'✏️ Data Entry','parent':'👨‍👩‍👧 Parent'};
+return names[role]||role;
+}
+
 // ===== DEFAULT TEMPLATE =====
 function getDefaultTemplate(){
 return [
-{
-id:'hygiene',
-title:'Personal Hygiene & Daily Care',
-type:'checkbox_group',
-items:[
-{id:'hand_hygiene',label:'Hand Hygiene',type:'checkbox'},
-{id:'facial_cleansing',label:'Facial Cleansing',type:'checkbox'},
-{id:'change_clothing',label:'Change of Clothing (When Necessary)',type:'checkbox'}
-],
-extra:[{id:'took_nap',label:'Took a Nap:',type:'yesno'}]
-},
-{
-id:'diapering',
-title:'Diapering & Elimination Record',
-type:'number_fields',
-items:[
-{id:'total_diapers',label:'Total Diaper Changes:',type:'number'},
-{id:'urination',label:'Urination (Wet Diapers):',type:'number'},
-{id:'bowel_movement',label:'Bowel Movement Frequency:',type:'number'},
-{id:'remaining_supply',label:'Remaining Diaper Supply:',type:'number'}
-]
-},
-{
-id:'mood',
-title:'Mood & Emotional Well-being',
-type:'checkbox_group',
-items:[
-{id:'happy_cheerful',label:'Happy & Cheerful',type:'checkbox'},
-{id:'calm_relaxed',label:'Calm & Relaxed',type:'checkbox'},
-{id:'frequent_crying',label:'Frequent Crying',type:'checkbox'},
-{id:'mood_fluctuations',label:'Mood Fluctuations',type:'checkbox'}
-]
-},
-{
-id:'educational',
-title:'Educational & Developmental Activities',
-type:'text_fields',
-items:[
-{id:'general_knowledge',label:'General Knowledge:',type:'text'},
-{id:'fine_motor',label:'Fine Motor Skills:',type:'text'},
-{id:'today_subject',label:"Today's Subject:",type:'text'},
-{id:'topic_covered',label:'Topic Covered:',type:'text'}
-]
-},
-{
-id:'response',
-title:"Child's Response During the Session",
-type:'radio_group',
-items:[
-{id:'excellent',label:'Excellent Engagement',type:'radio'},
-{id:'good',label:'Good Participation',type:'radio'},
-{id:'moderate',label:'Moderate Participation',type:'radio'},
-{id:'needed_assistance',label:'Needed Assistance & Encouragement',type:'radio'},
-{id:'limited',label:'Limited Engagement',type:'radio'}
-]
-},
-{
-id:'homework',
-title:'Previous Homework Status',
-type:'radio_group',
-items:[
-{id:'completed',label:'Completed',type:'radio'},
-{id:'partial',label:'Partially Completed',type:'radio'},
-{id:'not_completed',label:'Not Completed',type:'radio'},
-{id:'no_homework',label:'No Homework Assigned',type:'radio'}
-]
-}
+{id:'hygiene',title:'Personal Hygiene & Daily Care',type:'checkbox_group',
+items:[{id:'hand_hygiene',label:'Hand Hygiene',type:'checkbox'},{id:'facial_cleansing',label:'Facial Cleansing',type:'checkbox'},{id:'change_clothing',label:'Change of Clothing (When Necessary)',type:'checkbox'}],
+extra:[{id:'took_nap',label:'Took a Nap:',type:'yesno'}]},
+{id:'diapering',title:'Diapering & Elimination Record',type:'number_fields',
+items:[{id:'total_diapers',label:'Total Diaper Changes:',type:'number'},{id:'urination',label:'Urination (Wet Diapers):',type:'number'},{id:'bowel_movement',label:'Bowel Movement Frequency:',type:'number'},{id:'remaining_supply',label:'Remaining Diaper Supply:',type:'number'}]},
+{id:'mood',title:'Mood & Emotional Well-being',type:'checkbox_group',
+items:[{id:'happy_cheerful',label:'Happy & Cheerful',type:'checkbox'},{id:'calm_relaxed',label:'Calm & Relaxed',type:'checkbox'},{id:'frequent_crying',label:'Frequent Crying',type:'checkbox'},{id:'mood_fluctuations',label:'Mood Fluctuations',type:'checkbox'}]},
+{id:'educational',title:'Educational & Developmental Activities',type:'text_fields',
+items:[{id:'general_knowledge',label:'General Knowledge:',type:'text'},{id:'fine_motor',label:'Fine Motor Skills:',type:'text'},{id:'today_subject',label:"Today's Subject:",type:'text'},{id:'topic_covered',label:'Topic Covered:',type:'text'}]},
+{id:'response',title:"Child's Response During the Session",type:'radio_group',
+items:[{id:'excellent',label:'Excellent Engagement',type:'radio'},{id:'good',label:'Good Participation',type:'radio'},{id:'moderate',label:'Moderate Participation',type:'radio'},{id:'needed_assistance',label:'Needed Assistance & Encouragement',type:'radio'},{id:'limited',label:'Limited Engagement',type:'radio'}]},
+{id:'homework',title:'Previous Homework Status',type:'radio_group',
+items:[{id:'completed',label:'Completed',type:'radio'},{id:'partial',label:'Partially Completed',type:'radio'},{id:'not_completed',label:'Not Completed',type:'radio'},{id:'no_homework',label:'No Homework Assigned',type:'radio'}]}
 ];
 }
 
@@ -332,10 +299,7 @@ students:[
 {id:2,code:'1002',name:'Omar Khaled',age:7,class:'Music',parent:'Khaled Ibrahim',fees:550},
 {id:3,code:'1003',name:'Youssef Mohamed',age:5,class:'Arts & Creativity',parent:'Mohamed Ali',fees:500}
 ],
-dailyReports:[],
-monthlyAssessments:{},
-assessments:{},
-expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],
+dailyReports:[],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],
 reportTemplate:getDefaultTemplate()
 };
 }
@@ -367,9 +331,11 @@ try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
 if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
 }
 
-function getRoleNameAr(role){
-var names={'admin':'👑 Admin','data_manager':'👨‍💼 Data Manager','data_entry':'✏️ Data Entry','parent':'👨‍👩‍👧 Parent'};
-return names[role]||role;
+function togglePass(){
+var i=$('loginPassword');
+var ic=$('passIcon');
+if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
+else{i.type='password';ic.className='fas fa-eye'}
 }
 
 function doLogin(){
@@ -398,13 +364,10 @@ $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
 $('adminName').textContent=u.name;
 $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
-$('sidebarRole').textContent=window.KIMKIM?window.KIMKIM.getRoleName(u.role):u.role;
+$('sidebarRole').textContent=getRoleNameAr(u.role);
 $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
-
-// Show edit template button only for admin
 if(u.role==='admin'){$('editTemplateBtn').classList.remove('hv')}
 else{$('editTemplateBtn').classList.add('hv')}
-
 buildMenu();
 populateStudents();
 $('reportDate').value=today();
@@ -424,26 +387,26 @@ function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBac
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
-if(window.KIMKIM.hasPermission(currentUser,'dashboard')){
+if(hasPermission(currentUser,'dashboard')){
 menuItems.push({section:'Home'});
 menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'Dashboard',href:'index.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'finance')){
+if(hasPermission(currentUser,'finance')){
 menuItems.push({id:'finance',icon:'fa-coins',label:'Finance',href:'index.html#finance'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'parents')){
+if(hasPermission(currentUser,'parents')){
 menuItems.push({id:'parents',icon:'fa-users',label:'Parents',href:'index.html#parents'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'create-assessment')){
+if(hasPermission(currentUser,'create-assessment')){
 menuItems.push({section:'Assessments'});
 menuItems.push({id:'create-assessment',icon:'fa-plus-circle',label:'Create Assessment',href:'create-assessment.html'});
 menuItems.push({id:'assessment',icon:'fa-clipboard-list',label:'Monthly Assessment',href:'assessment.html'});
 menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'Daily Report',href:'daily-evaluation.html',active:true});
 }
-if(window.KIMKIM.hasPermission(currentUser,'data-entrants')){
+if(hasPermission(currentUser,'data-entrants')){
 menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'Data Entrants',href:'data-entrants.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'admin-panel')){
+if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({section:'Admin'});
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'Full Admin',href:'admin.html'});
 }
@@ -578,7 +541,6 @@ if(!s)return;
 $('r_childName').value=s.name;
 $('r_date').value=date;
 
-// Find existing report
 var report=null;
 for(var i=0;i<DB.dailyReports.length;i++){
 if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){report=DB.dailyReports[i];break}
@@ -600,23 +562,16 @@ if(!s)return;
 
 var data=collectReportData();
 var report={
-id:uid(),
-studentCode:code,
-studentName:s.name,
-date:date,
-data:data,
+id:uid(),studentCode:code,studentName:s.name,date:date,data:data,
 teacherNotes:$('r_teacherNotes').value,
 teacherName:currentUser?currentUser.name:'—',
 createdAt:new Date().toISOString()
 };
 
-// Replace if exists
 var found=false;
 for(var i=0;i<DB.dailyReports.length;i++){
 if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){
-DB.dailyReports[i]=report;
-found=true;
-break;
+DB.dailyReports[i]=report;found=true;break;
 }
 }
 if(!found)DB.dailyReports.push(report);
@@ -656,10 +611,7 @@ $('historyPanel').classList.add('hv');
 window.deleteReport=function(id){
 askConfirm('Delete Report','Are you sure?',function(){
 DB.dailyReports=DB.dailyReports.filter(function(r){return r.id!==id});
-saveDB();
-showHistory();
-loadReportForDate();
-showToast('🗑️ Deleted');
+saveDB();showHistory();loadReportForDate();showToast('🗑️ Deleted');
 });
 };
 
@@ -741,10 +693,7 @@ if(DB.reportTemplate[sIdx]&&DB.reportTemplate[sIdx].items[iIdx]){
 DB.reportTemplate[sIdx].items[iIdx].label=labelInputs[i].value;
 }
 }
-saveDB();
-closeModal('templateModal');
-loadReportForDate();
-showToast('✅ Template saved');
+saveDB();closeModal('templateModal');loadReportForDate();showToast('✅ Template saved');
 });
 
 // ===== UTILS =====
@@ -753,10 +702,25 @@ function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
-// ===== EVENT LISTENERS =====
+function restoreSession(){
+loadDB().then(function(){
+var raw=Safe.get(SES_KEY);
+if(!raw)return;
+try{
+var s=JSON.parse(raw);
+var u=null;
+for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+if(u&&hasPermission(u,'daily-evaluation'))enterSystem(u);
+else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
+}catch(e){}
+});
+}
+
+// Event Listeners
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+$('togglePassBtn').addEventListener('click',togglePass);
 $('logoutBtn').addEventListener('click',doLogout);
 $('headerLogoutBtn').addEventListener('click',doLogout);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
@@ -779,18 +743,11 @@ closeBtns[i].addEventListener('click',function(){closeModal(this.getAttribute('d
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
-function restoreSession(){
-loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw)return;
-try{
-var s=JSON.parse(raw);
-var u=null;
-for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u)enterSystem(u);
-}catch(e){}
-});
-}
+// Make functions global for onclick
+window.editEntrant=function(){};
+window.toggleEntrantStatus=function(){};
+window.delEntrant=function(){};
+
 restoreSession();
 </script>
 </body>
