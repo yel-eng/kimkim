@@ -65,6 +65,9 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .prog-fill{height:100%;background:linear-gradient(90deg,#fbbf24,#34d399);transition:width .4s;border-radius:99px}
 .brand-badge{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3b2a86;font-weight:800;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;display:inline-flex;align-items:center;gap:.3rem}
 .chip{display:inline-flex;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800}
+.gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
+.login-orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 @media print{.app-sidebar,.glass-header,.no-print{display:none!important}.app-main{margin:0!important}.acc-body{display:block!important}}
 </style>
@@ -72,8 +75,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <body>
 
 <!-- LOGIN -->
-<div id="loginView" class="min-h-screen gradient-bg flex items-center justify-center p-4">
-<div class="bg-white/95 backdrop-blur p-6 rounded-3xl shadow-2xl w-full max-w-md fade">
+<div id="loginView" class="min-h-screen gradient-login relative flex items-center justify-center p-4 overflow-hidden">
+<div class="login-orb" style="width:220px;height:220px;background:#fbbf24;top:8%;right:12%"></div>
+<div class="login-orb" style="width:150px;height:150px;background:#f472b6;bottom:12%;left:10%;animation-delay:-3s"></div>
+<div class="bg-white/95 backdrop-blur p-6 md:p-8 rounded-3xl shadow-2xl w-full max-w-md fade relative">
 <div class="text-center mb-5">
 <div class="inline-flex w-20 h-20 rounded-2xl items-center justify-center text-4xl shadow-lg mb-3" style="background:linear-gradient(135deg,var(--pri),var(--mag))">📋</div>
 <h1 class="text-xl font-extrabold" style="background:linear-gradient(90deg,var(--pri),var(--mag));-webkit-background-clip:text;color:transparent">التقييم الشهري</h1>
@@ -82,7 +87,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 <div class="space-y-3">
 <div><label class="lbl">البريد أو رقم الطالب</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em أو entry1@kimkim.com"></div>
-<div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
+<div><label class="lbl">كلمة المرور</label>
+<div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
+<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
+</div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
 </div>
@@ -100,10 +108,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <aside id="adminSidebar" class="app-sidebar">
 <div class="p-5 border-b border-white/10 flex items-center gap-3">
 <div class="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center text-2xl">🎨</div>
-<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200">لوحة التحكم</div></div>
+<div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
+<div class="side-section">جاري التحميل...</div>
+</nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -120,7 +130,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="flex items-center justify-between gap-2 px-4 md:px-6 py-3">
 <div class="flex items-center gap-3 min-w-0">
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
-<h1 class="font-extrabold truncate text-base md:text-lg">📋 التقييم الشهري — د. منى المصري</h1>
+<h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📋 التقييم الشهري — د. منى المصري</h1>
 </div>
 <div class="flex items-center gap-1.5">
 <button id="saveBtnHeader" class="btn bp px-3 py-2 text-xs font-bold"><i class="fas fa-save"></i><span class="hidden sm:inline"> حفظ</span></button>
@@ -222,6 +232,25 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
+// ===== PERMISSIONS SYSTEM (Fallback) =====
+var PERMISSIONS={
+admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
+data_entry:['create-assessment','assessment','daily-evaluation'],
+parent:['parent-portal']
+};
+
+function hasPermission(user,perm){
+if(!user||!user.role)return false;
+var allowed=PERMISSIONS[user.role]||[];
+return allowed.indexOf(perm)!==-1;
+}
+
+function getRoleNameAr(role){
+var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+return names[role]||role;
+}
+
 function makeDB(){
 return{
 users:[
@@ -235,14 +264,10 @@ students:[
 {id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
 {id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}
 ],
-monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],
-reportTemplate:null
+monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
 }}
 
-var DB=makeDB();
-var currentUser=null;
-var currentStudentCode=null;
-var currentMonth=null;
+var DB=makeDB(), currentUser=null, currentStudentCode=null, currentMonth=null;
 
 function loadDB(){
 return new Promise(function(resolve){
@@ -269,14 +294,15 @@ try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
 if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Monthly assessment synced')});}
 }
 
-function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
+function togglePass(){
+var i=$('loginPassword');
+var ic=$('passIcon');
+if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
+else{i.type='password';ic.className='fas fa-eye'}
 }
 
 function doLogin(){
-var id=$('loginId').value.trim();
-var pw=$('loginPassword').value;
+var id=$('loginId').value.trim(),pw=$('loginPassword').value;
 var errEl=$('loginError');
 function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
@@ -296,6 +322,7 @@ $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
 $('staffName').textContent=u.name;
 $('userIcon').textContent=u.role==='admin'?'👑':(u.role==='data_manager'?'👨‍💼':'✏️');
+$('sidebarRole').textContent=getRoleNameAr(u.role);
 $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
 buildMenu();
 var params=new URLSearchParams(window.location.search);
@@ -318,26 +345,26 @@ function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBac
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
-if(window.KIMKIM.hasPermission(currentUser,'dashboard')){
+if(hasPermission(currentUser,'dashboard')){
 menuItems.push({section:'الرئيسية'});
 menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'لوحة المعلومات',href:'index.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'finance')){
+if(hasPermission(currentUser,'finance')){
 menuItems.push({id:'finance',icon:'fa-coins',label:'المالية',href:'index.html#finance'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'parents')){
+if(hasPermission(currentUser,'parents')){
 menuItems.push({id:'parents',icon:'fa-users',label:'أولياء الأمور',href:'index.html#parents'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'create-assessment')){
+if(hasPermission(currentUser,'create-assessment')){
 menuItems.push({section:'التقييمات'});
 menuItems.push({id:'create-assessment',icon:'fa-plus-circle',label:'إنشاء استمارة',href:'create-assessment.html'});
 menuItems.push({id:'assessment',icon:'fa-clipboard-list',label:'التقييم الشهري',href:'assessment.html',active:true});
 menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'التقييم اليومي',href:'daily-evaluation.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'data-entrants')){
+if(hasPermission(currentUser,'data-entrants')){
 menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'مُدخلو البيانات',href:'data-entrants.html'});
 }
-if(window.KIMKIM.hasPermission(currentUser,'admin-panel')){
+if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({section:'الإدارة'});
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'الإدارة الكاملة',href:'admin.html'});
 }
@@ -378,7 +405,7 @@ html+='<div class="stu-card" data-code="'+s.code+'">';
 html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';
 html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';
 html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';
-html+='<div class="mt-2 prog-wrap"><div class="prog-fill" style="width:'+pct+'%;background:linear-gradient(90deg,var(--pri),var(--mag))"></div></div>';
+html+='<div class="mt-2"><div class="prog-wrap" style="background:#eceafd;height:6px;border-radius:99px;overflow:hidden"><div class="prog-fill" style="width:'+pct+'%;background:linear-gradient(90deg,var(--pri),var(--mag))"></div></div></div>';
 html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';
 html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅ محفوظة</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>');
 html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>';
@@ -538,11 +565,21 @@ html+='</div></div>';
 container.innerHTML=html;
 
 var heads=container.querySelectorAll('[data-acc-head="1"]');
-for(var i=0;i<heads.length;i++){heads[i].addEventListener('click',function(){toggleAcc(this)})}
+for(var i=0;i<heads.length;i++){
+heads[i].addEventListener('click',function(){toggleAcc(this)});
+}
 var respBtns=container.querySelectorAll('.resp-btn');
-for(var i=0;i<respBtns.length;i++){respBtns[i].addEventListener('click',function(){setResp(this.getAttribute('data-id'),this.getAttribute('data-answer'),this)})}
+for(var i=0;i<respBtns.length;i++){
+respBtns[i].addEventListener('click',function(){
+setResp(this.getAttribute('data-id'),this.getAttribute('data-answer'),this);
+});
+}
 var undoBtns=container.querySelectorAll('.undo-btn');
-for(var i=0;i<undoBtns.length;i++){undoBtns[i].addEventListener('click',function(){undoResp(this.getAttribute('data-id'),this)})}
+for(var i=0;i<undoBtns.length;i++){
+undoBtns[i].addEventListener('click',function(){
+undoResp(this.getAttribute('data-id'),this);
+});
+}
 }
 
 function undoResp(id,btn){
@@ -664,7 +701,8 @@ try{
 var s=JSON.parse(raw);
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u)enterSystem(u);
+if(u&&hasPermission(u,'assessment'))enterSystem(u);
+else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
 }catch(e){}
 });
 }
@@ -673,6 +711,7 @@ if(u)enterSystem(u);
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
+$('togglePassBtn').addEventListener('click',togglePass);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
