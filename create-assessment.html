@@ -17,7 +17,6 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .hv{display:none!important}
 .fade{animation:fu .35s ease both}
 @keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
-.gradient-bg{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .app-sidebar{position:fixed;top:0;bottom:0;right:0;width:17rem;z-index:60;color:#fff;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(165deg,#2a1e6e 0%,#4c1d95 45%,#7c3aed 100%);box-shadow:-6px 0 24px rgba(42,30,110,.35);transform:translateX(100%);transition:transform .3s}
 .app-sidebar.open{transform:none}
 @media(min-width:1024px){.app-sidebar{transform:none}}
@@ -45,6 +44,8 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 .gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .login-orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:float 9s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
+.prog-wrap{background:#eceafd;border-radius:99px;height:6px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--pri),var(--mag));transition:width .4s;border-radius:99px}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 </style>
 </head>
@@ -87,9 +88,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
-<div class="side-section">جاري التحميل...</div>
-</nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -144,7 +143,7 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
-// ===== PERMISSIONS SYSTEM (Fallback) =====
+// ===== PERMISSIONS (Fallback) =====
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
@@ -224,12 +223,15 @@ if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
 }
 if(!u)return fail('❌ بيانات غير صحيحة');
 if(u.role==='parent'){window.location.href='parents.html';return}
+if(!hasPermission(u,'create-assessment'))return fail('⛔ مفيش صلاحية لفتح هذه الصفحة');
 currentUser=u;
 Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
 enterSystem(u);
 }
 
+// ✅ FIX: currentUser=u في أول السطر
 function enterSystem(u){
+currentUser=u;
 $('loginView').classList.add('hv');
 $('mainView').classList.remove('hv');
 $('staffName').textContent=u.name;
@@ -306,7 +308,7 @@ html+='<div class="stu-card" data-code="'+s.code+'">';
 html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';
 html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';
 html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';
-html+='<div class="mt-2"><div class="prog-wrap" style="background:#eceafd;height:6px;border-radius:99px;overflow:hidden"><div class="prog-fill" style="width:'+pct+'%;background:linear-gradient(90deg,var(--pri),var(--mag))"></div></div></div>';
+html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
 html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';
 html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅ محفوظة</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳ جديدة</span>');
 html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>';
@@ -320,8 +322,7 @@ cards[i].addEventListener('click',function(){startAssessment(this.getAttribute('
 }
 
 function calcPct(responses){
-var total=0,done=0;
-total=126;
+var total=126,done=0;
 var keys=Object.keys(responses||{});
 done=keys.length;
 return{done:done,total:total,pct:total?Math.round(done/total*100):0};
@@ -349,7 +350,7 @@ try{
 var s=JSON.parse(raw);
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u&&hasPermission(u,'create-assessment'))enterSystem(u);
+if(u&&hasPermission(u,'create-assessment')){currentUser=u;enterSystem(u)}
 else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
 }catch(e){}
 });
