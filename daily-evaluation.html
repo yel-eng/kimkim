@@ -269,11 +269,9 @@ function setLang(lang){currentLang=lang;document.documentElement.lang=lang;docum
 
 var PERMISSIONS={admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_entry:['create-assessment','assessment','daily-evaluation'],parent:['parent-portal'],employee:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel']};
 
-// ✅ FIX: hasPermission يقبل employee كمان (للـ sessions القديمة)
 function hasPermission(user,perm){
   if(!user||!user.role)return false;
   var role=user.role;
-  // ✅ قبول employee كـ data_manager (للـ sessions القديمة)
   if(role==='employee') role='data_manager';
   var allowed=PERMISSIONS[role]||[];
   return allowed.indexOf(perm)!==-1;
@@ -287,7 +285,58 @@ function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'1020
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
-// ✅ FIX: forceUpdateUsers + إصلاح الـ template القديم
+// ✅ CLEANUP: حذف التقارير القديمة (آخر 30 فقط)
+function cleanupOldData(){
+  var MAX_DAILY = 30;
+  var MAX_MONTHLY = 30;
+  var deleted = 0;
+  
+  // 1️⃣ تنظيف التقارير اليومية
+  if(DB.dailyReports && DB.dailyReports.length > MAX_DAILY){
+    DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});
+    var toDelete = DB.dailyReports.length - MAX_DAILY;
+    DB.dailyReports = DB.dailyReports.slice(0, MAX_DAILY);
+    deleted += toDelete;
+    console.log('🗑️ تم حذف ' + toDelete + ' تقرير يومي قديم');
+  }
+  
+  // 2️⃣ تنظيف التقييمات الشهرية
+  if(DB.monthlyAssessments){
+    var keys = Object.keys(DB.monthlyAssessments);
+    if(keys.length > MAX_MONTHLY){
+      keys.sort(function(a,b){
+        var dateA = DB.monthlyAssessments[a].updatedAt || '';
+        var dateB = DB.monthlyAssessments[b].updatedAt || '';
+        return dateB.localeCompare(dateA);
+      });
+      var toDelete = keys.length - MAX_MONTHLY;
+      for(var i = MAX_MONTHLY; i < keys.length; i++){
+        delete DB.monthlyAssessments[keys[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم شهري قديم');
+    }
+  }
+  
+  // 3️⃣ تنظيف التقييمات اليومية القديمة
+  if(DB.dailyEvaluations){
+    var dates = Object.keys(DB.dailyEvaluations);
+    if(dates.length > MAX_DAILY){
+      dates.sort(function(a,b){return b.localeCompare(a)});
+      var toDelete = dates.length - MAX_DAILY;
+      for(var i = MAX_DAILY; i < dates.length; i++){
+        delete DB.dailyEvaluations[dates[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم يومي قديم');
+    }
+  }
+  
+  if(deleted > 0){
+    console.log('✅ إجمالي المحذوف: ' + deleted + ' عنصر');
+  }
+}
+
 function forceUpdateUsers(){
   var required=[
     {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
@@ -312,12 +361,10 @@ function forceUpdateUsers(){
   var validIds=[];
   for(var i=0;i<required.length;i++)validIds.push(required[i].loginId);
   DB.users=DB.users.filter(function(u){return validIds.indexOf(u.loginId)!==-1 || u.type==='parent'});
-  // ✅ FIX: إصلاح الـ template القديم
   if(!DB.reportTemplate || !Array.isArray(DB.reportTemplate) || DB.reportTemplate.length===0){
     DB.reportTemplate=getDefaultTemplate();
     console.log('✅ Template reset to default');
   }
-  // ✅ FIX: تحويل title/label قديم لـ titleKey/labelKey
   for(var i=0;i<DB.reportTemplate.length;i++){
     var sec=DB.reportTemplate[i];
     if(sec.title && !sec.titleKey){
@@ -347,7 +394,6 @@ function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='pas
 
 function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail(t('fillAllFields'));var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u){for(i=0;i<DB.students.length;i++){if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}}}if(!u)return fail(t('invalidCredentials'));if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPermission(u,'daily-evaluation'))return fail(t('noPermission'));currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
 
-// ✅ FIX: enterSystem ما بيناديهاش loadReportForDate مباشرة
 function enterSystem(u){
   currentUser=u;
   $('loginView').classList.add('hv');
@@ -360,7 +406,6 @@ function enterSystem(u){
   buildMenu();
   populateStudents();
   $('reportDate').value=today();
-  // ✅ FIX: نستخدم setTimeout عشان ندي الـ DOM وقت
   setTimeout(function(){
     try{loadReportForDate()}catch(e){console.error('loadReportForDate error:',e)}
   },100);
@@ -461,7 +506,28 @@ function loadReportForDate(){
   }
 }
 
-function saveReport(){var code=$('reportStudent').value;var date=$('reportDate').value||today();if(!code)return showToast(t('selectStudentFirst'));var s=null;for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}if(!s)return;var data=collectReportData();var report={id:uid(),studentCode:code,studentName:s.name,date:date,data:data,teacherNotes:$('r_teacherNotes').value,teacherName:currentUser?currentUser.name:'—',createdAt:new Date().toISOString()};if(!DB.dailyReports)DB.dailyReports=[];var found=false;for(var i=0;i<DB.dailyReports.length;i++){if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){DB.dailyReports[i]=report;found=true;break}}if(!found)DB.dailyReports.push(report);saveDB();showToast(t('saved'))}
+// ✅ FIX: saveReport مع cleanupOldData
+function saveReport(){
+  var code=$('reportStudent').value;
+  var date=$('reportDate').value||today();
+  if(!code)return showToast(t('selectStudentFirst'));
+  var s=null;
+  for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
+  if(!s)return;
+  var data=collectReportData();
+  var report={id:uid(),studentCode:code,studentName:s.name,date:date,data:data,teacherNotes:$('r_teacherNotes').value,teacherName:currentUser?currentUser.name:'—',createdAt:new Date().toISOString()};
+  if(!DB.dailyReports)DB.dailyReports=[];
+  var found=false;
+  for(var i=0;i<DB.dailyReports.length;i++){
+    if(DB.dailyReports[i].studentCode===code&&DB.dailyReports[i].date===date){DB.dailyReports[i]=report;found=true;break}
+  }
+  if(!found)DB.dailyReports.push(report);
+  
+  // ✅ تنظيف البيانات القديمة قبل الحفظ
+  cleanupOldData();
+  saveDB();
+  showToast(t('saved'));
+}
 
 function showHistory(){var code=$('reportStudent').value;if(!code)return showToast(t('selectStudentFirst'));var reports=(DB.dailyReports||[]).filter(function(r){return r.studentCode===code}).sort(function(a,b){return b.date.localeCompare(a.date)});var html='';if(reports.length===0){html='<p class="text-center text-gray-400 py-6">'+t('noReports')+'</p>'}else{for(var i=0;i<reports.length;i++){var r=reports[i];html+='<div class="p-3 rounded-lg flex justify-between items-center" style="background:#f6f4ff;border:1px solid var(--line)">';html+='<div><div class="font-bold">'+r.date+'</div><div class="text-xs text-gray-500">بواسطة: '+esc(r.teacherName||'—')+'</div></div>';html+='<div class="flex gap-2">';html+='<button onclick="loadReport(\''+r.studentCode+'\',\''+r.date+'\')" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-eye"></i></button>';html+='<button onclick="deleteReport('+r.id+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';html+='</div></div>'}}$('historyList').innerHTML=html;$('historyPanel').classList.remove('hv')}
 
@@ -484,40 +550,7 @@ function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
-// ✅ FIX: restoreSession مع قبول employee role
-function restoreSession(){
-  loadDB().then(function(){
-    var raw=Safe.get(SES_KEY);
-    if(!raw){
-      $('loginView').classList.remove('hv');
-      $('mainView').classList.add('hv');
-      return;
-    }
-    try{
-      var s=JSON.parse(raw);
-      var u=null;
-      for(var i=0;i<DB.users.length;i++){
-        if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}
-      }
-      if(!u && s.role){
-        // ✅ FIX: لو الـ user مش موجود، نعمله من الـ session
-        u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role};
-      }
-      if(u&&hasPermission(u,'daily-evaluation')){
-        console.log('Restoring session for:', u.name, 'role:', u.role);
-        enterSystem(u);
-      }else{
-        console.log('No valid session or no permission. User:', u);
-        $('loginView').classList.remove('hv');
-        $('mainView').classList.add('hv');
-      }
-    }catch(e){
-      console.error('Session restore error:', e);
-      $('loginView').classList.remove('hv');
-      $('mainView').classList.add('hv');
-    }
-  });
-}
+function restoreSession(){loadDB().then(function(){var raw=Safe.get(SES_KEY);if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}try{var s=JSON.parse(raw);var u=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}if(u&&hasPermission(u,'daily-evaluation')){console.log('Restoring session for:', u.name, 'role:', u.role);enterSystem(u)}else{console.log('No valid session or no permission. User:', u);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}}catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}})}
 
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
