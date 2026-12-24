@@ -14,7 +14,7 @@
 :root{--ink:#241b4d;--soft:#5b5480;--pri:#4f46e5;--vio:#7c3aed;--mag:#db2777;--amb:#f59e0b;--em:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
 *{font-family:'Cairo',sans-serif;box-sizing:border-box}
 html,body{overflow-x:hidden}
-body{margin:0;background:linear-gradient(180deg,#ecfdf5 0%,#f3f2fb 40%);color:var(--ink)}
+body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(--ink)}
 .hv{display:none!important}
 .fade{animation:fu .4s ease both}
 @keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
@@ -69,19 +69,11 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5 0%,#f3f2fb 40%);color:va
 <p class="text-xs text-gray-400 mt-1">تابعي طفلك يومياً</p>
 </div>
 <div class="space-y-4">
-<div>
-<label class="lbl">رقم الطالب</label>
-<input id="loginId" class="field" placeholder="1001">
-</div>
-<div>
-<label class="lbl">كلمة المرور</label>
-<div class="relative">
-<input type="password" id="loginPassword" class="field" placeholder="••••••••">
-<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem">
-<i class="fas fa-eye" id="passIcon"></i>
-</button>
-</div>
-</div>
+<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="1001"></div>
+<div><label class="lbl">كلمة المرور</label>
+<div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
+<button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
+</div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
 </div>
@@ -98,35 +90,18 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5 0%,#f3f2fb 40%);color:va
 <div id="parentView" class="hv min-h-screen flex flex-col">
 <nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
-<div class="flex items-center gap-3">
-<span class="text-2xl">👶</span>
-<div>
-<div class="font-extrabold">بوابة ولي الأمر</div>
-<div class="text-[11px] text-emerald-100">KIM KIM Academy</div>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName">—</span>
-<button id="logoutBtn" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626;box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
-</div>
+<div class="flex items-center gap-3"><span class="text-2xl">👶</span><div><div class="font-extrabold">بوابة ولي الأمر</div><div class="text-[11px] text-emerald-100">KIM KIM Academy</div></div></div>
+<div class="flex items-center gap-2"><span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName"></span><button id="logoutBtn" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626;box-shadow:none"><i class="fas fa-sign-out-alt"></i></button></div>
 </div>
 </nav>
 
 <div class="flex-1 p-4 md:p-6 max-w-4xl mx-auto w-full space-y-5">
-<!-- Child Info -->
 <div class="card p-5 flex items-center gap-4 flex-wrap fade">
 <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-lg text-white" style="background:linear-gradient(135deg,#34d399,#0d9488)" id="childAvatar">🧒</div>
-<div class="flex-1 min-w-0">
-<h2 class="text-lg md:text-xl font-extrabold truncate" id="childName">—</h2>
-<p class="text-gray-500 text-sm">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p>
-</div>
-<div class="text-left">
-<div class="text-[11px] text-gray-400 font-bold">حضور هذا الشهر</div>
-<div class="font-extrabold text-lg" style="color:var(--em)" id="childAtt">—</div>
-</div>
+<div class="flex-1 min-w-0"><h2 class="text-lg md:text-xl font-extrabold truncate" id="childName">—</h2><p class="text-gray-500 text-sm">رقم: <b id="childCode">—</b> • الفصل: <b id="childClass">—</b></p></div>
+<div class="text-left"><div class="text-[11px] text-gray-400 font-bold">حضور هذا الشهر</div><div class="font-extrabold text-lg" style="color:var(--em)" id="childAtt">—</div></div>
 </div>
 
-<!-- Tabs -->
 <div class="flex gap-2 overflow-x-auto pb-1">
 <button class="tab-btn active" data-tab="reports" onclick="showParentTab('reports',this)"><i class="fas fa-clipboard-check ml-1"></i> التقارير اليومية</button>
 <button class="tab-btn" data-tab="assessments" onclick="showParentTab('assessments',this)"><i class="fas fa-clipboard-list ml-1"></i> التقييمات الشهرية</button>
@@ -134,25 +109,9 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5 0%,#f3f2fb 40%);color:va
 <button class="tab-btn" data-tab="contact" onclick="showParentTab('contact',this)"><i class="fas fa-envelope ml-1"></i> تواصلي معنا</button>
 </div>
 
-<!-- Reports Tab -->
-<div id="parent-reports" class="parent-tab">
-<div id="parentReportsList" class="space-y-4"></div>
-</div>
-
-<!-- Assessments Tab -->
-<div id="parent-assessments" class="parent-tab hv">
-<div id="parentAssessmentsList" class="space-y-4"></div>
-</div>
-
-<!-- Payments Tab -->
-<div id="parent-payments" class="parent-tab hv">
-<div class="card p-5" style="border-right:5px solid var(--em)">
-<h3 class="font-extrabold text-lg mb-4" style="color:var(--em)"><i class="fas fa-coins ml-1"></i> حالة الاشتراك والدفعات</h3>
-<div id="parentPaymentInfo" class="space-y-4"></div>
-</div>
-</div>
-
-<!-- Contact Tab -->
+<div id="parent-reports" class="parent-tab"><div id="parentReportsList" class="space-y-4"></div></div>
+<div id="parent-assessments" class="parent-tab hv"><div id="parentAssessmentsList" class="space-y-4"></div></div>
+<div id="parent-payments" class="parent-tab hv"><div class="card p-5" style="border-right:5px solid var(--em)"><h3 class="font-extrabold text-lg mb-4" style="color:var(--em)"><i class="fas fa-coins ml-1"></i> حالة الاشتراك والدفعات</h3><div id="parentPaymentInfo" class="space-y-4"></div></div></div>
 <div id="parent-contact" class="parent-tab hv">
 <div class="card p-5">
 <h3 class="font-extrabold mb-4" style="color:var(--em)"><i class="fas fa-envelope ml-1"></i> رسالة للإدارة والمعلمة</h3>
@@ -161,15 +120,12 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5 0%,#f3f2fb 40%);color:va
 <div><label class="lbl">الرسالة</label><textarea id="msgBody" rows="4" class="field" placeholder="اكتبي رسالتك هنا..."></textarea></div>
 <button id="sendMsgBtn" class="btn text-white px-6 py-2.5 rounded-xl font-bold" style="background:var(--em);box-shadow:none"><i class="fas fa-paper-plane ml-1"></i> إرسال</button>
 </div>
-<div class="mt-5">
-<h4 class="font-extrabold text-sm mb-2 text-gray-500">📬 رسائلك السابقة</h4>
-<div id="parentMsgs" class="space-y-2"></div>
-</div>
+<div class="mt-5"><h4 class="font-extrabold text-sm mb-2 text-gray-500">📬 رسائلك السابقة</h4><div id="parentMsgs" class="space-y-2"></div></div>
 </div>
 </div>
 </div>
 
-<footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy — البيانات محفوظة في السحابة ☁️</footer>
+<footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy</footer>
 </div>
 
 <div id="toast" class="toast"></div>
@@ -183,6 +139,7 @@ function fmt(n){return Number(n||0).toLocaleString('ar-EG')}
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
+function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 
 function makeDB(){
 var cm=thisMonth();
@@ -200,12 +157,8 @@ students:[
 ],
 monthlyAssessments:{},assessments:{},
 reports:[
-{id:uid(),studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'happy',rating:5,
-psychology:{notes:'سألت عن ماما مرة واحدة 💛'},education:{activity:'حرف الألف',learned:'كتبت حرف الألف 5 مرات'},
-skills:{new:'مسك القلم'},teacherMessage:'سارة كانت نجمة الفصل! 💕',files:[]},
-{id:uid()+1,studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'excited',rating:4,
-psychology:{notes:'متحمسة جداً'},education:{activity:'رسم',learned:'رسمت شجرة'},
-skills:{new:'استخدام الألوان'},teacherMessage:'يوم جميل! 🌟',files:[]}
+{id:uid(),studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'happy',rating:5,psychology:{notes:'سألت عن ماما مرة واحدة 💛'},education:{activity:'حرف الألف',learned:'كتبت حرف الألف 5 مرات'},skills:{new:'مسك القلم'},teacherMessage:'سارة كانت نجمة الفصل! 💕',files:[]},
+{id:uid()+1,studentCode:'1001',studentName:'سارة أحمد',date:shiftDays(-1),mood:'excited',rating:4,psychology:{notes:'متحمسة جداً'},education:{activity:'رسم',learned:'رسمت شجرة'},skills:{new:'استخدام الألوان'},teacherMessage:'يوم جميل! 🌟',files:[]}
 ],
 expenses:[],income:[],invoices:[],salaries:[],partners:[],
 messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً',body:'النظام ممتاز 💛',date:new Date().toISOString()}],
@@ -222,8 +175,6 @@ attendance:[
 actionHistory:[],dataEntrants:[]
 };
 }
-
-function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 
 var DB=makeDB(), currentUser=null;
 
@@ -266,14 +217,9 @@ var errEl=$('loginError');
 function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
 var u=null,i;
-// Check students first (parent login)
 for(i=0;i<DB.students.length;i++){
-if(DB.students[i].code===id&&pw==='123456'){
-u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};
-break;
+if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
 }
-}
-// Then check users
 if(!u){
 for(i=0;i<DB.users.length;i++){
 if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
@@ -286,7 +232,9 @@ Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,stude
 enterSystem(u);
 }
 
+// ✅ FIX: currentUser=u في أول سطر
 function enterSystem(u){
+currentUser=u;
 $('loginView').classList.add('hv');
 $('parentView').classList.remove('hv');
 $('parentName').textContent=u.name;
@@ -340,11 +288,7 @@ $('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—';
 function renderParentReports(){
 var l=DB.reports.filter(function(r){return r.studentCode===currentUser.studentCode});
 var byDate={};
-for(var i=0;i<l.length;i++){
-var r=l[i];
-if(!byDate[r.date])byDate[r.date]=[];
-byDate[r.date].push(r);
-}
+for(var i=0;i<l.length;i++){var r=l[i];if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)}
 var dates=Object.keys(byDate).sort(function(a,b){return b.localeCompare(a)});
 var el=$('parentReportsList');
 if(dates.length===0){
@@ -372,18 +316,10 @@ html+='<div class="p-4" style="border-bottom:1px solid var(--line)">';
 html+='<div class="flex items-center gap-3 mb-3"><div class="text-4xl">'+moodEmoji+'</div>';
 html+='<div><div class="font-extrabold">'+esc(r.studentName)+'</div>';
 html+='<div class="text-xs text-gray-500">⭐ '+r.rating+'/5</div></div></div>';
-if(r.psychology&&r.psychology.notes){
-html+='<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--mag)">💖 ملاحظات نفسية</div><div class="text-sm">'+esc(r.psychology.notes)+'</div></div>';
-}
-if(r.education&&r.education.learned){
-html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">'+esc(r.education.learned)+'</div></div>';
-}
-if(r.skills&&r.skills.new){
-html+='<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">'+esc(r.skills.new)+'</div></div>';
-}
-if(r.teacherMessage){
-html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherMessage)+'</div></div>';
-}
+if(r.psychology&&r.psychology.notes){html+='<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--mag)">💖 ملاحظات نفسية</div><div class="text-sm">'+esc(r.psychology.notes)+'</div></div>'}
+if(r.education&&r.education.learned){html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">'+esc(r.education.learned)+'</div></div>'}
+if(r.skills&&r.skills.new){html+='<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">'+esc(r.skills.new)+'</div></div>'}
+if(r.teacherMessage){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherMessage)+'</div></div>'}
 html+='</div>';
 }
 html+='</div></div>';
@@ -398,7 +334,6 @@ var body=this.nextElementSibling;
 if(body)body.classList.toggle('open');
 });
 }
-// Open first by default
 if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibling;if(b)b.classList.add('open')}
 }
 
@@ -436,9 +371,7 @@ if(a.final.stilltrain)html+='<div class="rounded-lg p-2" style="background:#fef3
 if(a.final.recommend)html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
 if(a.final.redate)html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+a.final.redate+'</div>';
 html+='</div>';
-}else{
-html+='<p class="text-sm text-gray-400">لا يوجد ملخص نهائي بعد</p>';
-}
+}else{html+='<p class="text-sm text-gray-400">لا يوجد ملخص نهائي بعد</p>'}
 html+='</div>';
 }
 el.innerHTML=html;
@@ -487,10 +420,7 @@ el.innerHTML=html;
 function renderParentMsgs(){
 var l=DB.messages.filter(function(m){return m.studentCode===currentUser.studentCode}).slice(-10).reverse();
 var el=$('parentMsgs');
-if(l.length===0){
-el.innerHTML='<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';
-return;
-}
+if(l.length===0){el.innerHTML='<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';return}
 var html='';
 for(var i=0;i<l.length;i++){
 var m=l[i];
@@ -522,6 +452,7 @@ clearTimeout(window._tt);
 window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
 }
 
+// ✅ FIX: currentUser=u في restoreSession
 function restoreSession(){
 loadDB().then(function(){
 var raw=Safe.get(SES_KEY);
@@ -531,13 +462,12 @@ var s=JSON.parse(raw);
 if(s.role==='parent'){
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u)enterSystem(u);
+if(u){currentUser=u;enterSystem(u)}
 }
 }catch(e){}
 });
 }
 
-// Event Listeners
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
