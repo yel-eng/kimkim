@@ -337,22 +337,77 @@ function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftMonths(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
 
+// ✅ CLEANUP: حذف البيانات القديمة (آخر 30 فقط)
+function cleanupOldData(){
+  var MAX_DAILY = 30;
+  var MAX_MONTHLY = 30;
+  var deleted = 0;
+  
+  // 1️⃣ تنظيف التقارير اليومية
+  if(DB.dailyReports && DB.dailyReports.length > MAX_DAILY){
+    DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});
+    var toDelete = DB.dailyReports.length - MAX_DAILY;
+    DB.dailyReports = DB.dailyReports.slice(0, MAX_DAILY);
+    deleted += toDelete;
+    console.log('🗑️ تم حذف ' + toDelete + ' تقرير يومي قديم');
+  }
+  
+  // 2️⃣ تنظيف التقييمات الشهرية
+  if(DB.monthlyAssessments){
+    var keys = Object.keys(DB.monthlyAssessments);
+    if(keys.length > MAX_MONTHLY){
+      keys.sort(function(a,b){
+        var dateA = DB.monthlyAssessments[a].updatedAt || '';
+        var dateB = DB.monthlyAssessments[b].updatedAt || '';
+        return dateB.localeCompare(dateA);
+      });
+      var toDelete = keys.length - MAX_MONTHLY;
+      for(var i = MAX_MONTHLY; i < keys.length; i++){
+        delete DB.monthlyAssessments[keys[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم شهري قديم');
+    }
+  }
+  
+  // 3️⃣ تنظيف التقييمات اليومية القديمة
+  if(DB.dailyEvaluations){
+    var dates = Object.keys(DB.dailyEvaluations);
+    if(dates.length > MAX_DAILY){
+      dates.sort(function(a,b){return b.localeCompare(a)});
+      var toDelete = dates.length - MAX_DAILY;
+      for(var i = MAX_DAILY; i < dates.length; i++){
+        delete DB.dailyEvaluations[dates[i]];
+      }
+      deleted += toDelete;
+      console.log('🗑️ تم حذف ' + toDelete + ' تقييم يومي قديم');
+    }
+  }
+  
+  if(deleted > 0){
+    console.log('✅ إجمالي المحذوف: ' + deleted + ' عنصر');
+  }
+}
+
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_entry:['create-assessment','assessment','daily-evaluation'],
-parent:['parent-portal']
+parent:['parent-portal'],
+employee:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel']
 };
 
 function hasPermission(user,perm){
-if(!user||!user.role)return false;
-var allowed=PERMISSIONS[user.role]||[];
-return allowed.indexOf(perm)!==-1;
+  if(!user||!user.role)return false;
+  var role=user.role;
+  if(role==='employee') role='data_manager';
+  var allowed=PERMISSIONS[role]||[];
+  return allowed.indexOf(perm)!==-1;
 }
 
 function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
+  var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+  return names[role]||role;
 }
 
 function makeDB(){
@@ -386,7 +441,7 @@ invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{i
 salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],
 partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
 messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً',body:'النظام ممتاز 💛',date:new Date().toISOString()}],
-payments:payments,attendance:[],actionHistory:[],dataEntrants:[]};
+payments:payments,attendance:[],actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{}};
 }
 
 var DB=makeDB();
@@ -414,9 +469,11 @@ resolve(makeDB());
 });
 }
 
+// ✅ FIX: saveDB مع cleanupOldData
 function saveDB(){
-try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
+  cleanupOldData();
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+  if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
 }
 
 function togglePass(){
@@ -448,7 +505,7 @@ enterSystem(u);
 }
 
 function enterSystem(u){
-currentUser=u;   // ✅ FIX: تعيين المستخدم قبل بناء القائمة
+currentUser=u;
 $('loginView').classList.add('hv');
 if(u.role==='parent'){window.location.href='parents.html';return}
 $('adminView').classList.remove('hv');
@@ -978,16 +1035,20 @@ renderInbox('inboxAdmin');
 });
 }
 
+// ✅ FIX: restoreSession مع cleanupOldData
 function restoreSession(){
 loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw)return;
-try{
-var s=JSON.parse(raw);
-var u=null;
-for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u){currentUser=u;enterSystem(u)}
-}catch(e){}
+  // ✅ تنظيف البيانات القديمة عند فتح الصفحة
+  cleanupOldData();
+  
+  var raw=Safe.get(SES_KEY);
+  if(!raw)return;
+  try{
+    var s=JSON.parse(raw);
+    var u=null;
+    for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+    if(u){currentUser=u;enterSystem(u)}
+  }catch(e){}
 });
 }
 
