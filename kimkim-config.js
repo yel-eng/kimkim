@@ -17,6 +17,21 @@
     folder: 'kimkim-reports'
   };
 
+  // ===== نظام الصلاحيات =====
+  const ROLES = {
+    ADMIN: 'admin',
+    DATA_MANAGER: 'data_manager',
+    DATA_ENTRY: 'data_entry',
+    PARENT: 'parent'
+  };
+
+  const PERMISSIONS = {
+    admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel'],
+    data_manager: ['parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel'],
+    data_entry: ['create-assessment', 'assessment', 'daily-evaluation'],
+    parent: ['parent-portal']
+  };
+
   function loadOneScript(src) {
     return new Promise((resolve) => {
       const s = document.createElement('script');
@@ -85,7 +100,6 @@
     } catch (e) { console.error('❌ Save failed:', e); return false; }
   }
 
-  // ===== Emergency Lock =====
   async function getEmergencyLock() {
     if (!window.fbDb) return false;
     try {
@@ -106,7 +120,52 @@
     } catch (e) { console.error('❌ Lock failed:', e); return false; }
   }
 
-  window.KIMKIM = { CLOUDINARY, loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore, getEmergencyLock, setEmergencyLock };
+  // ===== دوال الصلاحيات =====
+  function hasPermission(user, permission) {
+    if (!user || !user.role) return false;
+    const allowed = PERMISSIONS[user.role] || [];
+    return allowed.indexOf(permission) !== -1;
+  }
+
+  function getUserPermissions(user) {
+    if (!user || !user.role) return [];
+    return PERMISSIONS[user.role] || [];
+  }
+
+  function getRoleName(role) {
+    const names = {
+      'admin': '👑 المدير الرئيسي',
+      'data_manager': '👨‍💼 مدير إدخال البيانات',
+      'data_entry': '✏️ مُدخل بيانات',
+      'parent': '👨‍👩‍👧 ولي أمر'
+    };
+    return names[role] || role;
+  }
+
+  // ===== الحسابات الافتراضية =====
+  const DEFAULT_USERS = [
+    {id: 1, loginId: 'admin1@kimkim.com', password: '102030', role: 'admin', name: 'المدير الرئيسي', type: 'admin'},
+    {id: 2, loginId: 'em', password: '111213', role: 'data_manager', name: 'مدير إدخال البيانات', type: 'employee'},
+    {id: 3, loginId: 'entry1@kimkim.com', password: '123456', role: 'data_entry', name: 'مُدخل بيانات 1', type: 'data_entry'},
+    {id: 4, loginId: 'entry2@kimkim.com', password: '123456', role: 'data_entry', name: 'مُدخل بيانات 2', type: 'data_entry'}
+  ];
+
+  window.KIMKIM = { 
+    CLOUDINARY, 
+    ROLES, 
+    PERMISSIONS, 
+    DEFAULT_USERS,
+    loadSDK, 
+    init, 
+    uploadToCloudinary, 
+    loadFromFirestore, 
+    saveToFirestore, 
+    getEmergencyLock, 
+    setEmergencyLock,
+    hasPermission,
+    getUserPermissions,
+    getRoleName
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => loadSDK().then(init));
