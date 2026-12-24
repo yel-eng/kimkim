@@ -345,7 +345,7 @@ function cleanupOldData(){
   if(deleted>0)console.log('✅ إجمالي المحذوف: '+deleted+' عنصر');
 }
 
-// ✅ FIX: المالية للادمن فقط + إضافة employees
+// ✅ FIX: استخدام الصلاحيات العالمية من kimkim-config.js
 var PERMISSIONS={
   admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
   data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees'],
@@ -354,7 +354,13 @@ var PERMISSIONS={
   employee:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees']
 };
 
+// ✅ FIX: hasPermission تستخدم window.KIMKIM.checkPermission لو متاح
 function hasPermission(user,perm){
+  // الأول نحاول نستخدم الصلاحيات العالمية من kimkim-config.js
+  if(window.KIMKIM && window.KIMKIM.checkPermission){
+    return window.KIMKIM.checkPermission(user, perm);
+  }
+  // Fallback للـ permissions المحلية
   if(!user||!user.role)return false;
   var role=user.role;
   if(role==='employee') role='data_manager';
@@ -363,6 +369,7 @@ function hasPermission(user,perm){
 }
 
 function getRoleNameAr(role){
+  if(window.KIMKIM && window.KIMKIM.getRoleName) return window.KIMKIM.getRoleName(role);
   var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
   return names[role]||role;
 }
@@ -473,7 +480,6 @@ buildMenu();
 initAdmin();
 var hash=window.location.hash.replace('#','');
 if(hash&&['dashboard','finance','parents','students','accounts'].indexOf(hash)!==-1){
-  // ✅ حماية: المالية للادمن فقط
   if(hash==='finance' && !hasPermission(u,'finance')){
     navigateTo('dashboard');
   }else if(hasPermission(u,hash)){
