@@ -99,9 +99,7 @@ tbody tr:hover{background:#faf8ff}
 <div class="min-w-0"><div class="font-extrabold truncate">KIM KIM Academy</div><div class="text-[11px] text-indigo-200" id="sidebarRole">لوحة التحكم</div></div>
 <button id="closeSidebarBtn" class="lg:hidden mr-auto text-white/70 btn" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button>
 </div>
-<nav class="p-3 space-y-1 flex-1" id="sidebarMenu">
-<div class="side-section">جاري التحميل...</div>
-</nav>
+<nav class="p-3 space-y-1 flex-1" id="sidebarMenu"></nav>
 <div class="p-4 border-t border-white/10">
 <div class="bg-white/10 rounded-xl p-3 flex items-center gap-3">
 <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-lg" style="background:#fbbf24;color:#3b2a86" id="userIcon">👑</div>
@@ -335,12 +333,10 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return Number(n||0).toLocaleString('ar-EG')}
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
-function clone(o){return JSON.parse(JSON.stringify(o))}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftMonths(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
 
-// ===== PERMISSIONS SYSTEM (Fallback if kimkim-config.js not loaded) =====
 var PERMISSIONS={
 admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
 data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
@@ -452,6 +448,7 @@ enterSystem(u);
 }
 
 function enterSystem(u){
+currentUser=u;   // ✅ FIX: تعيين المستخدم قبل بناء القائمة
 $('loginView').classList.add('hv');
 if(u.role==='parent'){window.location.href='parents.html';return}
 $('adminView').classList.remove('hv');
@@ -989,7 +986,7 @@ try{
 var s=JSON.parse(raw);
 var u=null;
 for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u)enterSystem(u);
+if(u){currentUser=u;enterSystem(u)}
 }catch(e){}
 });
 }
