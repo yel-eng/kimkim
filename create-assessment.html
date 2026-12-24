@@ -143,22 +143,31 @@ function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 
+// ✅ FIX: استخدام الصلاحيات العالمية من kimkim-config.js
 var PERMISSIONS={
-admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
-data_manager:['finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],
-data_entry:['create-assessment','assessment','daily-evaluation'],
-parent:['parent-portal']
+  admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
+  data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees'],
+  data_entry:['create-assessment','assessment','daily-evaluation'],
+  parent:['parent-portal'],
+  employee:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees']
 };
 
+// ✅ FIX: hasPermission تستخدم window.KIMKIM.checkPermission لو متاح
 function hasPermission(user,perm){
-if(!user||!user.role)return false;
-var allowed=PERMISSIONS[user.role]||[];
-return allowed.indexOf(perm)!==-1;
+  if(window.KIMKIM && window.KIMKIM.checkPermission){
+    return window.KIMKIM.checkPermission(user, perm);
+  }
+  if(!user||!user.role)return false;
+  var role=user.role;
+  if(role==='employee') role='data_manager';
+  var allowed=PERMISSIONS[role]||[];
+  return allowed.indexOf(perm)!==-1;
 }
 
 function getRoleNameAr(role){
-var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
-return names[role]||role;
+  if(window.KIMKIM && window.KIMKIM.getRoleName) return window.KIMKIM.getRoleName(role);
+  var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+  return names[role]||role;
 }
 
 function makeDB(){
@@ -248,7 +257,7 @@ location.reload();
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-// ✅ buildMenu محدّث — فيه "الطلاب" و"الحسابات"
+// ✅ FIX: buildMenu مع الموظفين
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
@@ -277,9 +286,14 @@ menuItems.push({id:'daily-evaluation',icon:'fa-clipboard-check',label:'التق�
 if(hasPermission(currentUser,'data-entrants')){
 menuItems.push({id:'data-entrants',icon:'fa-user-edit',label:'مُدخلو البيانات',href:'data-entrants.html'});
 }
-if(hasPermission(currentUser,'admin-panel')){
+if(hasPermission(currentUser,'admin-panel')||hasPermission(currentUser,'employees')){
 menuItems.push({section:'الإدارة'});
+if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'الإدارة الكاملة',href:'admin.html'});
+}
+if(hasPermission(currentUser,'employees')){
+menuItems.push({id:'employees',icon:'fa-user-tie',label:'👔 الموظفين',href:'employees.html'});
+}
 }
 var html='';
 for(var i=0;i<menuItems.length;i++){
