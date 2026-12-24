@@ -174,13 +174,30 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 
-// ✅ FIX: حذف PERMISSIONS المحلي - نستخدم window.KIMKIM
+// ✅ FIX: صلاحيات صحيحة كـ fallback + إضافة employees
+var PERMISSIONS={
+  admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
+  data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees'],
+  data_entry:['create-assessment','assessment','daily-evaluation'],
+  parent:['parent-portal'],
+  employee:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees']
+};
 
-// ✅ FIX: دالة مساعدة للتحقق من الصلاحيات
+// ✅ FIX: hasPermission تستخدم window.KIMKIM.checkPermission لو متاح
+function hasPermission(user,perm){
+  if(window.KIMKIM && window.KIMKIM.checkPermission){
+    return window.KIMKIM.checkPermission(user, perm);
+  }
+  if(!user||!user.role)return false;
+  var role=user.role;
+  if(role==='employee') role='data_manager';
+  var allowed=PERMISSIONS[role]||[];
+  return allowed.indexOf(perm)!==-1;
+}
+
 function canAccessEntrants(user){
   if(!user || !user.role) return false;
-  // ✅ فقط admin و data_manager (em)
-  return user.role === 'admin' || user.role === 'data_manager';
+  return user.role === 'admin' || user.role === 'data_manager' || user.role === 'employee';
 }
 
 function getRoleNameAr(role){
@@ -220,7 +237,6 @@ function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-// ✅ FIX: doLogin يقبل admin و data_manager فقط (مش data_entry)
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
@@ -231,8 +247,7 @@ function doLogin(){
     if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
   }
   if(!u)return fail('❌ بيانات غير صحيحة');
-  // ✅ FIX: قبول admin + data_manager فقط
-  if(u.role!=='admin'&&u.role!=='data_manager')return fail('⛔ هذه الصفحة للمدير ومدير الإدخال فقط');
+  if(u.role!=='admin'&&u.role!=='data_manager'&&u.role!=='employee')return fail('⛔ هذه الصفحة للمدير ومدير الإدخال فقط');
   currentUser=u;
   Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
   enterSystem(u);
@@ -255,7 +270,7 @@ function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}cur
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-// ✅ FIX: buildMenu يستخدم canAccessEntrants + window.KIMKIM.hasPermission
+// ✅ FIX: buildMenu مع الموظفين + صلاحيات صحيحة
 function buildMenu(){
   if(!currentUser){
     var html='<div class="side-section">التقييمات</div>';
@@ -268,24 +283,19 @@ function buildMenu(){
     return;
   }
   
-  // ✅ استخدام window.KIMKIM.hasPermission لو متاح
-  var hasPerm = window.KIMKIM && window.KIMKIM.hasPermission ? window.KIMKIM.hasPermission : function(u,p){
-    if(!u||!u.role)return false;
-    var role=u.role; if(role==='employee')role='data_manager';
-    var PERMS={admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel'],data_entry:['create-assessment','assessment','daily-evaluation'],parent:['parent-portal']};
-    return (PERMS[role]||[]).indexOf(p)!==-1;
-  };
-  
   var menuItems=[];
-  if(hasPerm(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
-  if(hasPerm(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}
-  if(hasPerm(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}
-  if(hasPerm(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}
-  if(hasPerm(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}
-  if(hasPerm(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}
-  // ✅ مُدخلو البيانات تظهر للـ admin و data_manager فقط
+  if(hasPermission(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
+  if(hasPermission(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}
+  if(hasPermission(currentUser,'parents')){menuItems.push({label:'أولياء الأمور',icon:'fa-users',href:'index.html#parents'})}
+  if(hasPermission(currentUser,'students')){menuItems.push({label:'الطلاب',icon:'fa-user-graduate',href:'index.html#students'})}
+  if(hasPermission(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}
+  if(hasPermission(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}
   if(canAccessEntrants(currentUser)){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html',active:true})}
-  if(hasPerm(currentUser,'admin-panel')){menuItems.push({section:'الإدارة'});menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}
+  if(hasPermission(currentUser,'admin-panel')||hasPermission(currentUser,'employees')){
+    menuItems.push({section:'الإدارة'});
+    if(hasPermission(currentUser,'admin-panel')){menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}
+    if(hasPermission(currentUser,'employees')){menuItems.push({label:'👔 الموظفين',icon:'fa-user-tie',href:'employees.html'})}
+  }
   var html='';
   for(var i=0;i<menuItems.length;i++){
     var item=menuItems[i];
@@ -332,7 +342,6 @@ function closeModal(id){$(id).classList.add('hv')}
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 function askConfirm(title,msg,cb){$('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;confirmCb=cb;openModal('confirmModal')}
 
-// ✅ FIX: restoreSession يقبل admin و data_manager فقط
 function restoreSession(){
   loadDB().then(function(){
     var raw=Safe.get(SES_KEY);
@@ -350,7 +359,6 @@ function restoreSession(){
       if(!u && s.role){
         u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role};
       }
-      // ✅ FIX: قبول admin + data_manager فقط (مش employee/data_entry)
       if(u && canAccessEntrants(u)){
         console.log('Restoring session for:', u.name, 'role:', u.role);
         currentUser=u;
