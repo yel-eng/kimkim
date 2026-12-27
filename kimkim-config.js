@@ -17,7 +17,6 @@
     folder: 'kimkim-reports'
   };
 
-  // ===== نظام الصلاحيات =====
   const ROLES = {
     ADMIN: 'admin',
     DATA_MANAGER: 'data_manager',
@@ -25,7 +24,7 @@
     PARENT: 'parent'
   };
 
-  // ✅ FIX: إضافة 'attendance' للـ admin و data_manager و employee
+  // ✅ إضافة 'attendance' للـ admin و data_manager و employee
   const PERMISSIONS = {
     admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
     data_manager: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
@@ -122,7 +121,6 @@
     } catch (e) { console.error('❌ Lock failed:', e); return false; }
   }
 
-  // ===== دوال الصلاحيات =====
   function checkPermission(user, permission) {
     if (!user || !user.role) return false;
     let role = user.role;
@@ -153,7 +151,6 @@
     return names[role] || role;
   }
 
-  // ===== الحسابات الافتراضية =====
   const DEFAULT_USERS = [
     {id: 1, loginId: 'admin1@kimkim.com', password: '102030', role: 'admin', name: 'المدير الرئيسي', type: 'admin'},
     {id: 2, loginId: 'em', password: '111213', role: 'data_manager', name: 'مدير إدخال البيانات', type: 'employee'},
@@ -162,24 +159,13 @@
   ];
 
   window.KIMKIM = { 
-    CLOUDINARY, 
-    ROLES, 
-    PERMISSIONS, 
-    DEFAULT_USERS,
-    loadSDK, 
-    init, 
-    uploadToCloudinary, 
-    loadFromFirestore, 
-    saveToFirestore, 
-    getEmergencyLock, 
-    setEmergencyLock,
-    hasPermission,
-    checkPermission,
-    getUserPermissions,
-    getRoleName
+    CLOUDINARY, ROLES, PERMISSIONS, DEFAULT_USERS,
+    loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore,
+    getEmergencyLock, setEmergencyLock,
+    hasPermission, checkPermission, getUserPermissions, getRoleName
   };
 
-  // ✅ إخفاء صندوق بيانات الدخول (آمن - بيستهدف الصندوق فقط)
+  // ===== إخفاء صندوق بيانات الدخول =====
   function hideLoginBox() {
     try {
       var keyIcons = document.querySelectorAll('i.fa-key');
@@ -190,26 +176,92 @@
           var box = textParent.closest('.mt-5');
           if (box) {
             box.style.display = 'none';
-            console.log('🔒 تم إخفاء صندوق بيانات الدخول بأمان');
           }
         }
       }
+    } catch (e) {}
+  }
+
+  // ===== إضافة رابط الحضور والغياب تلقائياً في الـ Sidebar =====
+  function injectAttendanceLink() {
+    try {
+      var sidebarMenu = document.getElementById('sidebarMenu');
+      if (!sidebarMenu) return;
+      
+      // لو الرابط موجود بالفعل، متضيفيش تاني
+      if (sidebarMenu.querySelector('[href="attendance.html"]')) return;
+      
+      // نجيب المستخدم من الـ session
+      var raw = localStorage.getItem('kimkim_ses_v9');
+      if (!raw) return;
+      
+      var session;
+      try { session = JSON.parse(raw); } catch(e) { return; }
+      if (!session || !session.role) return;
+      
+      // نتحقق من الصلاحية
+      var user = { role: session.role };
+      if (!checkPermission(user, 'attendance')) return;
+      
+      // نعمل الرابط
+      var attendanceLink = document.createElement('a');
+      attendanceLink.href = 'attendance.html';
+      attendanceLink.className = 'side-link';
+      attendanceLink.innerHTML = '<i class="fas fa-calendar-check w-5 text-center"></i> 📅 الحضور والغياب';
+      
+      // لو إحنا في صفحة attendance، نخليها active
+      if (window.location.pathname.includes('attendance.html')) {
+        attendanceLink.classList.add('active');
+      }
+      
+      // نضيفه بعد "التقييم اليومي" لو موجود، وإلا في آخر القائمة
+      var lastEvalLink = sidebarMenu.querySelector('[href="daily-evaluation.html"]');
+      if (lastEvalLink && lastEvalLink.parentNode) {
+        lastEvalLink.parentNode.insertBefore(attendanceLink, lastEvalLink.nextSibling);
+      } else {
+        // لو مفيش daily-evaluation، نضيفه بعد data-entrants
+        var dataEntrantsLink = sidebarMenu.querySelector('[href="data-entrants.html"]');
+        if (dataEntrantsLink && dataEntrantsLink.parentNode) {
+          dataEntrantsLink.parentNode.insertBefore(attendanceLink, dataEntrantsLink.nextSibling);
+        } else {
+          sidebarMenu.appendChild(attendanceLink);
+        }
+      }
+      
+      console.log('✅ تم إضافة رابط الحضور والغياب تلقائياً');
     } catch (e) {
-      console.warn('⚠️ خطأ في إخفاء صندوق بيانات الدخول:', e);
+      console.warn('⚠️ خطأ في إضافة رابط الحضور:', e);
+    }
+  }
+
+  // ===== تشغيل الدوال =====
+  function onReady() {
+    loadSDK().then(init);
+    hideLoginBox();
+    
+    // نضيف رابط الحضور فوراً
+    injectAttendanceLink();
+    
+    // نراقب الـ Sidebar لو اتبنى بعد كده
+    var sidebarMenu = document.getElementById('sidebarMenu');
+    if (sidebarMenu) {
+      var observer = new MutationObserver(function() {
+        injectAttendanceLink();
+      });
+      observer.observe(sidebarMenu, { childList: true, subtree: true });
     }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      loadSDK().then(init);
-      hideLoginBox();
-    });
+    document.addEventListener('DOMContentLoaded', onReady);
   } else {
-    loadSDK().then(init);
-    hideLoginBox();
+    onReady();
   }
 
+  // إعادة المحاولة للتأكد
   setTimeout(hideLoginBox, 500);
   setTimeout(hideLoginBox, 1500);
-  setTimeout(hideLoginBox, 3000);
+  setTimeout(injectAttendanceLink, 500);
+  setTimeout(injectAttendanceLink, 1500);
+  setTimeout(injectAttendanceLink, 3000);
 })();
