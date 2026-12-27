@@ -256,18 +256,23 @@ function saveDB(){
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
+// ✅ FIX: doLogin() ينادي loadDB() أولاً
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-  var u=null,i;
-  for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
-  if(!u)return fail('❌ بيانات غير صحيحة');
-  if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');
-  currentUser=u;
-  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-  enterSystem(u);
+  
+  // ✅ تحميل البيانات من localStorage أولاً
+  loadDB().then(function(){
+    var u=null,i;
+    for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
+    if(!u)return fail('❌ بيانات غير صحيحة');
+    if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');
+    currentUser=u;
+    Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+    enterSystem(u);
+  });
 }
 
 function enterSystem(u){
@@ -327,10 +332,16 @@ function getTeacherAttendance(date){
   return result;
 }
 
+// ✅ FIX: renderTeachers() يعرض كل الموظفين (مش الـ parents والـ students)
 function renderTeachers(){
   var date=$('attendanceDate').value||today();
   var att=getTeacherAttendance(date);
-  var teachers=DB.users.filter(function(u){return u.role==='admin'||u.role==='data_manager'||u.role==='data_entry'||u.type==='employee'});
+  
+  // ✅ عرض كل الموظفين (مش الـ parents والـ students)
+  var teachers=DB.users.filter(function(u){
+    return u.type!=='parent' && u.role!=='parent';
+  });
+  
   var present=0,absent=0,late=0;
   var html='';
   for(var i=0;i<teachers.length;i++){
