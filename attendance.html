@@ -53,6 +53,7 @@ tbody tr:hover{background:#faf8ff}
 .status-btn.present.active{background:#059669;border-color:#059669;color:#fff}
 .status-btn.absent.active{background:#dc2626;border-color:#dc2626;color:#fff}
 .status-btn.late.active{background:#d97706;border-color:#d97706;color:#fff}
+.stat-ico{width:46px;height:46px;border-radius:.9rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 </style>
 </head>
@@ -76,11 +77,6 @@ tbody tr:hover{background:#faf8ff}
 </div></div>
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> تسجيل الدخول</button>
-</div>
-<div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
-<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--pri)"><i class="fas fa-key" style="color:var(--amb)"></i> بيانات الدخول</div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--pri)">👑 المدير:</b> <span class="font-mono">admin1@kimkim.com / 102030</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--sky)">👨‍💼 مدير الإدخال:</b> <span class="font-mono">em / 111213</span></div>
 </div>
 </div>
 </div>
@@ -198,18 +194,96 @@ function getRoleNameAr(role){
   return names[role]||role;
 }
 
-function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{}}}
+// ✅ FIX: makeDB() يحتوي على 5 طلاب (زي index.html)
+function makeDB(){
+  return {
+    users:[
+      {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
+      {id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},
+      {id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
+      {id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
+    ],
+    students:[
+      {id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
+      {id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
+      {id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},
+      {id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
+      {id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}
+    ],
+    monthlyAssessments:{},
+    assessments:{},
+    reports:[],
+    expenses:[],
+    income:[],
+    invoices:[],
+    salaries:[],
+    partners:[],
+    messages:[],
+    payments:[],
+    attendance:[],
+    actionHistory:[],
+    dailyReports:[],
+    dailyEvaluations:{}
+  };
+}
 
 var DB=makeDB(), currentUser=null;
 
-function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;resolve(d);return}catch(e){}}resolve(makeDB())})}
-function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
+// ✅ FIX: loadDB() يقرأ من localStorage ويحدث DB
+function loadDB(){
+  return new Promise(function(resolve){
+    var raw=Safe.get(DB_KEY);
+    if(raw){
+      try{
+        var p=JSON.parse(raw);
+        var d=makeDB();
+        Object.keys(p).forEach(function(k){
+          if(p[k]!==undefined) d[k]=p[k];
+        });
+        DB=d;
+        resolve(d);
+        return;
+      }catch(e){}
+    }
+    resolve(makeDB());
+  });
+}
+
+function saveDB(){
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+  if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
+}
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
+function doLogin(){
+  var id=$('loginId').value.trim(),pw=$('loginPassword').value;
+  var errEl=$('loginError');
+  function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
+  if(!id||!pw)return fail('⚠️ كمّلي البيانات');
+  var u=null,i;
+  for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
+}
 
-function enterSystem(u){currentUser=u;$('loginView').classList.add('hv');$('mainView').classList.remove('hv');$('adminName').textContent=u.name||'—';$('userIcon').textContent=u.role==='admin'?'👑':'👨‍💼';$('sidebarRole').textContent=getRoleNameAr(u.role);$('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);buildMenu();$('attendanceDate').value=today();renderTeachers();populateClassFilter();renderStudents()}
+function enterSystem(u){
+  currentUser=u;
+  $('loginView').classList.add('hv');
+  $('mainView').classList.remove('hv');
+  $('adminName').textContent=u.name||'—';
+  $('userIcon').textContent=u.role==='admin'?'👑':'👨‍💼';
+  $('sidebarRole').textContent=getRoleNameAr(u.role);
+  $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
+  buildMenu();
+  $('attendanceDate').value=today();
+  populateClassFilter();
+  renderTeachers();
+  renderStudents();
+}
 
 function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
 
@@ -217,7 +291,16 @@ function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdro
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
 function buildMenu(){
-  if(!currentUser){var html='<div class="side-section">التقييمات</div>';html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';html+='<a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';html+='<a href="attendance.html" class="side-link active"><i class="fas fa-calendar-check w-5 text-center"></i> الحضور والغياب</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}
+  if(!currentUser){
+    var html='<div class="side-section">التقييمات</div>';
+    html+='<a href="create-assessment.html" class="side-link"><i class="fas fa-plus-circle w-5 text-center"></i> إنشاء استمارة</a>';
+    html+='<a href="assessment.html" class="side-link"><i class="fas fa-clipboard-list w-5 text-center"></i> التقييم الشهري</a>';
+    html+='<a href="daily-evaluation.html" class="side-link"><i class="fas fa-clipboard-check w-5 text-center"></i> التقييم اليومي</a>';
+    html+='<a href="attendance.html" class="side-link active"><i class="fas fa-calendar-check w-5 text-center"></i> الحضور والغياب</a>';
+    html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';
+    $('sidebarMenu').innerHTML=html;
+    return;
+  }
   var menuItems=[];
   if(hasPermission(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
   if(hasPermission(currentUser,'finance')){menuItems.push({label:'المالية',icon:'fa-coins',href:'index.html#finance'})}
@@ -228,7 +311,10 @@ function buildMenu(){
   if(hasPermission(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}
   if(hasPermission(currentUser,'attendance')){menuItems.push({label:'📅 الحضور والغياب',icon:'fa-calendar-check',href:'attendance.html',active:true})}
   if(hasPermission(currentUser,'admin-panel')||hasPermission(currentUser,'employees')){menuItems.push({section:'الإدارة'});if(hasPermission(currentUser,'admin-panel')){menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}if(hasPermission(currentUser,'employees')){menuItems.push({label:'👔 الموظفين',icon:'fa-user-tie',href:'employees.html'})}}
-  var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
+  var html='';
+  for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}
+  $('sidebarMenu').innerHTML=html;
+}
 
 // ===== TEACHERS =====
 function getTeacherAttendance(date){
@@ -297,7 +383,7 @@ function renderStudents(){
     html+='<tr><td class="font-bold">'+esc(s.name)+' <span class="text-xs text-gray-400">('+s.code+')</span></td><td><span class="chip" style="background:#fef3c7;color:#92400e">'+esc(s.class)+'</span></td><td>';
     html+='<div class="flex gap-1 flex-wrap">';
     html+='<button class="status-btn present '+(status==='present'?'active':'')+'" data-type="student" data-id="'+s.id+'" data-status="present"><i class="fas fa-check"></i> حاضر</button>';
-    html+='<button class="status-btn absent '+(status==='absent'?'active':'')+'" data-type="teacher" data-id="'+s.id+'" data-status="absent"><i class="fas fa-times"></i> غائب</button>';
+    html+='<button class="status-btn absent '+(status==='absent'?'active':'')+'" data-type="student" data-id="'+s.id+'" data-status="absent"><i class="fas fa-times"></i> غائب</button>';
     html+='<button class="status-btn late '+(status==='late'?'active':'')+'" data-type="student" data-id="'+s.id+'" data-status="late"><i class="fas fa-clock"></i> متأخر</button>';
     html+='</div></td></tr>';
   }
@@ -337,7 +423,20 @@ function saveAttendance(){saveDB();showToast('✅ تم حفظ الحضور وا�
 
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 
-function restoreSession(){loadDB().then(function(){var raw=Safe.get(SES_KEY);if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}try{var s=JSON.parse(raw);var u=null;for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}if(u&&hasPermission(u,'attendance')){console.log('Restoring session for:', u.name);currentUser=u;enterSystem(u)}else{console.log('No valid session');$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}}catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}})}
+function restoreSession(){
+  loadDB().then(function(){
+    var raw=Safe.get(SES_KEY);
+    if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
+    try{
+      var s=JSON.parse(raw);
+      var u=null;
+      for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+      if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
+      if(u&&hasPermission(u,'attendance')){console.log('Restoring session for:', u.name);currentUser=u;enterSystem(u)}
+      else{console.log('No valid session');$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
+    }catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
+  });
+}
 
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
