@@ -25,12 +25,13 @@
     PARENT: 'parent'
   };
 
+  // ✅ FIX: إضافة 'attendance' للـ admin و data_manager و employee
   const PERMISSIONS = {
-    admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees'],
-    data_manager: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees'],
+    admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
+    data_manager: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
     data_entry: ['create-assessment', 'assessment', 'daily-evaluation'],
     parent: ['parent-portal'],
-    employee: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees']
+    employee: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance']
   };
 
   function loadOneScript(src) {
@@ -181,14 +182,11 @@
   // ✅ إخفاء صندوق بيانات الدخول (آمن - بيستهدف الصندوق فقط)
   function hideLoginBox() {
     try {
-      // نبحث عن أيقونة المفتاح 🔑 اللي جوه صندوق بيانات الدخول
       var keyIcons = document.querySelectorAll('i.fa-key');
       for (var i = 0; i < keyIcons.length; i++) {
         var icon = keyIcons[i];
-        // نتأكد إن الأيقونة جوه div فيه كلمة "بيانات الدخول"
         var textParent = icon.parentElement;
         if (textParent && textParent.textContent.includes('بيانات الدخول')) {
-          // نطلع للأب الكبير اللي فيه class "mt-5" (ده الصندوق كله)
           var box = textParent.closest('.mt-5');
           if (box) {
             box.style.display = 'none';
@@ -201,7 +199,6 @@
     }
   }
 
-  // تشغيل الإخفاء بعد تحميل الصفحة
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
       loadSDK().then(init);
@@ -212,7 +209,6 @@
     hideLoginBox();
   }
 
-  // إعادة المحاولة بعد فترات (للتأكد من تحميل كل العناصر)
   setTimeout(hideLoginBox, 500);
   setTimeout(hideLoginBox, 1500);
   setTimeout(hideLoginBox, 3000);
