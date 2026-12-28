@@ -130,6 +130,7 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <h1 class="font-extrabold truncate text-base md:text-lg">📋 التقييم الشهري</h1>
 </div>
 <div class="flex items-center gap-1.5">
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i><span class="hidden sm:inline"> مزامنة</span></button>
 <button id="saveBtnHeader" class="btn bp px-3 py-2 text-xs font-bold"><i class="fas fa-save"></i><span class="hidden sm:inline"> حفظ</span></button>
 <button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
 </div>
@@ -227,6 +228,9 @@ var currentView='list'; // 'list' أو 'form'
 
 // ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
+
+// ✅ NEW: متغير لمنع الـ double render أثناء المزامنة اليدوية
+var isManualSyncing=false;
 
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -362,7 +366,7 @@ function cleanupOldData(){
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u)}
+function doLogin(){var id=$('loginId').value.trim(),pw=$('loginPassword').value;var errEl=$('loginError');function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}if(!id||!pw)return fail('⚠️ كمّلي البيانات');loadDB().then(function(){var u=null,i;for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}if(!u)return fail('❌ بيانات غير صحيحة');if(u.role==='parent'){window.location.href='parents.html';return}if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);})}
 
 function enterSystem(u){
   currentUser=u;
@@ -553,39 +557,34 @@ function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('sho
 
 function printAssessment(){var heads=document.querySelectorAll('.acc-head');for(var i=0;i<heads.length;i++)heads[i].classList.add('open');var bodies=document.querySelectorAll('.acc-body');for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');setTimeout(function(){window.print()},300)}
 
-// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
   
-  // إيقاف أي listener سابق
   if (window._unsubscribeSync) {
     try { window._unsubscribeSync(); } catch(e) {}
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // منع الـ infinite loop
-    if (isRemoteUpdate) return;
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
     try {
       console.log('🔄 تغيير جديد من Firebase!');
       
-      // تحديث البيانات المحلية
       Object.keys(newData).forEach(function(k) {
         if (newData[k] !== undefined) {
           DB[k] = newData[k];
         }
       });
       
-      // حفظ في localStorage
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // إعادة رسم الصفحة حسب العرض الحالي
       if (currentView === 'list') {
         renderStudentsList();
       } else if (currentView === 'form' && currentStudentCode) {
-        // إعادة تحميل الاستمارة الحالية
         openAssessment(currentStudentCode);
       }
       
@@ -593,9 +592,30 @@ function setupRealtimeSync() {
     } catch(e) {
       console.error('❌ خطأ في المزامنة:', e);
     } finally {
-      // السماح بالتحديثات الجديدة بعد 2 ثانية
       setTimeout(function() { isRemoteUpdate = false; }, 2000);
     }
+  });
+}
+
+// ✅ NEW: مزامنة يدوية - تمنع الـ double render
+function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  
+  isManualSyncing = true;
+  
+  loadDB().then(function() {
+    if (currentView === 'list') {
+      renderStudentsList();
+    } else if (currentView === 'form' && currentStudentCode) {
+      openAssessment(currentStudentCode);
+    }
+    
+    showToast('✅ تمت المزامنة');
+    
+    setTimeout(function() {
+      isManualSyncing = false;
+      console.log('🔥 Real-time Sync مُعاد تشغيله');
+    }, 3000);
   });
 }
 
@@ -622,6 +642,7 @@ $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
 $('headerLogoutBtn').addEventListener('click',doLogout);
+$('syncBtn').addEventListener('click',manualSync);
 $('backToListBtn').addEventListener('click',backToList);
 $('backToListBtn2').addEventListener('click',backToList);
 $('saveBtnHeader').addEventListener('click',saveAssessment);
