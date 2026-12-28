@@ -109,6 +109,7 @@ tbody tr:hover{background:#faf8ff}
 <h1 class="font-extrabold truncate text-base md:text-lg">📅 الحضور والغياب</h1>
 </div>
 <div class="flex items-center gap-1.5">
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i><span class="hidden sm:inline"> مزامنة</span></button>
 <button id="saveAttendanceBtn" class="btn bp px-3 py-2 text-xs font-bold"><i class="fas fa-save ml-1"></i><span class="hidden sm:inline"> حفظ</span></button>
 <button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
 </div>
@@ -185,6 +186,9 @@ var currentTab='teachers';
 
 // ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
+
+// ✅ NEW: متغير لمنع الـ double render أثناء المزامنة اليدوية
+var isManualSyncing=false;
 
 function hasPermission(user,perm){
   if(window.KIMKIM && window.KIMKIM.checkPermission) return window.KIMKIM.checkPermission(user, perm);
@@ -469,35 +473,31 @@ function saveAttendance(){saveDB();showToast('✅ تم حفظ الحضور وا�
 
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 
-// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
   
-  // إيقاف أي listener سابق
   if (window._unsubscribeSync) {
     try { window._unsubscribeSync(); } catch(e) {}
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // منع الـ infinite loop
-    if (isRemoteUpdate) return;
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
     try {
       console.log('🔄 تغيير جديد من Firebase!');
       
-      // تحديث البيانات المحلية
       Object.keys(newData).forEach(function(k) {
         if (newData[k] !== undefined) {
           DB[k] = newData[k];
         }
       });
       
-      // حفظ في localStorage
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // إعادة رسم الصفحة حسب التاب الحالي
       if (currentTab === 'teachers') {
         renderTeachers();
       } else if (currentTab === 'students') {
@@ -508,9 +508,30 @@ function setupRealtimeSync() {
     } catch(e) {
       console.error('❌ خطأ في المزامنة:', e);
     } finally {
-      // السماح بالتحديثات الجديدة بعد 2 ثانية
       setTimeout(function() { isRemoteUpdate = false; }, 2000);
     }
+  });
+}
+
+// ✅ NEW: مزامنة يدوية - تمنع الـ double render
+function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  
+  isManualSyncing = true;
+  
+  loadDB().then(function() {
+    if (currentTab === 'teachers') {
+      renderTeachers();
+    } else if (currentTab === 'students') {
+      renderStudents();
+    }
+    
+    showToast('✅ تمت المزامنة');
+    
+    setTimeout(function() {
+      isManualSyncing = false;
+      console.log('🔥 Real-time Sync مُعاد تشغيله');
+    }, 3000);
   });
 }
 
@@ -537,6 +558,7 @@ $('headerLogoutBtn').addEventListener('click',doLogout);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
+$('syncBtn').addEventListener('click',manualSync);
 $('attendanceDate').addEventListener('change',function(){renderTeachers();renderStudents()});
 $('classFilter').addEventListener('change',renderStudents);
 $('saveAttendanceBtn').addEventListener('click',saveAttendance);
@@ -547,7 +569,6 @@ for(var i=0;i<tabBtns.length;i++){tabBtns[i].addEventListener('click',function()
   $('tab-'+this.getAttribute('data-tab')).classList.remove('hv');
   document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.remove('active')});
   this.classList.add('active');
-  // ✅ تحديث التاب الحالي للمزامنة
   currentTab=this.getAttribute('data-tab');
 })}
 
