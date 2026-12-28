@@ -7,20 +7,24 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="kimkim-config.js"></script>
 <style>
-:root{--ink:#241b4d;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--bg:#f3f2fb;--line:#e6e3f5}
+:root{--ink:#241b4d;--primary:#4f46e5;--violet:#7c3aed;--magenta:#db2777;--bg:#f3f2fb;--line:#e6e3f5;--em:#059669;--red:#dc2626}
 *{font-family:'Cairo',sans-serif;box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink)}
 .hidden-view{display:none!important}
-.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none}
+.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-family:inherit}
 .field:focus{border-color:var(--violet)}
-.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink-soft);margin-bottom:.35rem}
+.lbl{display:block;font-size:.74rem;font-weight:800;color:var(--ink);margin-bottom:.35rem}
 .btn{transition:.15s;cursor:pointer;border:none;font-family:inherit}
 .btn-primary{background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff}
+.btn:active{transform:scale(.96)}
 .card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem}
 .topbar{position:sticky;top:0;z-index:40;background:linear-gradient(100deg,var(--primary),var(--violet));color:#fff;padding:1rem;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body>
@@ -52,7 +56,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div class="text-[10px] text-indigo-200" id="staffName">—</div>
 </div>
 </div>
+<div class="flex items-center gap-2">
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff"><i class="fas fa-sync-alt ml-1"></i> مزامنة</button>
 <button onclick="logout()" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:#dc2626;color:#fff"><i class="fas fa-sign-out-alt"></i></button>
+</div>
 </div>
 </div>
 <div class="max-w-5xl mx-auto p-4 space-y-4">
@@ -82,36 +89,89 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-const DB_KEY='kimkim_db_v6', SES_KEY='kimkim_ses_v6';
-const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// ✅ FIX: توحيد DB_KEY مع باقي الصفحات
+const DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
+const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
+function today(){return new Date().toISOString().slice(0,10)}
 
-async function loadDB(){
-  if(window.KIMKIM){
-    const fbData=await window.KIMKIM.loadFromFirestore();
-    if(fbData&&fbData.students){
-      const d=makeDB();
-      Object.keys(fbData).forEach(k=>{if(fbData[k])d[k]=fbData[k]});
-      try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-      return d;
-    }
-  }
-  const raw=Safe.get(DB_KEY);
-  if(raw){try{const p=JSON.parse(raw);if(p.students&&p.users)return p}catch(e){}}
-  return makeDB();
-}
+// ✅ NEW: متغيرات لمنع الـ double render
+var isRemoteUpdate=false;
+var isManualSyncing=false;
 
 let DB=makeDB();
 let currentUser=null;
 
 function makeDB(){
 return{
-users:[{id:1,loginId:'admin1@kimkim.com',password:'123456',role:'admin',name:'المدير',type:'admin'},{id:2,loginId:'emp1@kimkim.com',password:'654321',role:'employee',name:'الموظف',type:'employee'}],
-students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500}],
-reports:[],assessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[]
-}}
+users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],
+students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}],
+reports:[],assessments:{},monthlyAssessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{},reportTemplate:[]}
+}
+
+// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
+async function loadDB(){
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    try{
+      const fbData=await window.KIMKIM.loadFromFirestore();
+      if(fbData && fbData.students){
+        console.log('✅ تم تحميل البيانات من Firebase');
+        const d=makeDB();
+        Object.keys(fbData).forEach(k=>{if(fbData[k]!==undefined)d[k]=fbData[k]});
+        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+        return d;
+      }
+    }catch(e){
+      console.warn('⚠️ Firebase failed, using localStorage:', e);
+    }
+  }
+  const raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      const p=JSON.parse(raw);
+      if(p.students && p.users){
+        const d=makeDB();
+        Object.keys(p).forEach(k=>{if(p[k]!==undefined)d[k]=p[k]});
+        return d;
+      }
+    }catch(e){}
+  }
+  return makeDB();
+}
+
+// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
+async function saveDB(){
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(DB));
+  }catch(e){
+    console.warn('⚠️ localStorage failed:', e);
+  }
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    try{
+      const success=await window.KIMKIM.saveToFirestore(DB);
+      if(success){
+        console.log('✅ تم المزامنة مع Firebase');
+      }else{
+        console.warn('⚠️ فشل المزامنة مع Firebase');
+      }
+    }catch(e){
+      console.warn('⚠️ Firebase save error:', e);
+    }
+  }
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function showToast(msg){
+  $('toast').textContent=msg;
+  $('toast').classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
+}
 
 async function doLogin(){
   const id=$('loginId').value.trim(),pw=$('loginPassword').value;
@@ -119,10 +179,15 @@ async function doLogin(){
   if(!id)return fail('⚠️ أدخلي البريد');
   if(!pw)return fail('⚠️ أدخلي كلمة المرور');
   
+  // ✅ FIX: تحميل البيانات من Firebase أولاً
+  DB=await loadDB();
+  
   let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
   if(!u)return fail('❌ بيانات غير صحيحة');
-  if(u.role!=='admin')return fail('⛔ هذه الصفحة للمدير فقط');
-  currentUser=u;Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));enterSystem(u);
+  if(u.role!=='admin'&&u.role!=='data_manager'&&u.role!=='employee')return fail('⛔ هذه الصفحة للمدير ومدير الإدخال فقط');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
 }
 
 function enterSystem(u){
@@ -130,10 +195,12 @@ function enterSystem(u){
   $('employeesView').classList.remove('hidden-view');
   $('staffName').textContent=u.name;
   renderEmployees();
+  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
+  setTimeout(setupRealtimeSync, 1000);
 }
 
 function goBack(){window.location.href='index.html'}
-function logout(){currentUser=null;Safe.set(SES_KEY,'');location.reload()}
+function logout(){currentUser=null;Safe.del(SES_KEY);location.reload()}
 $('loginPassword').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 
 function openAddEmployee(){$('empName').value='';$('empEmail').value='';$('empPassword').value='123456';$('empRole').value='employee';$('addEmployeeModal').classList.remove('hidden-view')}
@@ -141,17 +208,22 @@ function closeModal(id){$(id).classList.add('hidden-view')}
 
 async function saveEmployee(){
   const name=$('empName').value.trim(),email=$('empEmail').value.trim(),password=$('empPassword').value,role=$('empRole').value;
-  if(!name||!email||!password)return alert('⚠️ كمّلي كل الحقول');
+  if(!name||!email||!password)return showToast('⚠️ كمّلي كل الحقول');
   const exists=DB.users.find(u=>u.loginId===email);
-  if(exists)return alert('⚠️ البريد موجود بالفعل');
-  DB.users.push({id:uid(),loginId:email,password,role,name,type:'employee'});
-  await saveDB();closeModal('addEmployeeModal');renderEmployees();alert('✅ اتضاف الموظف');
+  if(exists)return showToast('⚠️ البريد موجود بالفعل');
+  DB.users.push({id:uid(),loginId:email,password,role,name,type:'employee',status:'active',createdAt:today()});
+  await saveDB();
+  closeModal('addEmployeeModal');
+  renderEmployees();
+  showToast('✅ اتضاف الموظف');
 }
 
 async function deleteEmployee(id){
   if(!confirm('متأكدة من حذف الموظف؟'))return;
   DB.users=DB.users.filter(u=>u.id!==id);
-  await saveDB();renderEmployees();
+  await saveDB();
+  renderEmployees();
+  showToast('🗑️ اتحذف');
 }
 
 function renderEmployees(){
@@ -159,23 +231,74 @@ function renderEmployees(){
   $('employeesList').innerHTML=emps.length?emps.map(e=>`<div class="p-3 border-b flex justify-between items-center" style="border-color:var(--line)"><div><div class="font-bold">${esc(e.name)}</div><div class="text-xs text-gray-500">${esc(e.loginId)} • ${esc(e.password)}</div></div><button onclick="deleteEmployee(${e.id})" class="btn px-3 py-1 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></div>`).join(''):'<p class="text-center text-gray-400 py-6">مفيش موظفين</p>';
 }
 
-async function saveDB(){
-  Safe.set(DB_KEY,JSON.stringify(DB));
-  if(window.KIMKIM){
-    window.KIMKIM.saveToFirestore(DB).then(ok=>{
-      if(ok)console.log('☁️ Employees synced to cloud');
-    });
+// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
   }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      renderEmployees();
+      
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
 }
 
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// ✅ NEW: مزامنة يدوية - تمنع الـ double render
+async function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  
+  isManualSyncing = true;
+  
+  DB=await loadDB();
+  renderEmployees();
+  
+  showToast('✅ تمت المزامنة');
+  
+  setTimeout(function() {
+    isManualSyncing = false;
+    console.log('🔥 Real-time Sync مُعاد تشغيله');
+  }, 3000);
+}
 
 async function restoreSession(){
   DB=await loadDB();
-  const raw=Safe.get(SES_KEY);if(!raw)return;
-  try{const s=JSON.parse(raw);let u=DB.users.find(x=>x.loginId===s.loginId);
-  if(u)enterSystem(u)}catch(e){}
+  const raw=Safe.get(SES_KEY);
+  if(!raw)return;
+  try{
+    const s=JSON.parse(raw);
+    let u=DB.users.find(x=>x.loginId===s.loginId);
+    if(u){
+      currentUser=u;
+      enterSystem(u);
+    }
+  }catch(e){}
 }
+
+$('syncBtn').addEventListener('click',manualSync);
 
 restoreSession();
 </script>
