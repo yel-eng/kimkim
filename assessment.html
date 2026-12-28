@@ -222,8 +222,8 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var currentUser=null, currentStudentCode=null, currentMonth=null, confirmCb=null;
 
-// ✅ NEW: متغير لتتبع الحالة الحالية (للمزامنة)
-var currentView='list';  // 'list' أو 'form'
+// ✅ NEW: متغير لتتبع العرض الحالي (للمزامنة)
+var currentView='list'; // 'list' أو 'form'
 
 // ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
@@ -420,7 +420,6 @@ function buildMenu(){
 }
 
 function renderStudentsList(){
-  // ✅ تحديث الحالة الحالية
   currentView='list';
   $('studentSelector').classList.remove('hv');
   $('assessmentForm').classList.add('hv');
@@ -453,7 +452,6 @@ function renderStudentsList(){
 }
 
 function openAssessment(code){
-  // ✅ تحديث الحالة الحالية
   currentView='form';
   currentStudentCode=code;
   currentMonth=$('assessMonth').value||thisMonth();
@@ -485,7 +483,7 @@ function openAssessment(code){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function backToList(){currentStudentCode=null;$('assessmentForm').classList.add('hv');renderStudentsList()}
+function backToList(){currentStudentCode=null;renderStudentsList()}
 
 function calcAgeFromDOB(){var dob=$('as_birthDate').value;if(!dob){$('as_age').value='';return}var birth=new Date(dob),now=new Date();var years=now.getFullYear()-birth.getFullYear();var months=now.getMonth()-birth.getMonth();if(months<0||(months===0&&now.getDate()<birth.getDate()))years--;if(months<0)months+=12;if(now.getDate()<birth.getDate())months--;if(months<0){years--;months+=12}$('as_age').value=years+' سنة و '+months+' شهر'}
 
@@ -583,11 +581,11 @@ function setupRealtimeSync() {
       // حفظ في localStorage
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // إعادة رسم الصفحة حسب الحالة الحالية
+      // إعادة رسم الصفحة حسب العرض الحالي
       if (currentView === 'list') {
         renderStudentsList();
       } else if (currentView === 'form' && currentStudentCode) {
-        // إعادة تحميل الاستمارة الحالية بالبيانات الجديدة
+        // إعادة تحميل الاستمارة الحالية
         openAssessment(currentStudentCode);
       }
       
