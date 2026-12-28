@@ -582,13 +582,13 @@ function setupRealtimeSync() {
       
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
+      // ✅ لو في قائمة الطلاب → نعيد الرسم
       if (currentView === 'list') {
         renderStudentsList();
-      } else if (currentView === 'form' && currentStudentCode) {
-        openAssessment(currentStudentCode);
       }
+      // ✅ لو في استمارة → متعملش إعادة رسم عشان ميحصلش blur
       
-      console.log('✅ تم تحديث الصفحة من Firebase');
+      console.log('✅ تم تحديث البيانات من Firebase');
     } catch(e) {
       console.error('❌ خطأ في المزامنة:', e);
     } finally {
@@ -604,11 +604,11 @@ function manualSync() {
   isManualSyncing = true;
   
   loadDB().then(function() {
+    // ✅ لو في قائمة الطلاب → نعيد الرسم
     if (currentView === 'list') {
       renderStudentsList();
-    } else if (currentView === 'form' && currentStudentCode) {
-      openAssessment(currentStudentCode);
     }
+    // ✅ لو في استمارة → متعملش إعادة رسم
     
     showToast('✅ تمت المزامنة');
     
