@@ -125,7 +125,7 @@ tbody tr:hover{background:#faf8ff}
 <input type="date" id="attendanceDate" class="field">
 </div>
 <div class="flex gap-2 flex-wrap">
-<button class="tab-btn active" data-tab="teachers"><i class="fas fa-chalkboard-teacher ml-1"></i> المدرسين</button>
+<button class="tab-btn active" data-tab="teachers"><i class="fas fa-chalkboard-teacher ml-1"></i> الموظفين</button>
 <button class="tab-btn" data-tab="students"><i class="fas fa-user-graduate ml-1"></i> الطلاب</button>
 </div>
 </div>
@@ -136,8 +136,8 @@ tbody tr:hover{background:#faf8ff}
 <div class="flex items-center gap-3 mb-4">
 <div class="text-4xl">👨‍🏫</div>
 <div>
-<h2 class="text-lg font-extrabold">حضور المدرسين</h2>
-<p class="text-xs text-gray-500">سجّل حضور وغياب فريق العمل</p>
+<h2 class="text-lg font-extrabold">حضور الموظفين</h2>
+<p class="text-xs text-gray-500">الموظفين المضافين من صفحة "👔 الموظفين" فقط</p>
 </div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4" id="teacherStats"></div>
@@ -192,7 +192,7 @@ function hasPermission(user,perm){
 
 function getRoleNameAr(role){
   if(window.KIMKIM && window.KIMKIM.getRoleName) return window.KIMKIM.getRoleName(role);
-  var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
+  var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👔 موظف','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};
   return names[role]||role;
 }
 
@@ -211,29 +211,14 @@ function makeDB(){
       {id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
       {id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}
     ],
-    monthlyAssessments:{},
-    assessments:{},
-    reports:[],
-    expenses:[],
-    income:[],
-    invoices:[],
-    salaries:[],
-    partners:[],
-    messages:[],
-    payments:[],
-    attendance:[],
-    actionHistory:[],
-    dailyReports:[],
-    dailyEvaluations:{}
+    monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{}
   };
 }
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB يقرأ من localStorage أولاً (فوري) ثم Firebase في الخلفية
 function loadDB(){
   return new Promise(function(resolve){
-    // 1. نقرأ من localStorage أولاً (فوري)
     var raw=Safe.get(DB_KEY);
     if(raw){
       try{
@@ -243,8 +228,6 @@ function loadDB(){
         DB=d;
       }catch(e){}
     }
-    
-    // 2. نحاول نحدّث من Firebase في الخلفية (مش هنستناه)
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
@@ -253,29 +236,12 @@ function loadDB(){
           Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
           DB=d;
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          if(currentUser){enterSystem(currentUser);}
         }
-      }).catch(function(e){
-        console.warn('⚠️ Firebase failed:', e);
-      });
+      }).catch(function(e){console.warn('⚠️ Firebase failed:', e);});
     }
-    
     resolve(DB);
   });
-}
-
-function loadFromLocalStorage(resolve){
-  var raw=Safe.get(DB_KEY);
-  if(raw){
-    try{
-      var p=JSON.parse(raw);
-      var d=makeDB();
-      Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
-      DB=d;
-      resolve(d);
-      return;
-    }catch(e){}
-  }
-  resolve(makeDB());
 }
 
 function saveDB(){
@@ -283,21 +249,18 @@ function saveDB(){
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
       if(success){console.log('✅ تم المزامنة مع Firebase');}
-      else{console.warn('⚠️ فشل المزامنة مع Firebase');}
     }).catch(function(e){console.warn('⚠️ Firebase save error:', e);});
   }
 }
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-// ✅ FIX: doLogin يقرأ من localStorage مباشرة (فوري)
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
   
-  // ✅ نقرأ من localStorage أولاً (فوري)
   var rawDB=Safe.get(DB_KEY);
   if(rawDB){
     try{
@@ -315,8 +278,6 @@ function doLogin(){
   currentUser=u;
   Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
   enterSystem(u);
-  
-  // ✅ Firebase يحمّل في الخلفية
   loadDB();
 }
 
@@ -377,24 +338,41 @@ function getTeacherAttendance(date){
   return result;
 }
 
+// ✅ FIX: الفلتر الجديد - يجيب بس الموظفين (type === 'employee')
 function renderTeachers(){
   var date=$('attendanceDate').value||today();
   var att=getTeacherAttendance(date);
-  var teachers=DB.users.filter(function(u){return u.type!=='parent' && u.role!=='parent'});
+  
+  // 🎯 الفلتر الجديد: بس الموظفين اللي type='employee'
+  var teachers=DB.users.filter(function(u){
+    return u.type==='employee';
+  });
+  
   var present=0,absent=0,late=0;
   var html='';
-  for(var i=0;i<teachers.length;i++){
-    var t=teachers[i];
-    var status=att[t.id]||'';
-    if(status==='present')present++;else if(status==='absent')absent++;else if(status==='late')late++;
-    html+='<tr><td class="font-bold">'+esc(t.name)+'</td><td><span class="chip" style="background:#eef2ff;color:var(--pri)">'+getRoleNameAr(t.role)+'</span></td><td>';
-    html+='<div class="flex gap-1 flex-wrap">';
-    html+='<button class="status-btn present '+(status==='present'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="present"><i class="fas fa-check"></i> حاضر</button>';
-    html+='<button class="status-btn absent '+(status==='absent'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="absent"><i class="fas fa-times"></i> غائب</button>';
-    html+='<button class="status-btn late '+(status==='late'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="late"><i class="fas fa-clock"></i> متأخر</button>';
-    html+='</div></td></tr>';
+  
+  if(teachers.length===0){
+    html='<tr><td colspan="3" class="text-center text-gray-400 py-8">';
+    html+='<div class="text-5xl mb-3">👔</div>';
+    html+='<div class="font-bold mb-2">مفيش موظفين لسه</div>';
+    html+='<p class="text-xs mb-4">أضيفي الموظفين من صفحة "👔 الموظفين" وهتلاقيهم هنا فوراً</p>';
+    html+='<a href="employees.html" class="btn bp inline-flex"><i class="fas fa-user-plus ml-1"></i> إضافة موظف</a>';
+    html+='</td></tr>';
+  } else {
+    for(var i=0;i<teachers.length;i++){
+      var t=teachers[i];
+      var status=att[t.id]||'';
+      if(status==='present')present++;else if(status==='absent')absent++;else if(status==='late')late++;
+      html+='<tr><td class="font-bold">'+esc(t.name)+'</td><td><span class="chip" style="background:#eef2ff;color:var(--pri)">'+getRoleNameAr(t.role)+'</span></td><td>';
+      html+='<div class="flex gap-1 flex-wrap">';
+      html+='<button class="status-btn present '+(status==='present'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="present"><i class="fas fa-check"></i> حاضر</button>';
+      html+='<button class="status-btn absent '+(status==='absent'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="absent"><i class="fas fa-times"></i> غائب</button>';
+      html+='<button class="status-btn late '+(status==='late'?'active':'')+'" data-type="teacher" data-id="'+t.id+'" data-status="late"><i class="fas fa-clock"></i> متأخر</button>';
+      html+='</div></td></tr>';
+    }
   }
-  $('teachersTable').innerHTML=html||'<tr><td colspan="3" class="text-center text-gray-400 py-6">مفيش موظفين</td></tr>';
+  
+  $('teachersTable').innerHTML=html;
   $('teacherStats').innerHTML=statCard('✅','حاضر',present,'#059669')+statCard('❌','غائب',absent,'#dc2626')+statCard('⏰','متأخر',late,'#d97706');
   bindStatusButtons();
 }
@@ -498,18 +476,15 @@ function manualSync() {
     if (currentTab === 'teachers') {renderTeachers();}
     else if (currentTab === 'students') {renderStudents();}
     showToast('✅ تمت المزامنة');
-    setTimeout(function() {isManualSyncing = false;console.log('🔥 Real-time Sync مُعاد تشغيله');}, 3000);
+    setTimeout(function() {isManualSyncing = false;}, 3000);
   });
 }
 
-// ✅ FIX: restoreSession - تقرأ من localStorage مباشرة (فوري)
 function restoreSession(){
   var raw=Safe.get(SES_KEY);
   if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
   try{
     var s=JSON.parse(raw);
-    
-    // ✅ نقرأ DB من localStorage مباشرة (فوري - من غير Firebase)
     var rawDB=Safe.get(DB_KEY);
     if(rawDB){
       try{
@@ -519,16 +494,13 @@ function restoreSession(){
         DB=d;
       }catch(e){}
     }
-    
     var u=null;
     for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
     if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
-    
     if(u&&hasPermission(u,'attendance')){
       console.log('✅ Session restored from localStorage:', u.name);
       currentUser=u;
       enterSystem(u);
-      // ✅ Firebase يحمّل في الخلفية (مش هنستناه)
       loadDB();
     }
     else{
@@ -536,7 +508,6 @@ function restoreSession(){
       $('mainView').classList.add('hv');
     }
   }catch(e){
-    console.error('Session restore error:', e);
     $('loginView').classList.remove('hv');
     $('mainView').classList.add('hv');
   }
