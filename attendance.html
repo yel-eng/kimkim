@@ -180,6 +180,12 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 
+// ✅ NEW: متغير لتتبع التاب الحالي (للمزامنة)
+var currentTab='teachers';
+
+// ✅ NEW: متغير لمنع الـ infinite loop
+var isRemoteUpdate=false;
+
 function hasPermission(user,perm){
   if(window.KIMKIM && window.KIMKIM.checkPermission) return window.KIMKIM.checkPermission(user, perm);
   if(!user||!user.role)return false;
@@ -228,10 +234,8 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
   return new Promise(function(resolve){
-    // ✅ 1. نحاول نقرأ من Firebase أولاً
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
@@ -241,12 +245,10 @@ function loadDB(){
             if(fbData[k]!==undefined) d[k]=fbData[k];
           });
           DB=d;
-          // نحفظ في localStorage كـ backup
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
           resolve(d);
           return;
         }
-        // لو Firebase فاضي، نقرأ من localStorage
         loadFromLocalStorage(resolve);
       }).catch(function(e){
         console.warn('⚠️ Firebase failed, using localStorage:', e);
@@ -275,15 +277,12 @@ function loadFromLocalStorage(resolve){
   resolve(makeDB());
 }
 
-// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
-  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
   try{
     localStorage.setItem(DB_KEY,JSON.stringify(DB));
   }catch(e){
     console.warn('⚠️ localStorage failed:', e);
   }
-  // ✅ 2. نحفظ في Firebase (مزامنة)
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
       if(success){
@@ -328,6 +327,8 @@ function enterSystem(u){
   populateClassFilter();
   renderTeachers();
   renderStudents();
+  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
+  setTimeout(setupRealtimeSync, 1000);
 }
 
 function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
@@ -468,6 +469,51 @@ function saveAttendance(){saveDB();showToast('✅ تم حفظ الحضور وا�
 
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 
+// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  // إيقاف أي listener سابق
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
+  }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    // منع الـ infinite loop
+    if (isRemoteUpdate) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      // تحديث البيانات المحلية
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      // حفظ في localStorage
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      // إعادة رسم الصفحة حسب التاب الحالي
+      if (currentTab === 'teachers') {
+        renderTeachers();
+      } else if (currentTab === 'students') {
+        renderStudents();
+      }
+      
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      // السماح بالتحديثات الجديدة بعد 2 ثانية
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
+}
+
 function restoreSession(){
   loadDB().then(function(){
     var raw=Safe.get(SES_KEY);
@@ -501,6 +547,8 @@ for(var i=0;i<tabBtns.length;i++){tabBtns[i].addEventListener('click',function()
   $('tab-'+this.getAttribute('data-tab')).classList.remove('hv');
   document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.remove('active')});
   this.classList.add('active');
+  // ✅ تحديث التاب الحالي للمزامنة
+  currentTab=this.getAttribute('data-tab');
 })}
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
