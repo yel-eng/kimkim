@@ -107,7 +107,10 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg">➕ إنشاء استمارة تقييم شهري</h1>
 </div>
+<div class="flex items-center gap-1.5">
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i><span class="hidden sm:inline"> مزامنة</span></button>
 <button id="headerLogoutBtn" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
+</div>
 </div>
 </header>
 
@@ -145,6 +148,9 @@ function thisMonth(){return today().slice(0,7)}
 
 // ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
+
+// ✅ NEW: متغير لمنع الـ double render أثناء المزامنة اليدوية
+var isManualSyncing=false;
 
 var PERMISSIONS={
   admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
@@ -406,44 +412,57 @@ clearTimeout(window._tt);
 window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
 }
 
-// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
   
-  // إيقاف أي listener سابق
   if (window._unsubscribeSync) {
     try { window._unsubscribeSync(); } catch(e) {}
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // منع الـ infinite loop
-    if (isRemoteUpdate) return;
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
     try {
       console.log('🔄 تغيير جديد من Firebase!');
       
-      // تحديث البيانات المحلية
       Object.keys(newData).forEach(function(k) {
         if (newData[k] !== undefined) {
           DB[k] = newData[k];
         }
       });
       
-      // حفظ في localStorage
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // إعادة رسم قائمة الطلاب
       renderStudents();
       
       console.log('✅ تم تحديث الصفحة من Firebase');
     } catch(e) {
       console.error('❌ خطأ في المزامنة:', e);
     } finally {
-      // السماح بالتحديثات الجديدة بعد 2 ثانية
       setTimeout(function() { isRemoteUpdate = false; }, 2000);
     }
+  });
+}
+
+// ✅ NEW: مزامنة يدوية - تمنع الـ double render
+function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  
+  isManualSyncing = true;
+  
+  loadDB().then(function() {
+    renderStudents();
+    
+    showToast('✅ تمت المزامنة');
+    
+    setTimeout(function() {
+      isManualSyncing = false;
+      console.log('🔥 Real-time Sync مُعاد تشغيله');
+    }, 3000);
   });
 }
 
@@ -474,6 +493,7 @@ $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()
 $('togglePassBtn').addEventListener('click',togglePass);
 $('sidebarLogoutBtn').addEventListener('click',doLogout);
 $('headerLogoutBtn').addEventListener('click',doLogout);
+$('syncBtn').addEventListener('click',manualSync);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
 $('assessMonth').addEventListener('change',renderStudents);
