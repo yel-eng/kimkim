@@ -222,6 +222,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var currentUser=null, currentStudentCode=null, currentMonth=null, confirmCb=null;
 
+// ✅ NEW: متغير لتتبع الحالة الحالية (للمزامنة)
+var currentView='list';  // 'list' أو 'form'
+
+// ✅ NEW: متغير لمنع الـ infinite loop
+var isRemoteUpdate=false;
+
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
@@ -255,7 +261,7 @@ function getRoleNameAr(role){
 
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{}}}
+function makeDB(){return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}],monthlyAssessments:{},assessments:{},reports:[],expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{}}}
 
 var DB=makeDB();
 
@@ -281,10 +287,8 @@ function forceUpdateUsers(){
   console.log('✅ Users updated:', DB.users.length);
 }
 
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
   return new Promise(function(resolve){
-    // ✅ 1. نحاول نقرأ من Firebase أولاً
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
@@ -294,13 +298,11 @@ function loadDB(){
             if(fbData[k]!==undefined) d[k]=fbData[k];
           });
           DB=d;
-          // نحفظ في localStorage كـ backup
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
           forceUpdateUsers();
           resolve(d);
           return;
         }
-        // لو Firebase فاضي، نقرأ من localStorage
         loadFromLocalStorage(resolve);
       }).catch(function(e){
         console.warn('⚠️ Firebase failed, using localStorage:', e);
@@ -330,16 +332,13 @@ function loadFromLocalStorage(resolve){
   resolve(makeDB());
 }
 
-// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
   cleanupOldData();
-  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
   try{
     localStorage.setItem(DB_KEY,JSON.stringify(DB));
   }catch(e){
     console.warn('⚠️ localStorage failed:', e);
   }
-  // ✅ 2. نحفظ في Firebase (مزامنة)
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
       if(success){
@@ -380,6 +379,8 @@ function enterSystem(u){
   currentMonth=params.get('month')||sessionStorage.getItem('current_assess_month')||thisMonth();
   if(currentStudentCode){openAssessment(currentStudentCode)}
   else{renderStudentsList()}
+  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
+  setTimeout(setupRealtimeSync, 1000);
 }
 
 function doLogout(){if(window.fbAuth){try{window.fbAuth.signOut()}catch(e){}}currentUser=null;Safe.del(SES_KEY);location.reload()}
@@ -418,9 +419,71 @@ function buildMenu(){
   $('sidebarMenu').innerHTML=html;
 }
 
-function renderStudentsList(){$('studentSelector').classList.remove('hv');$('assessmentForm').classList.add('hv');currentMonth=$('assessMonth').value||thisMonth();var q=($('stuSearch').value||'').toLowerCase();var list=DB.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)!==-1||s.code.indexOf(q)!==-1});var html='';if(list.length===0){html='<p class="text-center text-gray-400 py-8">مفيش طلاب</p>'}else{for(var i=0;i<list.length;i++){var s=list[i];var key=s.code+'_'+currentMonth;var existing=DB.monthlyAssessments[key];var pct=existing?calcPct(existing.responses||{}).pct:0;html+='<div class="stu-card" data-code="'+s.code+'">';html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳</span>');html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>'}}$('studentsGrid').innerHTML=html;var cards=$('studentsGrid').querySelectorAll('.stu-card');for(var i=0;i<cards.length;i++){cards[i].addEventListener('click',function(){openAssessment(this.getAttribute('data-code'))})}}
+function renderStudentsList(){
+  // ✅ تحديث الحالة الحالية
+  currentView='list';
+  $('studentSelector').classList.remove('hv');
+  $('assessmentForm').classList.add('hv');
+  currentMonth=$('assessMonth').value||thisMonth();
+  var q=($('stuSearch').value||'').toLowerCase();
+  var list=DB.students.filter(function(s){return !q||s.name.toLowerCase().indexOf(q)!==-1||s.code.indexOf(q)!==-1});
+  var html='';
+  if(list.length===0){html='<p class="text-center text-gray-400 py-8">مفيش طلاب</p>'}
+  else{
+    for(var i=0;i<list.length;i++){
+      var s=list[i];
+      var key=s.code+'_'+currentMonth;
+      var existing=DB.monthlyAssessments[key];
+      var pct=existing?calcPct(existing.responses||{}).pct:0;
+      html+='<div class="stu-card" data-code="'+s.code+'">';
+      html+='<div class="stu-av">'+s.name.charAt(0)+'</div>';
+      html+='<div class="flex-1 min-w-0"><div class="font-extrabold truncate">'+esc(s.name)+'</div>';
+      html+='<div class="text-[11px] text-gray-500">رقم: <b>'+s.code+'</b> • '+s.age+' سنين • '+esc(s.class)+'</div>';
+      html+='<div class="mt-2"><div class="prog-wrap"><div class="prog-fill" style="width:'+pct+'%"></div></div></div>';
+      html+='<div class="flex justify-between items-center mt-1"><span class="text-[10px] font-bold text-gray-400">'+pct+'% مكتمل</span>';
+      html+=(existing?'<span class="chip" style="background:#dcfce7;color:#166534">✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">⏳</span>');
+      html+='</div></div><i class="fas fa-chevron-left text-gray-300"></i></div>';
+    }
+  }
+  $('studentsGrid').innerHTML=html;
+  var cards=$('studentsGrid').querySelectorAll('.stu-card');
+  for(var i=0;i<cards.length;i++){
+    cards[i].addEventListener('click',function(){openAssessment(this.getAttribute('data-code'))});
+  }
+}
 
-function openAssessment(code){currentStudentCode=code;currentMonth=$('assessMonth').value||thisMonth();var s=null;for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}if(!s)return;$('studentSelector').classList.add('hv');$('assessmentForm').classList.remove('hv');$('formStudentName').textContent=s.name;$('formStudentCode').textContent=s.code;$('formMonth').textContent=currentMonth;var key=code+'_'+currentMonth;var saved=DB.monthlyAssessments[key]||{};$('as_childName').value=saved.childName||s.name;$('as_birthDate').value=saved.birthDate||'';$('as_age').value=saved.age||'';$('as_gender').value=saved.gender||'';$('as_evalDate').value=saved.evalDate||today();$('as_specialist').value=saved.specialist||'د.منى المصري';$('as_reason').value=saved.reason||'';$('as_diagnosis').value=saved.diagnosis||'';$('as_level').value=saved.level||'';var finFields=['fin_mastered','fin_assisted','fin_foundation','fin_notyet','fin_needtrain','fin_acquired','fin_stilltrain','fin_recommend','fin_improve'];for(var i=0;i<finFields.length;i++){var v=saved.final?saved.final[finFields[i]]:'';$(finFields[i]).value=v||''}$('fin_redate').value=(saved.final&&saved.final.redate)||'';$('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';renderSections(saved.responses||{});updateProgress();window.scrollTo({top:0,behavior:'smooth'})}
+function openAssessment(code){
+  // ✅ تحديث الحالة الحالية
+  currentView='form';
+  currentStudentCode=code;
+  currentMonth=$('assessMonth').value||thisMonth();
+  var s=null;
+  for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
+  if(!s)return;
+  $('studentSelector').classList.add('hv');
+  $('assessmentForm').classList.remove('hv');
+  $('formStudentName').textContent=s.name;
+  $('formStudentCode').textContent=s.code;
+  $('formMonth').textContent=currentMonth;
+  var key=code+'_'+currentMonth;
+  var saved=DB.monthlyAssessments[key]||{};
+  $('as_childName').value=saved.childName||s.name;
+  $('as_birthDate').value=saved.birthDate||'';
+  $('as_age').value=saved.age||'';
+  $('as_gender').value=saved.gender||'';
+  $('as_evalDate').value=saved.evalDate||today();
+  $('as_specialist').value=saved.specialist||'د.منى المصري';
+  $('as_reason').value=saved.reason||'';
+  $('as_diagnosis').value=saved.diagnosis||'';
+  $('as_level').value=saved.level||'';
+  var finFields=['fin_mastered','fin_assisted','fin_foundation','fin_notyet','fin_needtrain','fin_acquired','fin_stilltrain','fin_recommend','fin_improve'];
+  for(var i=0;i<finFields.length;i++){var v=saved.final?saved.final[finFields[i]]:'';$(finFields[i]).value=v||''}
+  $('fin_redate').value=(saved.final&&saved.final.redate)||'';
+  $('fin_specialist').value=(saved.final&&saved.final.specialist)||'د.منى المصري';
+  renderSections(saved.responses||{});
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 
 function backToList(){currentStudentCode=null;$('assessmentForm').classList.add('hv');renderStudentsList()}
 
@@ -491,6 +554,52 @@ function saveAssessment(){if(!currentStudentCode)return showToast('⚠️ اخت
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 
 function printAssessment(){var heads=document.querySelectorAll('.acc-head');for(var i=0;i<heads.length;i++)heads[i].classList.add('open');var bodies=document.querySelectorAll('.acc-body');for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');setTimeout(function(){window.print()},300)}
+
+// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  // إيقاف أي listener سابق
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
+  }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    // منع الـ infinite loop
+    if (isRemoteUpdate) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      // تحديث البيانات المحلية
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      // حفظ في localStorage
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      // إعادة رسم الصفحة حسب الحالة الحالية
+      if (currentView === 'list') {
+        renderStudentsList();
+      } else if (currentView === 'form' && currentStudentCode) {
+        // إعادة تحميل الاستمارة الحالية بالبيانات الجديدة
+        openAssessment(currentStudentCode);
+      }
+      
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      // السماح بالتحديثات الجديدة بعد 2 ثانية
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
+}
 
 function restoreSession(){
   loadDB().then(function(){
