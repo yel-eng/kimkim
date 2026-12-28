@@ -2,13 +2,16 @@
 (function() {
   'use strict';
 
+  // ✅ FIX: Firebase Config الصحيح من Console
   const firebaseConfig = {
-    apiKey: "AIzaSyCTqna3mBvj4ig9_VhZQML5A4fzuBuU8",
+    apiKey: "AIzaSyCCTqma3m5vj4ig9_VhZDQML5A4fzu0uU0",
     authDomain: "kimkim-a01dd.firebaseapp.com",
+    databaseURL: "https://kimkim-a01dd-default-rtdb.firebaseio.com",
     projectId: "kimkim-a01dd",
     storageBucket: "kimkim-a01dd.firebasestorage.app",
     messagingSenderId: "813380733728",
-    appId: "1:8133809cda0c0a2aade645"
+    appId: "1:813380733728:web:fa68809eda0c0a2aad6545",
+    measurementId: "G-TNBVN4CN1C"
   };
 
   const CLOUDINARY = {
@@ -93,7 +96,7 @@
 
   // ✅ FIX: نستنى Firebase قبل ما نقرأ
   async function loadFromFirestore() {
-    await waitForFirebase();  // ← السطر الجديد
+    await waitForFirebase();
     if (!window.fbDb) {
       console.warn('⚠️ Firestore غير متاح بعد الانتظار');
       return null;
@@ -115,7 +118,7 @@
 
   // ✅ FIX: نستنى Firebase قبل ما نحفظ
   async function saveToFirestore(data) {
-    await waitForFirebase();  // ← السطر الجديد
+    await waitForFirebase();
     if (!window.fbDb) {
       console.warn('⚠️ Firestore غير متاح بعد الانتظار');
       return false;
@@ -145,7 +148,6 @@
 
   // ✅ FIX: نستنى Firebase قبل ما نبدأ الـ Real-time
   function listenToFirestore(callback) {
-    // نبدأ الاستماع بعد ما Firebase يجهز
     waitForFirebase().then(function() {
       if (!window.fbDb) {
         console.warn('⚠️ Firestore غير متاح للـ Real-time Sync');
@@ -233,7 +235,7 @@
     loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore,
     getEmergencyLock, setEmergencyLock, listenToFirestore,
     hasPermission, checkPermission, getUserPermissions, getRoleName,
-    waitForFirebase  // ✅ NEW
+    waitForFirebase
   };
 
   // ===== إخفاء صندوق بيانات الدخول =====
