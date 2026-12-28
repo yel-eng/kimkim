@@ -1,1 +1,137 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — اختبار حضور ولي الأمر</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<script src="kimkim-attendance-fix.js"></script>
+<style>
+:root{--ink:#241b4d;--em:#059669;--bg:#f3f2fb;--line:#e6e3f5;--red:#dc2626;--amb:#f59e0b}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#ecfdf5,var(--bg) 40%);color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-family:inherit}
+.btn{cursor:pointer;border:none;font-family:inherit;padding:.6rem 1rem;border-radius:.8rem;font-weight:800;font-size:.85rem;color:#fff;background:var(--em)}
+.chip{display:inline-flex;padding:.25rem .7rem;border-radius:99px;font-size:.75rem;font-weight:800}
+</style>
+</head>
+<body class="p-4 md:p-6">
+<div class="max-w-3xl mx-auto">
+  <div class="card flex justify-between items-center flex-wrap gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold" style="color:var(--em)">👶 اختبار بوابة ولي الأمر (مستقل)</h1>
+      <p class="text-xs text-gray-500">يقرأ الحضور عبر <code>KIMKIM_ATT.filterForParent</code></p>
+    </div>
+    <button onclick="syncNow()" class="btn"><i class="fas fa-sync-alt ml-1"></i> مزامنة</button>
+  </div>
 
+  <div class="card">
+    <label class="block text-xs font-extrabold mb-2">اختاري الطالب للمعاينة:</label>
+    <div class="flex gap-2 flex-wrap">
+      <select id="studentSelect" class="field" style="flex:1"></select>
+      <input type="month" id="monthSelect" class="field" style="width:auto">
+    </div>
+  </div>
+
+  <div class="card" style="border-right:5px solid var(--em)">
+    <div class="flex justify-between items-center mb-3">
+      <div>
+        <div class="text-xs text-gray-500 font-bold">ملخص حضور الشهر</div>
+        <div class="text-2xl font-extrabold" style="color:var(--em)" id="summaryText">—</div>
+      </div>
+      <a href="attendance-test.html" class="text-xs font-extrabold" style="color:#4f46e5">← ارجعي لـ attendance-test.html</a>
+    </div>
+    <div id="recordsList" class="space-y-2"></div>
+  </div>
+</div>
+
+<script>
+const DB_KEY='kimkim_db_v9';
+const $=id=>document.getElementById(id);
+function thisMonth(){return new Date().toISOString().slice(0,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+let DB={students:[],attendance:[]};
+
+async function loadDB(){
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    try{
+      const fb=await window.KIMKIM.loadFromFirestore();
+      if(fb && fb.students){
+        DB=fb;
+        if(!DB.attendance) DB.attendance=[];
+        try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+        return;
+      }
+    }catch(e){}
+  }
+  try{
+    const raw=localStorage.getItem(DB_KEY);
+    if(raw){
+      DB=JSON.parse(raw);
+      if(!DB.attendance) DB.attendance=[];
+    }
+  }catch(e){}
+}
+
+function populateStudents(){
+  const sel=$('studentSelect');
+  const prev=sel.value;
+  sel.innerHTML=(DB.students||[]).map(s=>`<option value="${esc(s.code)}">${esc(s.name)} (${esc(s.code)})</option>`).join('');
+  if(prev) sel.value=prev;
+}
+
+function render(){
+  const code=$('studentSelect').value;
+  const month=$('monthSelect').value || thisMonth();
+  if(!code){
+    $('summaryText').textContent='—';
+    $('recordsList').innerHTML='<p class="text-center text-gray-400 py-6">لا يوجد طلاب</p>';
+    return;
+  }
+
+  const recs=window.KIMKIM_ATT.filterForParent(DB, code, month).sort((a,b)=>b.date.localeCompare(a.date));
+  const attended=recs.filter(r=>r.status!=='absent').length;
+  $('summaryText').textContent=recs.length ? `${attended} / ${recs.length} يوم` : '—';
+
+  if(!recs.length){
+    $('recordsList').innerHTML='<p class="text-center text-gray-400 py-6">لا توجد سجلات حضور لهذا الشهر</p>';
+    return;
+  }
+
+  const badge={
+    present:'<span class="chip" style="background:#dcfce7;color:#166534">حاضر ✅</span>',
+    late:'<span class="chip" style="background:#fef3c7;color:#92400e">متأخر ⏰</span>',
+    absent:'<span class="chip" style="background:#fee2e2;color:#991b1b">غائب ❌</span>'
+  };
+
+  $('recordsList').innerHTML=recs.map(r=>`
+    <div class="p-3 rounded-xl border flex justify-between items-center" style="border-color:var(--line)">
+      <div>
+        <div class="font-bold">${esc(r.date)}</div>
+        <div class="text-[11px] text-gray-400">studentCode: ${esc(r.studentCode||'—')} • userId: ${esc(r.userId??'—')}</div>
+      </div>
+      <div>${badge[r.status]||esc(r.status)}</div>
+    </div>
+  `).join('');
+}
+
+async function syncNow(){
+  await loadDB();
+  populateStudents();
+  render();
+}
+
+$('monthSelect').value=thisMonth();
+$('studentSelect').addEventListener('change', render);
+$('monthSelect').addEventListener('change', render);
+syncNow();
+</script>
+</body>
+</html>
