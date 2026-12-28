@@ -223,13 +223,8 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var currentUser=null, currentStudentCode=null, currentMonth=null, confirmCb=null;
 
-// ✅ NEW: متغير لتتبع العرض الحالي (للمزامنة)
-var currentView='list'; // 'list' أو 'form'
-
-// ✅ NEW: متغير لمنع الـ infinite loop
+var currentView='list';
 var isRemoteUpdate=false;
-
-// ✅ NEW: متغير لمنع الـ double render أثناء المزامنة اليدوية
 var isManualSyncing=false;
 
 function $(id){return document.getElementById(id)}
@@ -383,7 +378,6 @@ function enterSystem(u){
   currentMonth=params.get('month')||sessionStorage.getItem('current_assess_month')||thisMonth();
   if(currentStudentCode){openAssessment(currentStudentCode)}
   else{renderStudentsList()}
-  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
   setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -557,7 +551,6 @@ function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('sho
 
 function printAssessment(){var heads=document.querySelectorAll('.acc-head');for(var i=0;i<heads.length;i++)heads[i].classList.add('open');var bodies=document.querySelectorAll('.acc-body');for(var i=0;i<bodies.length;i++)bodies[i].classList.add('open');setTimeout(function(){window.print()},300)}
 
-// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
@@ -567,7 +560,6 @@ function setupRealtimeSync() {
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
@@ -582,11 +574,9 @@ function setupRealtimeSync() {
       
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // ✅ لو في قائمة الطلاب → نعيد الرسم
       if (currentView === 'list') {
         renderStudentsList();
       }
-      // ✅ لو في استمارة → متعملش إعادة رسم عشان ميحصلش blur
       
       console.log('✅ تم تحديث البيانات من Firebase');
     } catch(e) {
@@ -597,18 +587,15 @@ function setupRealtimeSync() {
   });
 }
 
-// ✅ NEW: مزامنة يدوية - تمنع الـ double render
 function manualSync() {
   showToast('🔄 جاري المزامنة...');
   
   isManualSyncing = true;
   
   loadDB().then(function() {
-    // ✅ لو في قائمة الطلاب → نعيد الرسم
     if (currentView === 'list') {
       renderStudentsList();
     }
-    // ✅ لو في استمارة → متعملش إعادة رسم
     
     showToast('✅ تمت المزامنة');
     
@@ -619,19 +606,51 @@ function manualSync() {
   });
 }
 
+// ✅ FIX: restoreSession - تقرأ من localStorage مباشرة (سريع)
 function restoreSession(){
-  loadDB().then(function(){
-    var raw=Safe.get(SES_KEY);
-    if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
-    try{
-      var s=JSON.parse(raw);
-      var u=null;
-      for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-      if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
-      if(u&&hasPerm(u,'assessment')){console.log('Restoring session for:', u.name, 'role:', u.role);currentUser=u;enterSystem(u)}
-      else{console.log('No valid session or no permission. User:', u);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-    }catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-  });
+  var raw=Safe.get(SES_KEY);
+  if(!raw){
+    $('loginView').classList.remove('hv');
+    $('mainView').classList.add('hv');
+    return;
+  }
+  try{
+    var s=JSON.parse(raw);
+    
+    // ✅ نقرأ DB من localStorage مباشرة (سريع - من غير ما نستنى Firebase)
+    var rawDB=Safe.get(DB_KEY);
+    if(rawDB){
+      try{
+        var p=JSON.parse(rawDB);
+        var d=makeDB();
+        Object.keys(p).forEach(function(k){
+          if(p[k]!==undefined) d[k]=p[k];
+        });
+        DB=d;
+      }catch(e){}
+    }
+    
+    var u=null;
+    for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+    if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
+    
+    if(u&&hasPerm(u,'assessment')){
+      console.log('✅ Restoring session from localStorage:', u.name);
+      currentUser=u;
+      enterSystem(u);
+      // ✅ نحمل من Firebase في الخلفية (من غير ما نستناه)
+      loadDB();
+    }
+    else{
+      console.log('No valid session. User:', u);
+      $('loginView').classList.remove('hv');
+      $('mainView').classList.add('hv');
+    }
+  }catch(e){
+    console.error('Session restore error:', e);
+    $('loginView').classList.remove('hv');
+    $('mainView').classList.add('hv');
+  }
 }
 
 $('loginBtn').addEventListener('click',doLogin);
