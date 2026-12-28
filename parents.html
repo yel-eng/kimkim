@@ -52,6 +52,7 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 .acc-body{display:none;padding:0 .5rem 1rem;overflow:hidden}
 .acc-body.open{display:block;animation:fu .3s ease both}
 .acc-head.open .acc-chev{transform:rotate(-90deg)}
+.chip{display:inline-flex;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
 </style>
 </head>
@@ -91,7 +92,11 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 <nav class="sticky top-0 z-40 text-white shadow-lg" style="background:linear-gradient(100deg,#047857,#059669 55%,#0d9488)">
 <div class="max-w-4xl mx-auto flex justify-between items-center p-4">
 <div class="flex items-center gap-3"><span class="text-2xl">👶</span><div><div class="font-extrabold">بوابة ولي الأمر</div><div class="text-[11px] text-emerald-100">KIM KIM Academy</div></div></div>
-<div class="flex items-center gap-2"><span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName"></span><button id="logoutBtn" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626;box-shadow:none"><i class="fas fa-sign-out-alt"></i></button></div>
+<div class="flex items-center gap-2">
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:#10b981;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i><span class="hidden sm:inline"> مزامنة</span></button>
+<span class="hidden sm:inline text-sm bg-white/20 px-3 py-1 rounded-full font-bold" id="parentName"></span>
+<button id="logoutBtn" class="btn px-3 py-2 rounded-xl text-sm font-bold" style="background:#dc2626;box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
+</div>
 </div>
 </nav>
 
@@ -141,6 +146,10 @@ function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 
+// ✅ NEW: متغيرات لمنع الـ double render
+var isRemoteUpdate=false;
+var isManualSyncing=false;
+
 function makeDB(){
 var cm=thisMonth();
 return{
@@ -153,7 +162,9 @@ users:[
 students:[
 {id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
 {id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
-{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500}
+{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},
+{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
+{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}
 ],
 monthlyAssessments:{},assessments:{},
 reports:[
@@ -172,35 +183,74 @@ attendance:[
 {id:uid()+21,studentCode:'1001',date:shiftDays(-1),status:'present',notes:''},
 {id:uid()+22,studentCode:'1001',date:shiftDays(-2),status:'late',notes:'تأخر 10 دقائق'}
 ],
-actionHistory:[],dataEntrants:[]
+actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{}
 };
 }
 
 var DB=makeDB(), currentUser=null;
 
+// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
-return new Promise(function(resolve){
-if(window.KIMKIM){
-window.KIMKIM.loadFromFirestore().then(function(fbData){
-if(fbData&&fbData.students){
-var d=makeDB();
-Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-resolve(d);return;
-}
-resolve(makeDB());
-}).catch(function(){resolve(makeDB())});
-}else{
-var raw=Safe.get(DB_KEY);
-if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
-resolve(makeDB());
-}
-});
+  return new Promise(function(resolve){
+    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+      window.KIMKIM.loadFromFirestore().then(function(fbData){
+        if(fbData && fbData.students){
+          console.log('✅ تم تحميل البيانات من Firebase');
+          var d=makeDB();
+          Object.keys(fbData).forEach(function(k){
+            if(fbData[k]!==undefined) d[k]=fbData[k];
+          });
+          DB=d;
+          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          resolve(d);
+          return;
+        }
+        loadFromLocalStorage(resolve);
+      }).catch(function(e){
+        console.warn('⚠️ Firebase failed, using localStorage:', e);
+        loadFromLocalStorage(resolve);
+      });
+    }else{
+      loadFromLocalStorage(resolve);
+    }
+  });
 }
 
+function loadFromLocalStorage(resolve){
+  var raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      var p=JSON.parse(raw);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){
+        if(p[k]!==undefined) d[k]=p[k];
+      });
+      DB=d;
+      resolve(d);
+      return;
+    }catch(e){}
+  }
+  resolve(makeDB());
+}
+
+// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
-try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(DB));
+  }catch(e){
+    console.warn('⚠️ localStorage failed:', e);
+  }
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    window.KIMKIM.saveToFirestore(DB).then(function(success){
+      if(success){
+        console.log('✅ تم المزامنة مع Firebase');
+      }else{
+        console.warn('⚠️ فشل المزامنة مع Firebase');
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase save error:', e);
+    });
+  }
 }
 
 function togglePass(){
@@ -210,29 +260,31 @@ if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
 else{i.type='password';ic.className='fas fa-eye'}
 }
 
+// ✅ FIX: doLogin ينادي loadDB() أولاً
 function doLogin(){
 var id=$('loginId').value.trim();
 var pw=$('loginPassword').value;
 var errEl=$('loginError');
 function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-var u=null,i;
-for(i=0;i<DB.students.length;i++){
-if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
-}
-if(!u){
-for(i=0;i<DB.users.length;i++){
-if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
-}
-}
-if(!u)return fail('❌ بيانات غير صحيحة');
-if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
-currentUser=u;
-Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
-enterSystem(u);
+loadDB().then(function(){
+  var u=null,i;
+  for(i=0;i<DB.students.length;i++){
+    if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
+  }
+  if(!u){
+    for(i=0;i<DB.users.length;i++){
+      if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
+    }
+  }
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
+  enterSystem(u);
+});
 }
 
-// ✅ FIX: currentUser=u في أول سطر
 function enterSystem(u){
 currentUser=u;
 $('loginView').classList.add('hv');
@@ -247,6 +299,8 @@ $('childClass').textContent=s.class;
 $('childAvatar').textContent=s.name.charAt(0);
 }
 initParent();
+// ✅ تفعيل المزامنة الفورية بعد دخول النظام
+setTimeout(setupRealtimeSync, 1000);
 }
 
 function doLogout(){
@@ -452,7 +506,61 @@ clearTimeout(window._tt);
 window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
 }
 
-// ✅ FIX: currentUser=u في restoreSession
+// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
+  }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      // ✅ إعادة رسم كل أقسام ولي الأمر
+      initParent();
+      
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
+}
+
+// ✅ NEW: مزامنة يدوية - تمنع الـ double render
+function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  
+  isManualSyncing = true;
+  
+  loadDB().then(function() {
+    initParent();
+    
+    showToast('✅ تمت المزامنة');
+    
+    setTimeout(function() {
+      isManualSyncing = false;
+      console.log('🔥 Real-time Sync مُعاد تشغيله');
+    }, 3000);
+  });
+}
+
 function restoreSession(){
 loadDB().then(function(){
 var raw=Safe.get(SES_KEY);
@@ -473,6 +581,7 @@ $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doL
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('togglePassBtn').addEventListener('click',togglePass);
 $('logoutBtn').addEventListener('click',doLogout);
+$('syncBtn').addEventListener('click',manualSync);
 $('sendMsgBtn').addEventListener('click',sendParentMessage);
 
 restoreSession();
