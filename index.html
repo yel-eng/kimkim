@@ -345,7 +345,6 @@ function cleanupOldData(){
   if(deleted>0)console.log('✅ إجمالي المحذوف: '+deleted+' عنصر');
 }
 
-// ✅ FIX: استخدام الصلاحيات العالمية من kimkim-config.js
 var PERMISSIONS={
   admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],
   data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees'],
@@ -354,13 +353,10 @@ var PERMISSIONS={
   employee:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','employees']
 };
 
-// ✅ FIX: hasPermission تستخدم window.KIMKIM.checkPermission لو متاح
 function hasPermission(user,perm){
-  // الأول نحاول نستخدم الصلاحيات العالمية من kimkim-config.js
   if(window.KIMKIM && window.KIMKIM.checkPermission){
     return window.KIMKIM.checkPermission(user, perm);
   }
-  // Fallback للـ permissions المحلية
   if(!user||!user.role)return false;
   var role=user.role;
   if(role==='employee') role='data_manager';
@@ -413,30 +409,74 @@ var currentUser=null;
 var confirmCb=null;
 var currentStudentView=null;
 
+// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
-return new Promise(function(resolve){
-if(window.KIMKIM){
-window.KIMKIM.loadFromFirestore().then(function(fbData){
-if(fbData&&fbData.students){
-var d=makeDB();
-Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
-try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-resolve(d);return;
-}
-resolve(makeDB());
-}).catch(function(){resolve(makeDB())});
-}else{
-var raw=Safe.get(DB_KEY);
-if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
-resolve(makeDB());
-}
-});
+  return new Promise(function(resolve){
+    // ✅ 1. نحاول نقرأ من Firebase أولاً
+    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+      window.KIMKIM.loadFromFirestore().then(function(fbData){
+        if(fbData && fbData.students){
+          console.log('✅ تم تحميل البيانات من Firebase');
+          var d=makeDB();
+          Object.keys(fbData).forEach(function(k){
+            if(fbData[k]!==undefined) d[k]=fbData[k];
+          });
+          DB=d;
+          // نحفظ في localStorage كـ backup
+          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          resolve(d);
+          return;
+        }
+        // لو Firebase فاضي، نقرأ من localStorage
+        loadFromLocalStorage(resolve);
+      }).catch(function(e){
+        console.warn('⚠️ Firebase failed, using localStorage:', e);
+        loadFromLocalStorage(resolve);
+      });
+    }else{
+      loadFromLocalStorage(resolve);
+    }
+  });
 }
 
+function loadFromLocalStorage(resolve){
+  var raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      var p=JSON.parse(raw);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){
+        if(p[k]!==undefined) d[k]=p[k];
+      });
+      DB=d;
+      resolve(d);
+      return;
+    }catch(e){}
+  }
+  resolve(makeDB());
+}
+
+// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
   cleanupOldData();
-  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-  if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
+  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(DB));
+  }catch(e){
+    console.warn('⚠️ localStorage failed:', e);
+  }
+  // ✅ 2. نحفظ في Firebase (مزامنة)
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    window.KIMKIM.saveToFirestore(DB).then(function(success){
+      if(success){
+        console.log('✅ تم المزامنة مع Firebase');
+      }else{
+        console.warn('⚠️ فشل المزامنة مع Firebase');
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase save error:', e);
+    });
+  }
 }
 
 function togglePass(){
@@ -506,7 +546,6 @@ window.location.hash='';
 function openSidebar(){$('adminSidebar').classList.add('open');$('sidebarBackdrop').classList.remove('hv')}
 function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBackdrop').classList.add('hv')}
 
-// ✅ FIX: buildMenu مع المالية للادمن فقط + الموظفين
 function buildMenu(){
 if(!currentUser)return;
 var menuItems=[];
@@ -514,7 +553,6 @@ if(hasPermission(currentUser,'dashboard')){
 menuItems.push({section:'الرئيسية'});
 menuItems.push({id:'dashboard',icon:'fa-chart-line',label:'لوحة المعلومات',nav:true});
 }
-// ✅ المالية للادمن فقط
 if(hasPermission(currentUser,'finance')){
 menuItems.push({id:'finance',icon:'fa-coins',label:'💰 المالية',nav:true});
 }
@@ -541,7 +579,6 @@ menuItems.push({section:'الإدارة'});
 if(hasPermission(currentUser,'admin-panel')){
 menuItems.push({id:'admin-panel',icon:'fa-user-shield',label:'الإدارة الكاملة',href:'admin.html'});
 }
-// ✅ الموظفين للادمن و data_manager
 if(hasPermission(currentUser,'employees')){
 menuItems.push({id:'employees',icon:'fa-user-tie',label:'👔 الموظفين',href:'employees.html'});
 }
