@@ -24,7 +24,6 @@
     PARENT: 'parent'
   };
 
-  // ✅ إضافة 'attendance' للـ admin و data_manager و employee
   const PERMISSIONS = {
     admin: ['dashboard', 'finance', 'parents', 'students', 'accounts', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
     data_manager: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance'],
@@ -77,28 +76,80 @@
     } catch (e) { console.error('❌ Upload failed:', e); return null; }
   }
 
+  // ✅ FIX: تحميل محسّن من Firestore
   async function loadFromFirestore() {
-    if (!window.fbDb) return null;
+    if (!window.fbDb) {
+      console.warn('⚠️ Firestore غير متاح');
+      return null;
+    }
     try {
       const doc = await window.fbDb.collection('kimkim_data').doc('main').get();
-      if (doc.exists) { console.log('✅ من Firestore'); return doc.data(); }
-    } catch (e) { console.log('⚠️ Firestore failed'); }
-    return null;
+      if (doc.exists) {
+        console.log('✅ تم تحميل البيانات من Firestore');
+        return doc.data();
+      } else {
+        console.log('⚠️ لا توجد بيانات في Firestore');
+        return null;
+      }
+    } catch (e) {
+      console.error('❌ خطأ في تحميل البيانات من Firestore:', e);
+      return null;
+    }
   }
 
+  // ✅ FIX: حفظ محسّن في Firestore
   async function saveToFirestore(data) {
-    if (!window.fbDb) return false;
+    if (!window.fbDb) {
+      console.warn('⚠️ Firestore غير متاح');
+      return false;
+    }
     try {
       const clean = JSON.parse(JSON.stringify(data));
+      
+      // تنظيف الملفات الكبيرة قبل الحفظ
       if (clean.reports) {
         clean.reports.forEach(r => {
-          if (r.files) r.files = r.files.map(f => ({ name: f.name, type: f.type, url: f.url, studentCode: f.studentCode }));
+          if (r.files) {
+            r.files = r.files.map(f => ({ 
+              name: f.name, 
+              type: f.type, 
+              url: f.url, 
+              studentCode: f.studentCode 
+            }));
+          }
         });
       }
+      
       await window.fbDb.collection('kimkim_data').doc('main').set(clean, { merge: true });
-      console.log('✅ حفظ في Firestore');
+      console.log('✅ تم حفظ البيانات في Firestore');
       return true;
-    } catch (e) { console.error('❌ Save failed:', e); return false; }
+    } catch (e) {
+      console.error('❌ خطأ في حفظ البيانات في Firestore:', e);
+      return false;
+    }
+  }
+
+  // ✅ NEW: Real-time Sync - يستمع للتغييرات من Firebase
+  function listenToFirestore(callback) {
+    if (!window.fbDb) {
+      console.warn('⚠️ Firestore غير متاح للـ Real-time Sync');
+      return null;
+    }
+    try {
+      const unsubscribe = window.fbDb.collection('kimkim_data').doc('main')
+        .onSnapshot(function(doc) {
+          if (doc.exists) {
+            console.log('🔄 تم تحديث البيانات من Firestore (Real-time)');
+            if (callback) callback(doc.data());
+          }
+        }, function(error) {
+          console.error('❌ خطأ في Real-time Sync:', error);
+        });
+      return unsubscribe;
+    } catch (e) {
+      console.error('❌ خطأ في إعداد Real-time Sync:', e);
+      return null;
+    }
   }
 
   async function getEmergencyLock() {
@@ -161,7 +212,7 @@
   window.KIMKIM = { 
     CLOUDINARY, ROLES, PERMISSIONS, DEFAULT_USERS,
     loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore,
-    getEmergencyLock, setEmergencyLock,
+    getEmergencyLock, setEmergencyLock, listenToFirestore,
     hasPermission, checkPermission, getUserPermissions, getRoleName
   };
 
@@ -187,39 +238,25 @@
     try {
       var sidebarMenu = document.getElementById('sidebarMenu');
       if (!sidebarMenu) return;
-      
-      // لو الرابط موجود بالفعل، متضيفيش تاني
       if (sidebarMenu.querySelector('[href="attendance.html"]')) return;
-      
-      // نجيب المستخدم من الـ session
       var raw = localStorage.getItem('kimkim_ses_v9');
       if (!raw) return;
-      
       var session;
       try { session = JSON.parse(raw); } catch(e) { return; }
       if (!session || !session.role) return;
-      
-      // نتحقق من الصلاحية
       var user = { role: session.role };
       if (!checkPermission(user, 'attendance')) return;
-      
-      // نعمل الرابط
       var attendanceLink = document.createElement('a');
       attendanceLink.href = 'attendance.html';
       attendanceLink.className = 'side-link';
       attendanceLink.innerHTML = '<i class="fas fa-calendar-check w-5 text-center"></i> 📅 الحضور والغياب';
-      
-      // لو إحنا في صفحة attendance، نخليها active
       if (window.location.pathname.includes('attendance.html')) {
         attendanceLink.classList.add('active');
       }
-      
-      // نضيفه بعد "التقييم اليومي" لو موجود، وإلا في آخر القائمة
       var lastEvalLink = sidebarMenu.querySelector('[href="daily-evaluation.html"]');
       if (lastEvalLink && lastEvalLink.parentNode) {
         lastEvalLink.parentNode.insertBefore(attendanceLink, lastEvalLink.nextSibling);
       } else {
-        // لو مفيش daily-evaluation، نضيفه بعد data-entrants
         var dataEntrantsLink = sidebarMenu.querySelector('[href="data-entrants.html"]');
         if (dataEntrantsLink && dataEntrantsLink.parentNode) {
           dataEntrantsLink.parentNode.insertBefore(attendanceLink, dataEntrantsLink.nextSibling);
@@ -227,7 +264,6 @@
           sidebarMenu.appendChild(attendanceLink);
         }
       }
-      
       console.log('✅ تم إضافة رابط الحضور والغياب تلقائياً');
     } catch (e) {
       console.warn('⚠️ خطأ في إضافة رابط الحضور:', e);
@@ -238,11 +274,7 @@
   function onReady() {
     loadSDK().then(init);
     hideLoginBox();
-    
-    // نضيف رابط الحضور فوراً
     injectAttendanceLink();
-    
-    // نراقب الـ Sidebar لو اتبنى بعد كده
     var sidebarMenu = document.getElementById('sidebarMenu');
     if (sidebarMenu) {
       var observer = new MutationObserver(function() {
@@ -258,7 +290,6 @@
     onReady();
   }
 
-  // إعادة المحاولة للتأكد
   setTimeout(hideLoginBox, 500);
   setTimeout(hideLoginBox, 1500);
   setTimeout(injectAttendanceLink, 500);
