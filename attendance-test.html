@@ -1,68 +1,149 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIM KIM — اختبار الحضور</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="kimkim-config.js"></script>
+<script src="kimkim-attendance-fix.js"></script>
+<style>
+:root{--ink:#241b4d;--pri:#4f46e5;--vio:#7c3aed;--bg:#f3f2fb;--line:#e6e3f5;--em:#059669;--amb:#f59e0b;--red:#dc2626}
+*{font-family:'Cairo',sans-serif;box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:1.1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 10px rgba(60,40,140,.06)}
+.field{width:100%;padding:.7rem;border:2px solid var(--line);border-radius:.8rem;background:#fbfaff;outline:none;font-family:inherit}
+.btn{cursor:pointer;border:none;font-family:inherit;padding:.55rem .9rem;border-radius:.75rem;font-weight:800;font-size:.82rem;transition:.15s}
+.btn:active{transform:scale(.96)}
+.bp{background:linear-gradient(100deg,var(--pri),var(--vio));color:#fff}
+.st-btn{border:2px solid var(--line);background:#fff;color:#5b5480;padding:.45rem .8rem;border-radius:.7rem;font-weight:800;font-size:.78rem;cursor:pointer}
+.st-btn.present.active{background:#dcfce7;border-color:#16a34a;color:#166534}
+.st-btn.late.active{background:#fef3c7;border-color:#d97706;color:#92400e}
+.st-btn.absent.active{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body class="p-4 md:p-6">
+<div class="max-w-4xl mx-auto">
+  <div class="card flex justify-between items-center flex-wrap gap-3">
+    <div>
+      <h1 class="text-xl font-extrabold" style="color:var(--pri)">📋 اختبار تسجيل الحضور (مستقل)</h1>
+      <p class="text-xs text-gray-500">يستخدم <code>kimkim-attendance-fix.js</code> لحفظ <code>studentCode</code> + <code>userId</code> معاً</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <input type="date" id="attDate" class="field" style="width:auto">
+      <button onclick="syncNow()" class="btn bp"><i class="fas fa-sync-alt ml-1"></i> مزامنة</button>
+    </div>
+  </div>
 
-(function () {
-  function findStudent(db, record) {
-    const students = (db && db.students) || [];
-    if (record && record.studentCode) {
-      const byCode = students.find(s => String(s.code) === String(record.studentCode));
-      if (byCode) return byCode;
-    }
-    if (record && record.userId !== undefined && record.userId !== null) {
-      return students.find(s => String(s.id) === String(record.userId)) || null;
-    }
-    return null;
-  }
+  <div class="card">
+    <div id="studentsList" class="space-y-3"></div>
+  </div>
 
-  window.KIMKIM_ATT = {
-    normalizeRecord(db, rec) {
-      const stu = findStudent(db, rec);
-      return Object.assign({}, rec, {
-        type: rec.type || 'student',
-        studentCode: rec.studentCode || (stu ? String(stu.code) : ''),
-        userId: rec.userId !== undefined ? rec.userId : (stu ? stu.id : null)
-      });
-    },
+  <div class="card">
+    <div class="flex justify-between items-center mb-2">
+      <h3 class="font-extrabold text-sm">🧪 آخر سجلات الحضور لهذا اليوم (للتحقق)</h3>
+      <a href="parents-test.html" class="text-xs font-extrabold" style="color:var(--em)">افتحي parents-test.html ←</a>
+    </div>
+    <pre id="debugBox" class="bg-gray-50 border rounded-xl p-3 text-xs overflow-x-auto" style="border-color:var(--line);direction:ltr;text-align:left"></pre>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
 
-    upsertStudentAttendance(db, studentId, date, status, notes) {
-      if (!db.attendance) db.attendance = [];
-      const stu = (db.students || []).find(s => String(s.id) === String(studentId));
-      const studentCode = stu ? String(stu.code) : '';
+<script>
+const DB_KEY='kimkim_db_v9';
+const $=id=>document.getElementById(id);
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>$('toast').classList.remove('show'),2500)}
 
-      const idx = db.attendance.findIndex(a => {
-        if (String(a.date) !== String(date)) return false;
-        const matchCode = studentCode && a.studentCode && String(a.studentCode) === studentCode;
-        const matchId = a.type === 'student' && String(a.userId) === String(studentId);
-        return Boolean(matchCode || matchId);
-      });
+let DB={students:[],attendance:[]};
 
-      const rec = this.normalizeRecord(db, {
-        id: idx !== -1 ? db.attendance[idx].id : (Date.now() + Math.floor(Math.random() * 1e5)),
-        type: 'student',
-        userId: stu ? stu.id : studentId,
-        studentCode: studentCode,
-        date: date,
-        status: status,
-        notes: notes || ''
-      });
-
-      if (idx !== -1) {
-        db.attendance[idx] = rec;
-      } else {
-        db.attendance.push(rec);
+async function loadDB(){
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    try{
+      const fb=await window.KIMKIM.loadFromFirestore();
+      if(fb && fb.students){
+        DB=fb;
+        if(!DB.attendance) DB.attendance=[];
+        try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+        return;
       }
-      return rec;
-    },
-
-    filterForParent(db, studentCode, monthPrefix) {
-      const students = (db && db.students) || [];
-      const stu = students.find(s => String(s.code) === String(studentCode));
-      const list = (db && db.attendance) || [];
-
-      return list.filter(a => {
-        if (monthPrefix && (!a.date || String(a.date).indexOf(monthPrefix) !== 0)) return false;
-        const matchCode = a.studentCode && String(a.studentCode) === String(studentCode);
-        const matchId = stu && a.type === 'student' && String(a.userId) === String(stu.id);
-        return Boolean(matchCode || matchId);
-      });
+    }catch(e){}
+  }
+  try{
+    const raw=localStorage.getItem(DB_KEY);
+    if(raw){
+      DB=JSON.parse(raw);
+      if(!DB.attendance) DB.attendance=[];
     }
-  };
-})();
+  }catch(e){}
+}
+
+async function saveDB(){
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    try{await window.KIMKIM.saveToFirestore(DB)}catch(e){}
+  }
+}
+
+function getStatus(stu, date){
+  const list=window.KIMKIM_ATT.filterForParent(DB, stu.code, date);
+  return list.length ? list[list.length-1].status : '';
+}
+
+async function setStatus(studentId, status){
+  const date=$('attDate').value || today();
+  window.KIMKIM_ATT.upsertStudentAttendance(DB, studentId, date, status, '');
+  await saveDB();
+  render();
+  showToast('✅ تم حفظ الحضور وتوحيد studentCode');
+}
+
+function render(){
+  const date=$('attDate').value || today();
+  const list=DB.students || [];
+  if(!list.length){
+    $('studentsList').innerHTML='<p class="text-center text-gray-400 py-6">لا يوجد طلاب في قاعدة البيانات</p>';
+    $('debugBox').textContent='[]';
+    return;
+  }
+  $('studentsList').innerHTML=list.map(s=>{
+    const st=getStatus(s, date);
+    return `
+      <div class="p-3 rounded-xl border flex justify-between items-center flex-wrap gap-2" style="border-color:var(--line)">
+        <div>
+          <div class="font-extrabold">${esc(s.name)}</div>
+          <div class="text-xs text-gray-500">كود: <b>${esc(s.code)}</b> • ID: ${esc(s.id)} • ${esc(s.class||'')}</div>
+        </div>
+        <div class="flex gap-2">
+          <button class="st-btn present ${st==='present'?'active':''}" onclick="setStatus(${JSON.stringify(s.id)}, 'present')">✅ حاضر</button>
+          <button class="st-btn late ${st==='late'?'active':''}" onclick="setStatus(${JSON.stringify(s.id)}, 'late')">⏰ متأخر</button>
+          <button class="st-btn absent ${st==='absent'?'active':''}" onclick="setStatus(${JSON.stringify(s.id)}, 'absent')">❌ غائب</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const todayRecs=(DB.attendance||[]).filter(a=>a.date===date);
+  $('debugBox').textContent=JSON.stringify(todayRecs, null, 2);
+}
+
+async function syncNow(){
+  showToast('🔄 جاري المزامنة...');
+  await loadDB();
+  render();
+  showToast('✅ تمت المزامنة');
+}
+
+$('attDate').value=today();
+$('attDate').addEventListener('change', render);
+loadDB().then(render);
+</script>
+</body>
+</html>
