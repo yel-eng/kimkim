@@ -409,74 +409,36 @@ var currentUser=null;
 var confirmCb=null;
 var currentStudentView=null;
 
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
+// ✅ NEW: متغير لتتبع التاب الحالي (للمزامنة)
+var currentTab='dashboard';
+
+// ✅ NEW: متغير لمنع الـ infinite loop
+var isRemoteUpdate=false;
+
 function loadDB(){
-  return new Promise(function(resolve){
-    // ✅ 1. نحاول نقرأ من Firebase أولاً
-    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-      window.KIMKIM.loadFromFirestore().then(function(fbData){
-        if(fbData && fbData.students){
-          console.log('✅ تم تحميل البيانات من Firebase');
-          var d=makeDB();
-          Object.keys(fbData).forEach(function(k){
-            if(fbData[k]!==undefined) d[k]=fbData[k];
-          });
-          DB=d;
-          // نحفظ في localStorage كـ backup
-          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          resolve(d);
-          return;
-        }
-        // لو Firebase فاضي، نقرأ من localStorage
-        loadFromLocalStorage(resolve);
-      }).catch(function(e){
-        console.warn('⚠️ Firebase failed, using localStorage:', e);
-        loadFromLocalStorage(resolve);
-      });
-    }else{
-      loadFromLocalStorage(resolve);
-    }
-  });
+return new Promise(function(resolve){
+if(window.KIMKIM){
+window.KIMKIM.loadFromFirestore().then(function(fbData){
+if(fbData&&fbData.students){
+var d=makeDB();
+Object.keys(fbData).forEach(function(k){if(fbData[k])d[k]=fbData[k]});
+try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+resolve(d);return;
+}
+resolve(makeDB());
+}).catch(function(){resolve(makeDB())});
+}else{
+var raw=Safe.get(DB_KEY);
+if(raw){try{var p=JSON.parse(raw),d=makeDB();Object.keys(p).forEach(function(k){d[k]=p[k]});resolve(d);return}catch(e){}}
+resolve(makeDB());
+}
+});
 }
 
-function loadFromLocalStorage(resolve){
-  var raw=Safe.get(DB_KEY);
-  if(raw){
-    try{
-      var p=JSON.parse(raw);
-      var d=makeDB();
-      Object.keys(p).forEach(function(k){
-        if(p[k]!==undefined) d[k]=p[k];
-      });
-      DB=d;
-      resolve(d);
-      return;
-    }catch(e){}
-  }
-  resolve(makeDB());
-}
-
-// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
   cleanupOldData();
-  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
-  try{
-    localStorage.setItem(DB_KEY,JSON.stringify(DB));
-  }catch(e){
-    console.warn('⚠️ localStorage failed:', e);
-  }
-  // ✅ 2. نحفظ في Firebase (مزامنة)
-  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
-    window.KIMKIM.saveToFirestore(DB).then(function(success){
-      if(success){
-        console.log('✅ تم المزامنة مع Firebase');
-      }else{
-        console.warn('⚠️ فشل المزامنة مع Firebase');
-      }
-    }).catch(function(e){
-      console.warn('⚠️ Firebase save error:', e);
-    });
-  }
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+  if(window.KIMKIM){window.KIMKIM.saveToFirestore(DB).then(function(ok){if(ok)console.log('☁️ Synced')});}
 }
 
 function togglePass(){
@@ -613,6 +575,8 @@ var target=$('tab-'+tab);
 if(target)target.classList.remove('hv');
 var titles={dashboard:'📊 لوحة المعلومات',finance:'💰 المالية',parents:'👨‍👩‍👧 أولياء الأمور',students:'👨‍🎓 الطلاب',accounts:'👥 الحسابات'};
 $('pageTitle').textContent=titles[tab]||'';
+// ✅ حفظ التاب الحالي للمزامنة
+currentTab=tab;
 if(window.innerWidth<1024)closeSidebar();
 if(tab==='dashboard'){renderDashStats();renderInbox('inboxAdmin')}
 if(tab==='finance')renderFinance();
@@ -1062,6 +1026,59 @@ loadDB().then(function(){
 });
 }
 
+// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  // إيقاف أي listener سابق
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
+  }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    // منع الـ infinite loop
+    if (isRemoteUpdate) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      // تحديث البيانات المحلية
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      // حفظ في localStorage
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      // إعادة رسم الصفحة حسب التاب الحالي
+      if (currentTab === 'dashboard') {
+        renderDashStats();
+        renderInbox('inboxAdmin');
+      } else if (currentTab === 'finance') {
+        renderFinance();
+      } else if (currentTab === 'parents') {
+        renderPar();
+        populateParStu();
+      } else if (currentTab === 'students') {
+        renderStudents();
+      } else if (currentTab === 'accounts') {
+        renderEmp();
+      }
+      
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      // السماح بالتحديثات الجديدة بعد 2 ثانية
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
+}
+
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
@@ -1113,6 +1130,15 @@ if(!e.target.closest('#smartSearch')&&!e.target.closest('#suggestBox')){$('sugge
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
 restoreSession();
+
+// ✅ NEW: تفعيل المزامنة الفورية بعد تسجيل الدخول
+// نضيف watcher على currentUser
+var originalEnterSystem = enterSystem;
+enterSystem = function(u) {
+  originalEnterSystem(u);
+  // تأخير بسيط عشان الـ DOM يكون جاهز
+  setTimeout(setupRealtimeSync, 1000);
+};
 </script>
 </body>
 </html>
