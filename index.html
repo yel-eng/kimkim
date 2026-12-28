@@ -82,12 +82,6 @@ tbody tr:hover{background:#faf8ff}
 <div id="loginError" class="hv bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> تسجيل الدخول</button>
 </div>
-<div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
-<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--pri)"><i class="fas fa-key" style="color:var(--amb)"></i> بيانات الدخول</div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--pri)">👑 المدير:</b> <span class="font-mono">admin1@kimkim.com / 102030</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--sky)">👨‍💼 مدير الإدخال:</b> <span class="font-mono">em / 111213</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:var(--line)"><b style="color:var(--em)">👨‍👩‍👧 ولي الأمر:</b> <span class="font-mono">1001 / 123456</span></div>
-</div>
 </div>
 </div>
 
@@ -118,6 +112,9 @@ tbody tr:hover{background:#faf8ff}
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
 </div>
+<!-- ✅ زر المزامنة اليدوية -->
+<button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i> مزامنة</button>
+<button id="logoutBtnHeader" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
 </div>
 </header>
 
@@ -409,7 +406,7 @@ var currentUser=null;
 var confirmCb=null;
 var currentStudentView=null;
 
-// ✅ NEW: متغير لتتبع التاب الحالي (للمزامنة)
+// ✅ NEW: متغير لتتبع التاب الحالي
 var currentTab='dashboard';
 
 // ✅ NEW: متغير لمنع الـ infinite loop
@@ -492,6 +489,8 @@ if(hash&&['dashboard','finance','parents','students','accounts'].indexOf(hash)!=
 }else{
 navigateTo('dashboard');
 }
+// ✅ تفعيل المزامنة الفورية
+setTimeout(setupRealtimeSync, 1000);
 }
 
 function doLogout(){
@@ -575,7 +574,6 @@ var target=$('tab-'+tab);
 if(target)target.classList.remove('hv');
 var titles={dashboard:'📊 لوحة المعلومات',finance:'💰 المالية',parents:'👨‍👩‍👧 أولياء الأمور',students:'👨‍🎓 الطلاب',accounts:'👥 الحسابات'};
 $('pageTitle').textContent=titles[tab]||'';
-// ✅ حفظ التاب الحالي للمزامنة
 currentTab=tab;
 if(window.innerWidth<1024)closeSidebar();
 if(tab==='dashboard'){renderDashStats();renderInbox('inboxAdmin')}
@@ -1012,6 +1010,63 @@ renderInbox('inboxAdmin');
 });
 }
 
+// ✅ NEW: Real-time Sync - يحدث كل الأقسام
+function setupRealtimeSync() {
+  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
+  if (!currentUser) return;
+  
+  if (window._unsubscribeSync) {
+    try { window._unsubscribeSync(); } catch(e) {}
+  }
+  
+  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
+    if (isRemoteUpdate) return;
+    isRemoteUpdate = true;
+    
+    try {
+      console.log('🔄 تغيير جديد من Firebase!');
+      
+      Object.keys(newData).forEach(function(k) {
+        if (newData[k] !== undefined) {
+          DB[k] = newData[k];
+        }
+      });
+      
+      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
+      
+      // ✅ تحديث كل الأقسام
+      renderDashStats();
+      renderInbox('inboxAdmin');
+      renderFinance();
+      renderPar();
+      populateParStu();
+      renderStudents();
+      renderEmp();
+      
+      console.log('✅ تم تحديث كل الأقسام من Firebase');
+    } catch(e) {
+      console.error('❌ خطأ في المزامنة:', e);
+    } finally {
+      setTimeout(function() { isRemoteUpdate = false; }, 2000);
+    }
+  });
+}
+
+// ✅ NEW: مزامنة يدوية
+function manualSync() {
+  showToast('🔄 جاري المزامنة...');
+  loadDB().then(function() {
+    renderDashStats();
+    renderInbox('inboxAdmin');
+    renderFinance();
+    renderPar();
+    populateParStu();
+    renderStudents();
+    renderEmp();
+    showToast('✅ تمت المزامنة');
+  });
+}
+
 function restoreSession(){
 loadDB().then(function(){
   cleanupOldData();
@@ -1026,64 +1081,13 @@ loadDB().then(function(){
 });
 }
 
-// ✅ NEW: Real-time Sync - مزامنة فورية بين الأجهزة
-function setupRealtimeSync() {
-  if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
-  if (!currentUser) return;
-  
-  // إيقاف أي listener سابق
-  if (window._unsubscribeSync) {
-    try { window._unsubscribeSync(); } catch(e) {}
-  }
-  
-  window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // منع الـ infinite loop
-    if (isRemoteUpdate) return;
-    isRemoteUpdate = true;
-    
-    try {
-      console.log('🔄 تغيير جديد من Firebase!');
-      
-      // تحديث البيانات المحلية
-      Object.keys(newData).forEach(function(k) {
-        if (newData[k] !== undefined) {
-          DB[k] = newData[k];
-        }
-      });
-      
-      // حفظ في localStorage
-      try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
-      
-      // إعادة رسم الصفحة حسب التاب الحالي
-      if (currentTab === 'dashboard') {
-        renderDashStats();
-        renderInbox('inboxAdmin');
-      } else if (currentTab === 'finance') {
-        renderFinance();
-      } else if (currentTab === 'parents') {
-        renderPar();
-        populateParStu();
-      } else if (currentTab === 'students') {
-        renderStudents();
-      } else if (currentTab === 'accounts') {
-        renderEmp();
-      }
-      
-      console.log('✅ تم تحديث الصفحة من Firebase');
-    } catch(e) {
-      console.error('❌ خطأ في المزامنة:', e);
-    } finally {
-      // السماح بالتحديثات الجديدة بعد 2 ثانية
-      setTimeout(function() { isRemoteUpdate = false; }, 2000);
-    }
-  });
-}
-
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('togglePassBtn').addEventListener('click',togglePass);
 $('logoutBtn').addEventListener('click',doLogout);
+$('logoutBtnHeader').addEventListener('click',doLogout);
+$('syncBtn').addEventListener('click',manualSync);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
 $('closeStudentViewBtn').addEventListener('click',closeStudentView);
@@ -1130,15 +1134,6 @@ if(!e.target.closest('#smartSearch')&&!e.target.closest('#suggestBox')){$('sugge
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
 restoreSession();
-
-// ✅ NEW: تفعيل المزامنة الفورية بعد تسجيل الدخول
-// نضيف watcher على currentUser
-var originalEnterSystem = enterSystem;
-enterSystem = function(u) {
-  originalEnterSystem(u);
-  // تأخير بسيط عشان الـ DOM يكون جاهز
-  setTimeout(setupRealtimeSync, 1000);
-};
 </script>
 </body>
 </html>
