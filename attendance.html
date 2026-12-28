@@ -217,6 +217,7 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
+// ✅ FIX: loadDB يقرأ من localStorage أولاً ثم Firebase، ويحدث الواجهة
 function loadDB(){
   return new Promise(function(resolve){
     var raw=Safe.get(DB_KEY);
@@ -228,6 +229,7 @@ function loadDB(){
         DB=d;
       }catch(e){}
     }
+    
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
@@ -236,10 +238,17 @@ function loadDB(){
           Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
           DB=d;
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          if(currentUser){enterSystem(currentUser);}
+          
+          // ✅ نحدث الواجهة لو المستخدم مسجل دخول
+          if(currentUser){
+            populateClassFilter();
+            renderTeachers();
+            renderStudents();
+          }
         }
       }).catch(function(e){console.warn('⚠️ Firebase failed:', e);});
     }
+    
     resolve(DB);
   });
 }
@@ -338,12 +347,11 @@ function getTeacherAttendance(date){
   return result;
 }
 
-// ✅ FIX: الفلتر الجديد - يجيب بس الموظفين (type === 'employee')
+// ✅ FIX: الفلتر الجديد - بس الموظفين (type === 'employee')
 function renderTeachers(){
   var date=$('attendanceDate').value||today();
   var att=getTeacherAttendance(date);
   
-  // 🎯 الفلتر الجديد: بس الموظفين اللي type='employee'
   var teachers=DB.users.filter(function(u){
     return u.type==='employee';
   });
