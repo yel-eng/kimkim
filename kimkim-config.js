@@ -8,7 +8,7 @@
     projectId: "kimkim-a01dd",
     storageBucket: "kimkim-a01dd.firebasestorage.app",
     messagingSenderId: "813380733728",
-    appId: "1:813380733728:web:fa68809cda0c0a2aade645"
+    appId: "1:8133809cda0c0a2aade645"
   };
 
   const CLOUDINARY = {
@@ -31,6 +31,16 @@
     parent: ['parent-portal'],
     employee: ['parents', 'students', 'create-assessment', 'assessment', 'daily-evaluation', 'data-entrants', 'admin-panel', 'employees', 'attendance']
   };
+
+  // ✅ NEW: Promise بيتأكد إن Firebase جاهز
+  let firebaseReadyResolve = null;
+  const firebaseReadyPromise = new Promise((resolve) => {
+    firebaseReadyResolve = resolve;
+  });
+
+  function waitForFirebase() {
+    return firebaseReadyPromise;
+  }
 
   function loadOneScript(src) {
     return new Promise((resolve) => {
@@ -59,6 +69,11 @@
       window.fbAuth = firebase.auth();
       window.fbDb = firebase.firestore();
       console.log('✅ Firebase جاهز');
+      // ✅ NEW: نطلق الـ Promise بعد ما fbDb يتعمل
+      if (firebaseReadyResolve) {
+        firebaseReadyResolve(true);
+        console.log('🔥 Firestore جاهز للاستخدام');
+      }
     } catch (e) { console.error('❌', e); }
   }
 
@@ -76,10 +91,11 @@
     } catch (e) { console.error('❌ Upload failed:', e); return null; }
   }
 
-  // ✅ FIX: تحميل محسّن من Firestore
+  // ✅ FIX: نستنى Firebase قبل ما نقرأ
   async function loadFromFirestore() {
+    await waitForFirebase();  // ← السطر الجديد
     if (!window.fbDb) {
-      console.warn('⚠️ Firestore غير متاح');
+      console.warn('⚠️ Firestore غير متاح بعد الانتظار');
       return null;
     }
     try {
@@ -97,16 +113,15 @@
     }
   }
 
-  // ✅ FIX: حفظ محسّن في Firestore
+  // ✅ FIX: نستنى Firebase قبل ما نحفظ
   async function saveToFirestore(data) {
+    await waitForFirebase();  // ← السطر الجديد
     if (!window.fbDb) {
-      console.warn('⚠️ Firestore غير متاح');
+      console.warn('⚠️ Firestore غير متاح بعد الانتظار');
       return false;
     }
     try {
       const clean = JSON.parse(JSON.stringify(data));
-      
-      // تنظيف الملفات الكبيرة قبل الحفظ
       if (clean.reports) {
         clean.reports.forEach(r => {
           if (r.files) {
@@ -119,7 +134,6 @@
           }
         });
       }
-      
       await window.fbDb.collection('kimkim_data').doc('main').set(clean, { merge: true });
       console.log('✅ تم حفظ البيانات في Firestore');
       return true;
@@ -129,30 +143,34 @@
     }
   }
 
-  // ✅ NEW: Real-time Sync - يستمع للتغييرات من Firebase
+  // ✅ FIX: نستنى Firebase قبل ما نبدأ الـ Real-time
   function listenToFirestore(callback) {
-    if (!window.fbDb) {
-      console.warn('⚠️ Firestore غير متاح للـ Real-time Sync');
-      return null;
-    }
-    try {
-      const unsubscribe = window.fbDb.collection('kimkim_data').doc('main')
-        .onSnapshot(function(doc) {
-          if (doc.exists) {
-            console.log('🔄 تم تحديث البيانات من Firestore (Real-time)');
-            if (callback) callback(doc.data());
-          }
-        }, function(error) {
-          console.error('❌ خطأ في Real-time Sync:', error);
-        });
-      return unsubscribe;
-    } catch (e) {
-      console.error('❌ خطأ في إعداد Real-time Sync:', e);
-      return null;
-    }
+    // نبدأ الاستماع بعد ما Firebase يجهز
+    waitForFirebase().then(function() {
+      if (!window.fbDb) {
+        console.warn('⚠️ Firestore غير متاح للـ Real-time Sync');
+        return;
+      }
+      try {
+        window.fbDb.collection('kimkim_data').doc('main')
+          .onSnapshot(function(doc) {
+            if (doc.exists) {
+              console.log('🔄 تم تحديث البيانات من Firestore (Real-time)');
+              if (callback) callback(doc.data());
+            }
+          }, function(error) {
+            console.error('❌ خطأ في Real-time Sync:', error);
+          });
+        console.log('🔥 Real-time Sync مفعّل');
+      } catch (e) {
+        console.error('❌ خطأ في إعداد Real-time Sync:', e);
+      }
+    });
+    return null;
   }
 
   async function getEmergencyLock() {
+    await waitForFirebase();
     if (!window.fbDb) return false;
     try {
       const doc = await window.fbDb.collection('kimkim_data').doc('lock').get();
@@ -161,6 +179,7 @@
   }
 
   async function setEmergencyLock(locked, reason) {
+    await waitForFirebase();
     if (!window.fbDb) return false;
     try {
       await window.fbDb.collection('kimkim_data').doc('lock').set({
@@ -213,7 +232,8 @@
     CLOUDINARY, ROLES, PERMISSIONS, DEFAULT_USERS,
     loadSDK, init, uploadToCloudinary, loadFromFirestore, saveToFirestore,
     getEmergencyLock, setEmergencyLock, listenToFirestore,
-    hasPermission, checkPermission, getUserPermissions, getRoleName
+    hasPermission, checkPermission, getUserPermissions, getRoleName,
+    waitForFirebase  // ✅ NEW
   };
 
   // ===== إخفاء صندوق بيانات الدخول =====
@@ -233,7 +253,7 @@
     } catch (e) {}
   }
 
-  // ===== إضافة رابط الحضور والغياب تلقائياً في الـ Sidebar =====
+  // ===== إضافة رابط الحضور والغياب تلقائياً =====
   function injectAttendanceLink() {
     try {
       var sidebarMenu = document.getElementById('sidebarMenu');
@@ -264,10 +284,7 @@
           sidebarMenu.appendChild(attendanceLink);
         }
       }
-      console.log('✅ تم إضافة رابط الحضور والغياب تلقائياً');
-    } catch (e) {
-      console.warn('⚠️ خطأ في إضافة رابط الحضور:', e);
-    }
+    } catch (e) {}
   }
 
   // ===== تشغيل الدوال =====
