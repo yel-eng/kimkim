@@ -58,6 +58,8 @@ tbody tr:hover{background:#faf8ff}
 .report-type-btn{padding:.4rem .8rem;border-radius:.7rem;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:.75rem;font-weight:700;transition:.15s;font-family:inherit}
 .report-type-btn:hover{transform:translateY(-1px)}
 .report-type-btn.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.class-item{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;transition:.2s}
+.class-item:hover{border-color:var(--vio);box-shadow:0 2px 8px rgba(79,70,229,.1)}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}}
 </style>
 </head>
@@ -228,6 +230,28 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </div>
 
+<!-- ✅ SETTINGS TAB (جديد) -->
+<div id="tab-settings" class="admin-tab hv space-y-4">
+<h2 class="text-xl md:text-2xl font-extrabold">⚙️ الإعدادات</h2>
+
+<div class="card p-5 fade">
+<div class="flex items-center gap-3 mb-4">
+<div class="text-4xl">🏫</div>
+<div>
+<h3 class="text-lg font-extrabold">إدارة الفصول</h3>
+<p class="text-xs text-gray-500">أضيفي أو عدّلي أو احذفي الفصول - التغييرات تظهر في كل الصفحات</p>
+</div>
+</div>
+
+<div class="flex gap-2 mb-4">
+<input id="newClassName" class="field" placeholder="اسم الفصل الجديد..." style="flex:1">
+<button id="addClassBtn" class="btn bp"><i class="fas fa-plus ml-1"></i> إضافة فصل</button>
+</div>
+
+<div id="classesList" class="space-y-2"></div>
+</div>
+</div>
+
 </main>
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy</footer>
 </div>
@@ -296,7 +320,7 @@ tbody tr:hover{background:#faf8ff}
 <div class="space-y-3"><input type="hidden" id="editStudentId">
 <div><label class="lbl">اسم الطالب</label><input id="newStudentName" class="field"></div>
 <div><label class="lbl">العمر</label><input type="number" id="newStudentAge" class="field" min="2" max="12"></div>
-<div><label class="lbl">الفصل</label><select id="newStudentClass" class="field"><option>الفنون والإبداع</option><option>الموسيقى</option><option>الرياضة</option><option>اللغات</option><option>البرمجة</option></select></div>
+<div><label class="lbl">الفصل</label><select id="newStudentClass" class="field"></select></div>
 <div><label class="lbl">اسم ولي الأمر</label><input id="newStudentParent" class="field"></div>
 <div><label class="lbl">الرسوم الشهرية (ج.م)</label><input type="number" id="newStudentFees" class="field" value="500"></div>
 <button id="saveStudentBtn" class="btn bp w-full py-3 font-extrabold">حفظ</button></div>
@@ -366,6 +390,7 @@ function getRoleNameAr(role){
   return names[role]||role;
 }
 
+// ✅ أضيفي classes في makeDB
 function makeDB(){
 var cm=thisMonth();
 var students=[
@@ -397,7 +422,9 @@ invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{i
 salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],
 partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
 messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً',body:'النظام ممتاز 💛',date:new Date().toISOString()}],
-payments:payments,attendance:[],actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{}};
+payments:payments,attendance:[],actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{},
+classes:['الفنون والإبداع','الموسيقى','الرياضة','اللغات','البرمجة']
+};
 }
 
 var DB=makeDB();
@@ -474,7 +501,7 @@ $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="ba
 buildMenu();
 initAdmin();
 var hash=window.location.hash.replace('#','');
-if(hash&&['dashboard','finance','parents','students','accounts'].indexOf(hash)!==-1){
+if(hash&&['dashboard','finance','parents','students','accounts','settings'].indexOf(hash)!==-1){
   if(hash==='finance' && !hasPermission(u,'finance')){
     navigateTo('dashboard');
   }else if(hasPermission(u,hash)){
@@ -539,6 +566,10 @@ if(hasPermission(currentUser,'employees')){
 menuItems.push({id:'employees',icon:'fa-user-tie',label:'👔 الموظفين',href:'employees.html'});
 }
 }
+// ✅ أضيفي الإعدادات
+menuItems.push({section:'النظام'});
+menuItems.push({id:'settings',icon:'fa-cog',label:'⚙️ الإعدادات',nav:true});
+
 var html='';
 for(var i=0;i<menuItems.length;i++){
 var item=menuItems[i];
@@ -567,7 +598,7 @@ var tabs=document.querySelectorAll('.admin-tab');
 for(var i=0;i<tabs.length;i++)tabs[i].classList.add('hv');
 var target=$('tab-'+tab);
 if(target)target.classList.remove('hv');
-var titles={dashboard:'📊 لوحة المعلومات',finance:'💰 المالية',parents:'👨‍👩‍👧 أولياء الأمور',students:'👨‍🎓 الطلاب',accounts:'👥 الحسابات'};
+var titles={dashboard:'📊 لوحة المعلومات',finance:'💰 المالية',parents:'👨‍👩‍👧 أولياء الأمور',students:'👨‍🎓 الطلاب',accounts:'👥 الحسابات',settings:'⚙️ الإعدادات'};
 $('pageTitle').textContent=titles[tab]||'';
 currentTab=tab;
 if(window.innerWidth<1024)closeSidebar();
@@ -576,8 +607,98 @@ if(tab==='finance')renderFinance();
 if(tab==='parents'){renderPar();populateParStu()}
 if(tab==='students')renderStudents();
 if(tab==='accounts')renderEmp();
+if(tab==='settings')renderClasses(); // ✅ أضيفي هذا السطر
 window.scrollTo({top:0,behavior:'smooth'});
 }
+
+// ✅ دوال إدارة الفصول
+function renderClasses(){
+  if(!DB.classes) DB.classes = ['الفنون والإبداع','الموسيقى','الرياضة','اللغات','البرمجة'];
+  
+  var html = '';
+  if(DB.classes.length === 0){
+    html = '<p class="text-center text-gray-400 py-4">مفيش فصول</p>';
+  } else {
+    for(var i=0; i<DB.classes.length; i++){
+      var className = DB.classes[i];
+      var studentsCount = DB.students.filter(function(s){return s.class === className}).length;
+      html += '<div class="class-item">';
+      html += '<div class="flex items-center gap-3 flex-1 min-w-0">';
+      html += '<div class="w-10 h-10 rounded-full flex items-center justify-center text-lg" style="background:linear-gradient(135deg,var(--pri),var(--vio));color:#fff">🏫</div>';
+      html += '<div class="flex-1 min-w-0">';
+      html += '<div class="font-bold truncate">' + esc(className) + '</div>';
+      html += '<div class="text-xs text-gray-500">' + studentsCount + ' طالب</div>';
+      html += '</div>';
+      html += '</div>';
+      html += '<div class="flex gap-1">';
+      html += '<button onclick="editClass('+i+')" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-edit"></i></button>';
+      html += '<button onclick="deleteClass('+i+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';
+      html += '</div>';
+      html += '</div>';
+    }
+  }
+  $('classesList').innerHTML = html;
+}
+
+function addClass(){
+  var name = $('newClassName').value.trim();
+  if(!name) return showToast('⚠️ اكتبي اسم الفصل');
+  if(!DB.classes) DB.classes = [];
+  if(DB.classes.indexOf(name) !== -1) return showToast('⚠️ الفصل موجود بالفعل');
+  DB.classes.push(name);
+  saveDB();
+  $('newClassName').value = '';
+  renderClasses();
+  showToast('✅ اتضاف الفصل');
+}
+
+function editClass(index){
+  var oldName = DB.classes[index];
+  var newName = prompt('تعديل اسم الفصل:', oldName);
+  if(newName && newName.trim() && newName.trim() !== oldName){
+    newName = newName.trim();
+    DB.classes[index] = newName;
+    // تحديث الطلاب اللي في الفصل القديم
+    for(var i=0; i<DB.students.length; i++){
+      if(DB.students[i].class === oldName){
+        DB.students[i].class = newName;
+      }
+    }
+    saveDB();
+    renderClasses();
+    showToast('✅ اتعدل الفصل');
+  }
+}
+
+function deleteClass(index){
+  var name = DB.classes[index];
+  var studentsInClass = DB.students.filter(function(s){return s.class === name});
+  if(studentsInClass.length > 0){
+    return showToast('⚠️ فيه ' + studentsInClass.length + ' طالب في الفصل ده. انقليهم الأول.');
+  }
+  if(confirm('حذف فصل "' + name + '"؟')){
+    DB.classes.splice(index, 1);
+    saveDB();
+    renderClasses();
+    showToast('🗑️ اتحذف الفصل');
+  }
+}
+
+// ✅ ملء قائمة الفصول في modal إضافة طالب
+function populateClassSelect(){
+  var select = $('newStudentClass');
+  if(!select) return;
+  var classes = DB.classes || ['الفنون والإبداع','الموسيقى','الرياضة','اللغات','البرمجة'];
+  var html = '';
+  for(var i=0; i<classes.length; i++){
+    html += '<option>' + classes[i] + '</option>';
+  }
+  select.innerHTML = html;
+}
+
+// ✅ جعل الدوال متاحة globally
+window.editClass = editClass;
+window.deleteClass = deleteClass;
 
 function handleSmartSearch(val){
 var q=val.trim().toLowerCase();
@@ -915,12 +1036,32 @@ html+='<tr><td class="font-mono font-extrabold" style="color:var(--pri)">'+s.cod
 $('studentsTable').innerHTML=html;
 }
 
-function openStudentModal(){$('studentModalTitle').textContent='➕ إضافة طالب';$('editStudentId').value='';$('newStudentName').value='';$('newStudentAge').value='';$('newStudentParent').value='';$('newStudentFees').value=500;openModal('studentModal')}
+// ✅ عدّلي openStudentModal() عشان يملأ قائمة الفصول ديناميكياً
+function openStudentModal(){
+  $('studentModalTitle').textContent='➕ إضافة طالب';
+  $('editStudentId').value='';
+  $('newStudentName').value='';
+  $('newStudentAge').value='';
+  $('newStudentParent').value='';
+  $('newStudentFees').value=500;
+  populateClassSelect(); // ✅ ملء قائمة الفصول
+  openModal('studentModal');
+}
+
 function editStudent(id){
 var s=null;for(var j=0;j<DB.students.length;j++){if(DB.students[j].id===id){s=DB.students[j];break}}
 if(!s)return;
-$('studentModalTitle').textContent='✏️ تعديل';$('editStudentId').value=id;$('newStudentName').value=s.name;$('newStudentAge').value=s.age;$('newStudentClass').value=s.class;$('newStudentParent').value=s.parent;$('newStudentFees').value=s.fees;openModal('studentModal');
+$('studentModalTitle').textContent='✏️ تعديل';
+$('editStudentId').value=id;
+$('newStudentName').value=s.name;
+$('newStudentAge').value=s.age;
+populateClassSelect(); // ✅ ملء قائمة الفصول
+$('newStudentClass').value=s.class;
+$('newStudentParent').value=s.parent;
+$('newStudentFees').value=s.fees;
+openModal('studentModal');
 }
+
 function saveStudent(){
 var name=$('newStudentName').value.trim(),age=Number($('newStudentAge').value),parent=$('newStudentParent').value.trim(),cls=$('newStudentClass').value,fees=Number($('newStudentFees').value)||500,eid=$('editStudentId').value;
 if(!name||!age||!parent)return showToast('⚠️ كمّلي الحقول');
@@ -1005,7 +1146,6 @@ renderInbox('inboxAdmin');
 });
 }
 
-// ✅ FIX: Real-time Sync مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
@@ -1015,7 +1155,6 @@ function setupRealtimeSync() {
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
@@ -1037,6 +1176,7 @@ function setupRealtimeSync() {
       populateParStu();
       renderStudents();
       renderEmp();
+      if(currentTab === 'settings') renderClasses(); // ✅ تحديث الإعدادات لو مفتوحة
       
       console.log('✅ تم تحديث كل الأقسام من Firebase');
     } catch(e) {
@@ -1047,11 +1187,9 @@ function setupRealtimeSync() {
   });
 }
 
-// ✅ FIX: مزامنة يدوية - تمنع الـ double render
 function manualSync() {
   showToast('🔄 جاري المزامنة...');
   
-  // ✅ نوقف الـ Real-time Sync مؤقتاً
   isManualSyncing = true;
   
   loadDB().then(function() {
@@ -1062,10 +1200,10 @@ function manualSync() {
     populateParStu();
     renderStudents();
     renderEmp();
+    if(currentTab === 'settings') renderClasses();
     
     showToast('✅ تمت المزامنة');
     
-    // ✅ نشغل الـ Real-time Sync تاني بعد شوية
     setTimeout(function() {
       isManualSyncing = false;
       console.log('🔥 Real-time Sync مُعاد تشغيله');
@@ -1117,6 +1255,12 @@ $('saveEmpBtn').addEventListener('click',saveEmp);
 $('confirmYes').addEventListener('click',function(){closeModal('confirmModal');if(confirmCb){var f=confirmCb;confirmCb=null;f()}});
 $('confirmNo').addEventListener('click',function(){closeModal('confirmModal')});
 $('studentSearch').addEventListener('input',renderStudents);
+
+// ✅ listeners لإدارة الفصول
+$('addClassBtn').addEventListener('click', addClass);
+$('newClassName').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') addClass();
+});
 
 var closeBtns=document.querySelectorAll('.closeModal-btn');
 for(var i=0;i<closeBtns.length;i++){
