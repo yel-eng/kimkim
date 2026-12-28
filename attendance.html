@@ -194,7 +194,6 @@ function getRoleNameAr(role){
   return names[role]||role;
 }
 
-// ✅ FIX: makeDB() يحتوي على 5 طلاب (زي index.html)
 function makeDB(){
   return {
     users:[
@@ -229,41 +228,82 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB() يقرأ من localStorage ويحدث DB
+// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
   return new Promise(function(resolve){
-    var raw=Safe.get(DB_KEY);
-    if(raw){
-      try{
-        var p=JSON.parse(raw);
-        var d=makeDB();
-        Object.keys(p).forEach(function(k){
-          if(p[k]!==undefined) d[k]=p[k];
-        });
-        DB=d;
-        resolve(d);
-        return;
-      }catch(e){}
+    // ✅ 1. نحاول نقرأ من Firebase أولاً
+    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+      window.KIMKIM.loadFromFirestore().then(function(fbData){
+        if(fbData && fbData.students){
+          console.log('✅ تم تحميل البيانات من Firebase');
+          var d=makeDB();
+          Object.keys(fbData).forEach(function(k){
+            if(fbData[k]!==undefined) d[k]=fbData[k];
+          });
+          DB=d;
+          // نحفظ في localStorage كـ backup
+          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          resolve(d);
+          return;
+        }
+        // لو Firebase فاضي، نقرأ من localStorage
+        loadFromLocalStorage(resolve);
+      }).catch(function(e){
+        console.warn('⚠️ Firebase failed, using localStorage:', e);
+        loadFromLocalStorage(resolve);
+      });
+    }else{
+      loadFromLocalStorage(resolve);
     }
-    resolve(makeDB());
   });
 }
 
+function loadFromLocalStorage(resolve){
+  var raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      var p=JSON.parse(raw);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){
+        if(p[k]!==undefined) d[k]=p[k];
+      });
+      DB=d;
+      resolve(d);
+      return;
+    }catch(e){}
+  }
+  resolve(makeDB());
+}
+
+// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 function saveDB(){
-  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-  if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}
+  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(DB));
+  }catch(e){
+    console.warn('⚠️ localStorage failed:', e);
+  }
+  // ✅ 2. نحفظ في Firebase (مزامنة)
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    window.KIMKIM.saveToFirestore(DB).then(function(success){
+      if(success){
+        console.log('✅ تم المزامنة مع Firebase');
+      }else{
+        console.warn('⚠️ فشل المزامنة مع Firebase');
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase save error:', e);
+    });
+  }
 }
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-// ✅ FIX: doLogin() ينادي loadDB() أولاً
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-  
-  // ✅ تحميل البيانات من localStorage أولاً
   loadDB().then(function(){
     var u=null,i;
     for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
@@ -321,7 +361,6 @@ function buildMenu(){
   $('sidebarMenu').innerHTML=html;
 }
 
-// ===== TEACHERS =====
 function getTeacherAttendance(date){
   if(!DB.attendance)DB.attendance=[];
   var result={};
@@ -332,16 +371,12 @@ function getTeacherAttendance(date){
   return result;
 }
 
-// ✅ FIX: renderTeachers() يعرض كل الموظفين (مش الـ parents والـ students)
 function renderTeachers(){
   var date=$('attendanceDate').value||today();
   var att=getTeacherAttendance(date);
-  
-  // ✅ عرض كل الموظفين (مش الـ parents والـ students)
   var teachers=DB.users.filter(function(u){
     return u.type!=='parent' && u.role!=='parent';
   });
-  
   var present=0,absent=0,late=0;
   var html='';
   for(var i=0;i<teachers.length;i++){
@@ -360,7 +395,6 @@ function renderTeachers(){
   bindStatusButtons();
 }
 
-// ===== STUDENTS =====
 function populateClassFilter(){
   var classes={};
   for(var i=0;i<DB.students.length;i++){classes[DB.students[i].class]=true}
