@@ -112,7 +112,6 @@ tbody tr:hover{background:#faf8ff}
 <button id="openSidebarBtn" class="lg:hidden w-10 h-10 rounded-xl bp btn flex items-center justify-center"><i class="fas fa-bars"></i></button>
 <h1 class="font-extrabold truncate text-base md:text-lg" id="pageTitle">📊 لوحة المعلومات</h1>
 </div>
-<!-- ✅ زر المزامنة اليدوية -->
 <button id="syncBtn" class="btn px-3 py-2 rounded-xl text-xs font-bold" style="background:var(--em);color:#fff;box-shadow:none"><i class="fas fa-sync-alt ml-1"></i> مزامنة</button>
 <button id="logoutBtnHeader" class="btn text-white px-3 py-2 rounded-xl text-xs font-bold" style="background:linear-gradient(100deg,#dc2626,#db2777);box-shadow:none"><i class="fas fa-sign-out-alt"></i></button>
 </div>
@@ -405,12 +404,9 @@ var DB=makeDB();
 var currentUser=null;
 var confirmCb=null;
 var currentStudentView=null;
-
-// ✅ NEW: متغير لتتبع التاب الحالي
 var currentTab='dashboard';
-
-// ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
+var isManualSyncing=false;
 
 function loadDB(){
 return new Promise(function(resolve){
@@ -489,7 +485,6 @@ if(hash&&['dashboard','finance','parents','students','accounts'].indexOf(hash)!=
 }else{
 navigateTo('dashboard');
 }
-// ✅ تفعيل المزامنة الفورية
 setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -1010,7 +1005,7 @@ renderInbox('inboxAdmin');
 });
 }
 
-// ✅ NEW: Real-time Sync - يحدث كل الأقسام
+// ✅ FIX: Real-time Sync مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
@@ -1020,7 +1015,8 @@ function setupRealtimeSync() {
   }
   
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    if (isRemoteUpdate) return;
+    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
+    if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     
     try {
@@ -1034,7 +1030,6 @@ function setupRealtimeSync() {
       
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       
-      // ✅ تحديث كل الأقسام
       renderDashStats();
       renderInbox('inboxAdmin');
       renderFinance();
@@ -1052,9 +1047,13 @@ function setupRealtimeSync() {
   });
 }
 
-// ✅ NEW: مزامنة يدوية
+// ✅ FIX: مزامنة يدوية - تمنع الـ double render
 function manualSync() {
   showToast('🔄 جاري المزامنة...');
+  
+  // ✅ نوقف الـ Real-time Sync مؤقتاً
+  isManualSyncing = true;
+  
   loadDB().then(function() {
     renderDashStats();
     renderInbox('inboxAdmin');
@@ -1063,7 +1062,14 @@ function manualSync() {
     populateParStu();
     renderStudents();
     renderEmp();
+    
     showToast('✅ تمت المزامنة');
+    
+    // ✅ نشغل الـ Real-time Sync تاني بعد شوية
+    setTimeout(function() {
+      isManualSyncing = false;
+      console.log('🔥 Real-time Sync مُعاد تشغيله');
+    }, 3000);
   });
 }
 
