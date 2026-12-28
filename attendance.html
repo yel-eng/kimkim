@@ -118,7 +118,6 @@ tbody tr:hover{background:#faf8ff}
 
 <main class="flex-1 p-3 md:p-5 max-w-5xl mx-auto w-full space-y-4">
 
-<!-- Date & Tabs -->
 <div class="card p-4 fade">
 <div class="flex flex-wrap gap-3 items-end">
 <div class="flex-1 min-w-[200px]">
@@ -132,7 +131,6 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </div>
 
-<!-- TEACHERS TAB -->
 <div id="tab-teachers" class="tab-content space-y-4">
 <div class="card p-5 fade">
 <div class="flex items-center gap-3 mb-4">
@@ -147,7 +145,6 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </div>
 
-<!-- STUDENTS TAB -->
 <div id="tab-students" class="tab-content hv space-y-4">
 <div class="card p-5 fade">
 <div class="flex items-center gap-3 mb-4">
@@ -181,13 +178,8 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':
 function uid(){return Date.now()+Math.floor(Math.random()*1e5)}
 function today(){return new Date().toISOString().slice(0,10)}
 
-// ✅ NEW: متغير لتتبع التاب الحالي (للمزامنة)
 var currentTab='teachers';
-
-// ✅ NEW: متغير لمنع الـ infinite loop
 var isRemoteUpdate=false;
-
-// ✅ NEW: متغير لمنع الـ double render أثناء المزامنة اليدوية
 var isManualSyncing=false;
 
 function hasPermission(user,perm){
@@ -238,29 +230,36 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
+// ✅ FIX: loadDB يقرأ من localStorage أولاً (فوري) ثم Firebase في الخلفية
 function loadDB(){
   return new Promise(function(resolve){
+    // 1. نقرأ من localStorage أولاً (فوري)
+    var raw=Safe.get(DB_KEY);
+    if(raw){
+      try{
+        var p=JSON.parse(raw);
+        var d=makeDB();
+        Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+        DB=d;
+      }catch(e){}
+    }
+    
+    // 2. نحاول نحدّث من Firebase في الخلفية (مش هنستناه)
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
-          console.log('✅ تم تحميل البيانات من Firebase');
+          console.log('✅ تم تحديث البيانات من Firebase');
           var d=makeDB();
-          Object.keys(fbData).forEach(function(k){
-            if(fbData[k]!==undefined) d[k]=fbData[k];
-          });
+          Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
           DB=d;
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          resolve(d);
-          return;
         }
-        loadFromLocalStorage(resolve);
       }).catch(function(e){
-        console.warn('⚠️ Firebase failed, using localStorage:', e);
-        loadFromLocalStorage(resolve);
+        console.warn('⚠️ Firebase failed:', e);
       });
-    }else{
-      loadFromLocalStorage(resolve);
     }
+    
+    resolve(DB);
   });
 }
 
@@ -270,9 +269,7 @@ function loadFromLocalStorage(resolve){
     try{
       var p=JSON.parse(raw);
       var d=makeDB();
-      Object.keys(p).forEach(function(k){
-        if(p[k]!==undefined) d[k]=p[k];
-      });
+      Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
       DB=d;
       resolve(d);
       return;
@@ -282,40 +279,45 @@ function loadFromLocalStorage(resolve){
 }
 
 function saveDB(){
-  try{
-    localStorage.setItem(DB_KEY,JSON.stringify(DB));
-  }catch(e){
-    console.warn('⚠️ localStorage failed:', e);
-  }
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
-      if(success){
-        console.log('✅ تم المزامنة مع Firebase');
-      }else{
-        console.warn('⚠️ فشل المزامنة مع Firebase');
-      }
-    }).catch(function(e){
-      console.warn('⚠️ Firebase save error:', e);
-    });
+      if(success){console.log('✅ تم المزامنة مع Firebase');}
+      else{console.warn('⚠️ فشل المزامنة مع Firebase');}
+    }).catch(function(e){console.warn('⚠️ Firebase save error:', e);});
   }
 }
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
+// ✅ FIX: doLogin يقرأ من localStorage مباشرة (فوري)
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-  loadDB().then(function(){
-    var u=null,i;
-    for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
-    if(!u)return fail('❌ بيانات غير صحيحة');
-    if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');
-    currentUser=u;
-    Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-    enterSystem(u);
-  });
+  
+  // ✅ نقرأ من localStorage أولاً (فوري)
+  var rawDB=Safe.get(DB_KEY);
+  if(rawDB){
+    try{
+      var p=JSON.parse(rawDB);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+      DB=d;
+    }catch(e){}
+  }
+  
+  var u=null,i;
+  for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(!hasPermission(u,'attendance'))return fail('⛔ لا توجد صلاحية');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
+  
+  // ✅ Firebase يحمّل في الخلفية
+  loadDB();
 }
 
 function enterSystem(u){
@@ -331,7 +333,6 @@ function enterSystem(u){
   populateClassFilter();
   renderTeachers();
   renderStudents();
-  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
   setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -379,9 +380,7 @@ function getTeacherAttendance(date){
 function renderTeachers(){
   var date=$('attendanceDate').value||today();
   var att=getTeacherAttendance(date);
-  var teachers=DB.users.filter(function(u){
-    return u.type!=='parent' && u.role!=='parent';
-  });
+  var teachers=DB.users.filter(function(u){return u.type!=='parent' && u.role!=='parent'});
   var present=0,absent=0,late=0;
   var html='';
   for(var i=0;i<teachers.length;i++){
@@ -473,81 +472,74 @@ function saveAttendance(){saveDB();showToast('✅ تم حفظ الحضور وا�
 
 function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
 
-// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
-  
-  if (window._unsubscribeSync) {
-    try { window._unsubscribeSync(); } catch(e) {}
-  }
-  
+  if (window._unsubscribeSync) {try { window._unsubscribeSync(); } catch(e) {}}
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
-    
     try {
       console.log('🔄 تغيير جديد من Firebase!');
-      
-      Object.keys(newData).forEach(function(k) {
-        if (newData[k] !== undefined) {
-          DB[k] = newData[k];
-        }
-      });
-      
+      Object.keys(newData).forEach(function(k) {if (newData[k] !== undefined) {DB[k] = newData[k];}});
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
-      
-      if (currentTab === 'teachers') {
-        renderTeachers();
-      } else if (currentTab === 'students') {
-        renderStudents();
-      }
-      
+      if (currentTab === 'teachers') {renderTeachers();}
+      else if (currentTab === 'students') {renderStudents();}
       console.log('✅ تم تحديث الصفحة من Firebase');
-    } catch(e) {
-      console.error('❌ خطأ في المزامنة:', e);
-    } finally {
-      setTimeout(function() { isRemoteUpdate = false; }, 2000);
-    }
+    } catch(e) {console.error('❌ خطأ في المزامنة:', e);}
+    finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
   });
 }
 
-// ✅ NEW: مزامنة يدوية - تمنع الـ double render
 function manualSync() {
   showToast('🔄 جاري المزامنة...');
-  
   isManualSyncing = true;
-  
   loadDB().then(function() {
-    if (currentTab === 'teachers') {
-      renderTeachers();
-    } else if (currentTab === 'students') {
-      renderStudents();
-    }
-    
+    if (currentTab === 'teachers') {renderTeachers();}
+    else if (currentTab === 'students') {renderStudents();}
     showToast('✅ تمت المزامنة');
-    
-    setTimeout(function() {
-      isManualSyncing = false;
-      console.log('🔥 Real-time Sync مُعاد تشغيله');
-    }, 3000);
+    setTimeout(function() {isManualSyncing = false;console.log('🔥 Real-time Sync مُعاد تشغيله');}, 3000);
   });
 }
 
+// ✅ FIX: restoreSession - تقرأ من localStorage مباشرة (فوري)
 function restoreSession(){
-  loadDB().then(function(){
-    var raw=Safe.get(SES_KEY);
-    if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
-    try{
-      var s=JSON.parse(raw);
-      var u=null;
-      for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-      if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
-      if(u&&hasPermission(u,'attendance')){console.log('Restoring session for:', u.name);currentUser=u;enterSystem(u)}
-      else{console.log('No valid session');$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-    }catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-  });
+  var raw=Safe.get(SES_KEY);
+  if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
+  try{
+    var s=JSON.parse(raw);
+    
+    // ✅ نقرأ DB من localStorage مباشرة (فوري - من غير Firebase)
+    var rawDB=Safe.get(DB_KEY);
+    if(rawDB){
+      try{
+        var p=JSON.parse(rawDB);
+        var d=makeDB();
+        Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+        DB=d;
+      }catch(e){}
+    }
+    
+    var u=null;
+    for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+    if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
+    
+    if(u&&hasPermission(u,'attendance')){
+      console.log('✅ Session restored from localStorage:', u.name);
+      currentUser=u;
+      enterSystem(u);
+      // ✅ Firebase يحمّل في الخلفية (مش هنستناه)
+      loadDB();
+    }
+    else{
+      $('loginView').classList.remove('hv');
+      $('mainView').classList.add('hv');
+    }
+  }catch(e){
+    console.error('Session restore error:', e);
+    $('loginView').classList.remove('hv');
+    $('mainView').classList.add('hv');
+  }
 }
 
 $('loginBtn').addEventListener('click',doLogin);
