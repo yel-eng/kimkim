@@ -283,8 +283,77 @@ function forceUpdateUsers(){
   console.log('✅ Users updated:', DB.users.length);
 }
 
-function loadDB(){return new Promise(function(resolve){var raw=Safe.get(DB_KEY);if(raw){try{var p=JSON.parse(raw);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;forceUpdateUsers();resolve(d);return}catch(e){}}resolve(makeDB())})}
-function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}if(window.KIMKIM){try{window.KIMKIM.saveToFirestore(DB)}catch(e){}}}
+// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
+function loadDB(){
+  return new Promise(function(resolve){
+    // ✅ 1. نحاول نقرأ من Firebase أولاً
+    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+      window.KIMKIM.loadFromFirestore().then(function(fbData){
+        if(fbData && fbData.students){
+          console.log('✅ تم تحميل البيانات من Firebase');
+          var d=makeDB();
+          Object.keys(fbData).forEach(function(k){
+            if(fbData[k]!==undefined) d[k]=fbData[k];
+          });
+          DB=d;
+          // نحفظ في localStorage كـ backup
+          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          forceUpdateUsers();
+          resolve(d);
+          return;
+        }
+        // لو Firebase فاضي، نقرأ من localStorage
+        loadFromLocalStorage(resolve);
+      }).catch(function(e){
+        console.warn('⚠️ Firebase failed, using localStorage:', e);
+        loadFromLocalStorage(resolve);
+      });
+    }else{
+      loadFromLocalStorage(resolve);
+    }
+  });
+}
+
+function loadFromLocalStorage(resolve){
+  var raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      var p=JSON.parse(raw);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){
+        if(p[k]!==undefined) d[k]=p[k];
+      });
+      DB=d;
+      forceUpdateUsers();
+      resolve(d);
+      return;
+    }catch(e){}
+  }
+  resolve(makeDB());
+}
+
+// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
+function saveDB(){
+  // ✅ 1. نحفظ في localStorage فوراً (سرعة)
+  try{
+    localStorage.setItem(DB_KEY,JSON.stringify(DB));
+  }catch(e){
+    console.warn('⚠️ localStorage failed:', e);
+  }
+  
+  // ✅ 2. نحفظ في Firebase (مزامنة)
+  if(window.KIMKIM && window.KIMKIM.saveToFirestore){
+    window.KIMKIM.saveToFirestore(DB).then(function(success){
+      if(success){
+        console.log('✅ تم المزامنة مع Firebase');
+      }else{
+        console.warn('⚠️ فشل المزامنة مع Firebase');
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase save error:', e);
+    });
+  }
+}
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
