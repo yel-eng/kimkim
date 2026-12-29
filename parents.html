@@ -145,7 +145,6 @@ function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOSt
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
-// ✅ FIX: students فاضي - البيانات هتيجي من localStorage/Firebase
 function makeDB(){
   return{
     users:[
@@ -154,7 +153,7 @@ function makeDB(){
       {id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
       {id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
     ],
-    students:[],  // ✅ فاضي - الطلاب الحقيقيين هيجوا من localStorage/Firebase
+    students:[],
     monthlyAssessments:{},
     assessments:{},
     reports:[],
@@ -175,112 +174,23 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB يدمج البيانات بشكل صحيح
+// ✅ FIX: loadDB بسيط - يقرأ من localStorage مباشرة
 async function loadDB(){
-  const d=makeDB();
-  
-  // ✅ 1. نقرأ من localStorage أولاً (فوري)
   const raw=Safe.get(DB_KEY);
   if(raw){
     try{
       const p=JSON.parse(raw);
-      Object.keys(p).forEach(function(k){
-        if(k!=='users' && p[k]!==undefined){
-          // ✅ دمج خاص لـ monthlyAssessments (object)
-          if(k==='monthlyAssessments' && typeof p[k]==='object'){
-            Object.keys(p[k]).forEach(function(key){
-              d[k][key]=p[k][key];
-            });
-          }
-          // ✅ دمج خاص لـ dailyReports (array)
-          else if(k==='dailyReports' && Array.isArray(p[k])){
-            p[k].forEach(function(item){
-              if(!d[k].find(function(x){return x.id===item.id})){
-                d[k].push(item);
-              }
-            });
-          }
-          // ✅ دمج خاص لـ reports (array)
-          else if(k==='reports' && Array.isArray(p[k])){
-            p[k].forEach(function(item){
-              if(!d[k].find(function(x){return x.id===item.id})){
-                d[k].push(item);
-              }
-            });
-          }
-          // ✅ دمج خاص لـ students (array) - الأهم!
-          else if(k==='students' && Array.isArray(p[k])){
-            d[k]=p[k];  // ✅ نستبدل بالطلاب الحقيقيين
-          }
-          else{
-            d[k]=p[k];
-          }
-        }
-      });
-      
-      // ✅ دمج المستخدمين
-      if(p.users && Array.isArray(p.users)){
-        p.users.forEach(function(u){
-          const exists=d.users.find(function(x){return x.loginId===u.loginId});
-          if(!exists) d.users.push(u);
-          else Object.keys(u).forEach(function(key){exists[key]=u[key]});
-        });
-      }
-      
-      DB=d;
-      console.log('✅ تم تحميل البيانات من localStorage');
-      console.log('📊 عدد الطلاب:', DB.students.length);
-      console.log('📊 monthlyAssessments:', Object.keys(DB.monthlyAssessments).length, 'تقييم');
-      console.log('📊 dailyReports:', DB.dailyReports.length, 'تقرير');
-      console.log('📊 reports:', DB.reports.length, 'تقرير');
+      DB=p;
+      console.log('✅ البيانات:', DB);
+      console.log('📊 الطلاب:', DB.students ? DB.students.length : 0);
+      console.log('📊 التقييمات:', DB.monthlyAssessments ? Object.keys(DB.monthlyAssessments) : 'لا يوجد');
+      return DB;
     }catch(e){
-      console.warn('⚠️ localStorage parse error:', e);
+      console.error('❌ خطأ:', e);
     }
   }
-  
-  // ✅ 2. نحدّث من Firebase في الخلفية
-  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-    window.KIMKIM.loadFromFirestore().then(function(fbData){
-      if(fbData && fbData.students){
-        console.log('✅ تم تحديث البيانات من Firebase');
-        Object.keys(fbData).forEach(function(k){
-          if(k!=='users' && fbData[k]!==undefined){
-            if(k==='monthlyAssessments' && typeof fbData[k]==='object'){
-              Object.keys(fbData[k]).forEach(function(key){
-                if(!DB[k][key]) DB[k][key]=fbData[k][key];
-              });
-            }
-            else if(k==='dailyReports' && Array.isArray(fbData[k])){
-              fbData[k].forEach(function(item){
-                if(!DB[k].find(function(x){return x.id===item.id})){
-                  DB[k].push(item);
-                }
-              });
-            }
-            else if(k==='reports' && Array.isArray(fbData[k])){
-              fbData[k].forEach(function(item){
-                if(!DB[k].find(function(x){return x.id===item.id})){
-                  DB[k].push(item);
-                }
-              });
-            }
-            else if(k==='students' && Array.isArray(fbData[k])){
-              DB[k]=fbData[k];  // ✅ نستبدل بالطلاب الحقيقيين من Firebase
-            }
-            else{
-              DB[k]=fbData[k];
-            }
-          }
-        });
-        try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
-        if(currentUser) initParent();
-      }
-    }).catch(function(e){
-      console.warn('⚠️ Firebase failed:', e);
-    });
-  }
-  
-  return d;
+  DB=makeDB();
+  return DB;
 }
 
 async function saveDB(){
@@ -391,13 +301,10 @@ function renderParentReports(){
   if(!currentUser)return;
   var reportsFromDB = DB.reports || [];
   var reportsFromDaily = DB.dailyReports || [];
-  
   var l = reportsFromDB.filter(function(r){return r.studentCode===currentUser.studentCode});
   var l2 = reportsFromDaily.filter(function(r){return r.studentCode===currentUser.studentCode});
-  
   var allReports = l.concat(l2);
   allReports.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
-  
   var byDate={};
   for(var i=0;i<allReports.length;i++){
     var r=allReports[i];
@@ -405,15 +312,12 @@ function renderParentReports(){
     if(!byDate[dateKey])byDate[dateKey]=[];
     byDate[dateKey].push(r);
   }
-  
   var dates=Object.keys(byDate).sort(function(a,b){return b.localeCompare(a)});
   var el=$('parentReportsList');
-  
   if(dates.length===0){
     el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';
     return;
   }
-  
   var html='';
   for(var i=0;i<dates.length;i++){
     var date=dates[i];
@@ -439,7 +343,6 @@ function renderParentReports(){
       html+='<div><div class="font-extrabold">'+esc(r.studentName||'—')+'</div>';
       if(r.rating)html+='<div class="text-xs text-gray-500">⭐ '+r.rating+'/5</div>';
       html+='</div></div>';
-      
       if(r.data){
         if(r.data.hygiene){
           var hygieneItems=[];
@@ -477,7 +380,6 @@ function renderParentReports(){
         if(r.education&&r.education.learned){html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">'+esc(r.education.learned)+'</div></div>'}
         if(r.skills&&r.skills.new){html+='<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">'+esc(r.skills.new)+'</div></div>'}
       }
-      
       if(r.teacherNotes){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherNotes)+'</div></div>'}
       else if(r.teacherMessage){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherMessage)+'</div></div>'}
       html+='</div>';
@@ -485,7 +387,6 @@ function renderParentReports(){
     html+='</div></div>';
   }
   el.innerHTML=html;
-
   var heads=el.querySelectorAll('[data-acc-head="1"]');
   for(var i=0;i<heads.length;i++){
     heads[i].addEventListener('click',function(){
@@ -514,31 +415,71 @@ function renderParentAssessments(){
     el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش تقييم شهري</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';
     return;
   }
+  
   var html='';
   for(var i=0;i<keys.length;i++){
     var key=keys[i];
     var parts=key.split('_');
     var month=parts[1];
     var a=DB.monthlyAssessments[key];
+    
     html+='<div class="assess-card fade">';
     html+='<div class="flex items-center justify-between mb-3">';
     html+='<div><div class="font-extrabold text-lg" style="color:var(--pri)">📅 تقييم شهر '+month+'</div>';
     html+='<div class="text-xs text-gray-500">الأخصائي: '+esc(a.specialist||'د.منى المصري')+'</div></div>';
     if(a.updatedAt){html+='<div class="text-[10px] text-gray-400">'+a.updatedAt.slice(0,10)+'</div>'}
     html+='</div>';
-    if(a.final){
+    
+    var hasFinalData = a.final && (
+      (a.final.mastered && a.final.mastered.trim() !== '') ||
+      (a.final.assisted && a.final.assisted.trim() !== '') ||
+      (a.final.foundation && a.final.foundation.trim() !== '') ||
+      (a.final.notyet && a.final.notyet.trim() !== '') ||
+      (a.final.needtrain && a.final.needtrain.trim() !== '') ||
+      (a.final.acquired && a.final.acquired.trim() !== '') ||
+      (a.final.stilltrain && a.final.stilltrain.trim() !== '') ||
+      (a.final.recommend && a.final.recommend.trim() !== '') ||
+      (a.final.improve && a.final.improve.trim() !== '') ||
+      a.final.redate
+    );
+    
+    if(hasFinalData){
       html+='<div class="space-y-2 text-xs">';
-      if(a.final.mastered)html+='<div class="rounded-lg p-2" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> '+esc(a.final.mastered)+'</div>';
-      if(a.final.assisted)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> '+esc(a.final.assisted)+'</div>';
-      if(a.final.foundation)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> '+esc(a.final.foundation)+'</div>';
-      if(a.final.notyet)html+='<div class="rounded-lg p-2" style="background:#f3e8ff"><b style="color:var(--vio)">🔍 لم تظهر:</b> '+esc(a.final.notyet)+'</div>';
-      if(a.final.needtrain)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> '+esc(a.final.needtrain)+'</div>';
-      if(a.final.acquired)html+='<div class="rounded-lg p-2" style="background:#ecfdf5"><b style="color:var(--em)">📚 المكتسبة:</b> '+esc(a.final.acquired)+'</div>';
-      if(a.final.stilltrain)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">🔄 لسه محتاجة تدريب:</b> '+esc(a.final.stilltrain)+'</div>';
-      if(a.final.recommend)html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
-      if(a.final.redate)html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+a.final.redate+'</div>';
+      if(a.final.mastered && a.final.mastered.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> '+esc(a.final.mastered)+'</div>';
+      }
+      if(a.final.assisted && a.final.assisted.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> '+esc(a.final.assisted)+'</div>';
+      }
+      if(a.final.foundation && a.final.foundation.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> '+esc(a.final.foundation)+'</div>';
+      }
+      if(a.final.notyet && a.final.notyet.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#f3e8ff"><b style="color:var(--vio)">🔍 لم تظهر:</b> '+esc(a.final.notyet)+'</div>';
+      }
+      if(a.final.needtrain && a.final.needtrain.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> '+esc(a.final.needtrain)+'</div>';
+      }
+      if(a.final.acquired && a.final.acquired.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#ecfdf5"><b style="color:var(--em)">📚 المكتسبة:</b> '+esc(a.final.acquired)+'</div>';
+      }
+      if(a.final.stilltrain && a.final.stilltrain.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">🔄 لسه محتاجة تدريب:</b> '+esc(a.final.stilltrain)+'</div>';
+      }
+      if(a.final.recommend && a.final.recommend.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
+      }
+      if(a.final.improve && a.final.improve.trim() !== ''){
+        html+='<div class="rounded-lg p-2" style="background:#f0fdf4"><b style="color:var(--em)">📈 مدى التحسن:</b> '+esc(a.final.improve)+'</div>';
+      }
+      if(a.final.redate){
+        html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+a.final.redate+'</div>';
+      }
       html+='</div>';
-    }else{html+='<p class="text-sm text-gray-400">لا يوجد ملخص نهائي بعد</p>'}
+    }else{
+      html+='<p class="text-sm text-gray-400 text-center py-4">⏳ التقييم الشهري قيد الإعداد - هتظهر التفاصيل هنا أول ما الأخصائي يملأها</p>';
+    }
+    
     html+='</div>';
   }
   el.innerHTML=html;
