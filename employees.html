@@ -37,10 +37,15 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <p class="text-gray-500 text-sm mt-2">إضافة وتعديل حسابات الموظفين</p>
 </div>
 <div class="space-y-3">
-<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="field" placeholder="admin1@kimkim.com"></div>
+<div><label class="lbl">البريد الإلكتروني</label><input id="loginId" class="field" placeholder="admin1@kimkim.com أو em"></div>
 <div><label class="lbl">كلمة المرور</label><input type="password" id="loginPassword" class="field" placeholder="••••••••"></div>
 <div id="loginError" class="hidden-view bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm font-bold"></div>
 <button onclick="doLogin()" class="btn btn-primary w-full p-4 rounded-xl font-extrabold">دخول</button>
+</div>
+<div class="mt-4 rounded-2xl p-3 text-xs space-y-1.5" style="background:linear-gradient(120deg,#eef2ff,#fdf2f8);border:2px solid #dfe3ff">
+<div class="font-extrabold text-sm" style="color:var(--primary)">🔑 بيانات تجريبية</div>
+<div class="bg-white p-2 rounded-lg">👑 <span class="font-mono">admin1@kimkim.com / 102030</span></div>
+<div class="bg-white p-2 rounded-lg">👨‍💼 <span class="font-mono">em / 111213</span></div>
 </div>
 </div>
 </div>
@@ -111,31 +116,63 @@ students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون �
 reports:[],assessments:{},monthlyAssessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{},reportTemplate:[]}
 }
 
-// ✅ FIX: نقرأ من localStorage أولاً (آخر البيانات) ثم Firebase
+// ✅ FIX: دمج المستخدمين بحكمة - الحسابات الأساسية دايماً موجودة
 async function loadDB(){
-  // 1. نقرأ من localStorage أولاً (فيه آخر التعديلات)
+  // 1. نبدأ بالبيانات الافتراضية ( فيها admin و em و entry1 و entry2 )
+  const d=makeDB();
+  
+  // 2. نقرأ من localStorage وندمج
   const raw=Safe.get(DB_KEY);
   if(raw){
     try{
       const p=JSON.parse(raw);
-      if(p.students && p.users){
-        const d=makeDB();
-        Object.keys(p).forEach(k=>{if(p[k]!==undefined)d[k]=p[k]});
-        DB=d;
-        console.log('✅ تم تحميل البيانات من localStorage');
-        return d;
+      // ✅ ندمج كل الحقول ماعدا users
+      Object.keys(p).forEach(k=>{
+        if(k!=='users' && p[k]!==undefined) d[k]=p[k];
+      });
+      // ✅ ندمج المستخدمين بحكمة
+      if(p.users && Array.isArray(p.users)){
+        p.users.forEach(function(u){
+          // لو المستخدم مش موجود في الافتراضي، نضيفه
+          const exists=d.users.find(function(x){return x.loginId===u.loginId});
+          if(!exists){
+            d.users.push(u);
+          }else{
+            // لو موجود، نحدث بياناته
+            Object.keys(u).forEach(function(key){
+              exists[key]=u[key];
+            });
+          }
+        });
       }
-    }catch(e){}
+      DB=d;
+      console.log('✅ تم تحميل البيانات من localStorage');
+      return d;
+    }catch(e){
+      console.warn('⚠️ localStorage parse error:', e);
+    }
   }
   
-  // 2. لو localStorage فاضي، نقرأ من Firebase
+  // 3. لو localStorage فاضي، نقرأ من Firebase
   if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
     try{
       const fbData=await window.KIMKIM.loadFromFirestore();
       if(fbData && fbData.students){
         console.log('✅ تم تحميل البيانات من Firebase');
-        const d=makeDB();
-        Object.keys(fbData).forEach(k=>{if(fbData[k]!==undefined)d[k]=fbData[k]});
+        Object.keys(fbData).forEach(k=>{
+          if(k!=='users' && fbData[k]!==undefined) d[k]=fbData[k];
+        });
+        if(fbData.users && Array.isArray(fbData.users)){
+          fbData.users.forEach(function(u){
+            const exists=d.users.find(function(x){return x.loginId===u.loginId});
+            if(!exists) d.users.push(u);
+            else{
+              Object.keys(u).forEach(function(key){
+                exists[key]=u[key];
+              });
+            }
+          });
+        }
         DB=d;
         try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
         return d;
@@ -145,7 +182,8 @@ async function loadDB(){
     }
   }
   
-  return makeDB();
+  DB=d;
+  return d;
 }
 
 async function saveDB(){
