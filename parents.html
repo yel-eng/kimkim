@@ -174,7 +174,6 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB بسيط - يقرأ من localStorage مباشرة
 async function loadDB(){
   const raw=Safe.get(DB_KEY);
   if(raw){
@@ -219,9 +218,6 @@ if(!id||!pw)return fail('⚠️ كمّلي البيانات');
 
 DB=await loadDB();
 
-console.log('🔍 محاولة تسجيل دخول برقم:', id);
-console.log('📊 الطلاب المتاحين:', DB.students.map(function(s){return s.code+' - '+s.name}));
-
 var u=null,i;
 for(i=0;i<DB.students.length;i++){
   if(DB.students[i].code===id&&pw==='123456'){
@@ -235,7 +231,7 @@ if(!u){
   }
 }
 if(!u)return fail('❌ بيانات غير صحيحة أو الطالب مش موجود');
-if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
+if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط.');
 currentUser=u;
 Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
 enterSystem(u);
@@ -253,8 +249,6 @@ $('childName').textContent=s.name;
 $('childCode').textContent=s.code;
 $('childClass').textContent=s.class;
 $('childAvatar').textContent=s.name.charAt(0);
-}else{
-  console.warn('⚠️ الطالب مش موجود في DB:', u.studentCode);
 }
 initParent();
 setTimeout(setupRealtimeSync, 1000);
@@ -398,6 +392,7 @@ function renderParentReports(){
   if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibling;if(b)b.classList.add('open')}
 }
 
+// ✅ FIX: يعرض أي بيانات موجودة (بيانات أساسية + إجابات + تقييم نهائي)
 function renderParentAssessments(){
   if(!currentUser)return;
   var code=currentUser.studentCode;
@@ -408,7 +403,6 @@ function renderParentAssessments(){
   var keys=Object.keys(DB.monthlyAssessments).filter(function(k){return k.indexOf(code+'_')===0});
   
   console.log('🔍 بحث عن تقييمات للطالب:', code);
-  console.log('📊 كل المفاتيح في monthlyAssessments:', Object.keys(DB.monthlyAssessments));
   console.log('📊 المفاتيح المطابقة:', keys);
   
   if(keys.length===0){
@@ -430,6 +424,51 @@ function renderParentAssessments(){
     if(a.updatedAt){html+='<div class="text-[10px] text-gray-400">'+a.updatedAt.slice(0,10)+'</div>'}
     html+='</div>';
     
+    // ✅ 1. البيانات الأساسية (لو موجودة)
+    var hasBasic = (a.age && a.age.trim()) || (a.gender && a.gender.trim()) || 
+                   (a.evalDate && a.evalDate.trim()) || (a.reason && a.reason.trim()) || 
+                   (a.diagnosis && a.diagnosis.trim()) || (a.level && a.level.trim());
+    
+    if(hasBasic){
+      html+='<div class="grid grid-cols-2 gap-2 text-xs mb-3">';
+      if(a.age && a.age.trim()){
+        html+='<div class="rounded-lg p-2" style="background:#fef3c7"><div class="text-gray-500 text-[10px]">العمر</div><b>'+esc(a.age)+'</b></div>';
+      }
+      if(a.gender && a.gender.trim()){
+        html+='<div class="rounded-lg p-2" style="background:#e0f2fe"><div class="text-gray-500 text-[10px]">النوع</div><b>'+esc(a.gender)+'</b></div>';
+      }
+      if(a.evalDate && a.evalDate.trim()){
+        html+='<div class="rounded-lg p-2" style="background:#dcfce7"><div class="text-gray-500 text-[10px]">تاريخ التقييم</div><b>'+esc(a.evalDate)+'</b></div>';
+      }
+      if(a.reason && a.reason.trim()){
+        html+='<div class="rounded-lg p-2 col-span-2" style="background:#fce7f3"><div class="text-gray-500 text-[10px]">سبب الإحالة</div><b>'+esc(a.reason)+'</b></div>';
+      }
+      if(a.diagnosis && a.diagnosis.trim()){
+        html+='<div class="rounded-lg p-2 col-span-2" style="background:#f3e8ff"><div class="text-gray-500 text-[10px]">التشخيص السابق</div><b>'+esc(a.diagnosis)+'</b></div>';
+      }
+      if(a.level && a.level.trim()){
+        html+='<div class="rounded-lg p-2 col-span-2" style="background:#ecfdf5"><div class="text-gray-500 text-[10px]">مستوى الأداء الحالي</div><b>'+esc(a.level)+'</b></div>';
+      }
+      html+='</div>';
+    }
+    
+    // ✅ 2. عدد الأسئلة المُجابة
+    var totalAnswers = 0;
+    if(a.responses){
+      totalAnswers = Object.keys(a.responses).filter(function(k){
+        return a.responses[k] && a.responses[k].answer;
+      }).length;
+    }
+    
+    if(totalAnswers > 0){
+      html+='<div class="rounded-lg p-3 mb-3" style="background:#f0f9ff;border:1px solid #bae6fd">';
+      html+='<div class="text-xs font-bold" style="color:var(--sky)">📊 الأسئلة المُجابة</div>';
+      html+='<div class="text-lg font-extrabold">'+totalAnswers+' من 126 سؤال</div>';
+      html+='<div class="progress-bar mt-2"><div class="progress-fill" style="width:'+Math.round(totalAnswers/126*100)+'%;background:linear-gradient(90deg,var(--pri),var(--mag))"></div></div>';
+      html+='</div>';
+    }
+    
+    // ✅ 3. التقييم النهائي (لو فيه أي بيانات)
     var hasFinalData = a.final && (
       (a.final.mastered && a.final.mastered.trim() !== '') ||
       (a.final.assisted && a.final.assisted.trim() !== '') ||
@@ -445,39 +484,41 @@ function renderParentAssessments(){
     
     if(hasFinalData){
       html+='<div class="space-y-2 text-xs">';
-      if(a.final.mastered && a.final.mastered.trim() !== ''){
+      if(a.final.mastered && a.final.mastered.trim()){
         html+='<div class="rounded-lg p-2" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> '+esc(a.final.mastered)+'</div>';
       }
-      if(a.final.assisted && a.final.assisted.trim() !== ''){
+      if(a.final.assisted && a.final.assisted.trim()){
         html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> '+esc(a.final.assisted)+'</div>';
       }
-      if(a.final.foundation && a.final.foundation.trim() !== ''){
+      if(a.final.foundation && a.final.foundation.trim()){
         html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> '+esc(a.final.foundation)+'</div>';
       }
-      if(a.final.notyet && a.final.notyet.trim() !== ''){
+      if(a.final.notyet && a.final.notyet.trim()){
         html+='<div class="rounded-lg p-2" style="background:#f3e8ff"><b style="color:var(--vio)">🔍 لم تظهر:</b> '+esc(a.final.notyet)+'</div>';
       }
-      if(a.final.needtrain && a.final.needtrain.trim() !== ''){
+      if(a.final.needtrain && a.final.needtrain.trim()){
         html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> '+esc(a.final.needtrain)+'</div>';
       }
-      if(a.final.acquired && a.final.acquired.trim() !== ''){
+      if(a.final.acquired && a.final.acquired.trim()){
         html+='<div class="rounded-lg p-2" style="background:#ecfdf5"><b style="color:var(--em)">📚 المكتسبة:</b> '+esc(a.final.acquired)+'</div>';
       }
-      if(a.final.stilltrain && a.final.stilltrain.trim() !== ''){
+      if(a.final.stilltrain && a.final.stilltrain.trim()){
         html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">🔄 لسه محتاجة تدريب:</b> '+esc(a.final.stilltrain)+'</div>';
       }
-      if(a.final.recommend && a.final.recommend.trim() !== ''){
+      if(a.final.recommend && a.final.recommend.trim()){
         html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
       }
-      if(a.final.improve && a.final.improve.trim() !== ''){
+      if(a.final.improve && a.final.improve.trim()){
         html+='<div class="rounded-lg p-2" style="background:#f0fdf4"><b style="color:var(--em)">📈 مدى التحسن:</b> '+esc(a.final.improve)+'</div>';
       }
       if(a.final.redate){
         html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+a.final.redate+'</div>';
       }
       html+='</div>';
+    }else if(hasBasic || totalAnswers > 0){
+      html+='<p class="text-sm text-gray-400 text-center py-2">⏳ التقييم النهائي قيد الإعداد</p>';
     }else{
-      html+='<p class="text-sm text-gray-400 text-center py-4">⏳ التقييم الشهري قيد الإعداد - هتظهر التفاصيل هنا أول ما الأخصائي يملأها</p>';
+      html+='<p class="text-sm text-gray-400 text-center py-4">⏳ التقييم قيد الإعداد</p>';
     }
     
     html+='</div>';
