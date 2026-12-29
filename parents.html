@@ -182,18 +182,46 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: نقرأ من localStorage أولاً (فوري) ثم Firebase يحدّث في الخلفية
+// ✅ FIX: loadDB يدمج البيانات بشكل صحيح (خاصة monthlyAssessments)
 async function loadDB(){
   const d=makeDB();
   
-  // ✅ 1. نقرأ من localStorage أولاً (فوري - فيه أحدث البيانات)
+  // ✅ 1. نقرأ من localStorage أولاً (فوري)
   const raw=Safe.get(DB_KEY);
   if(raw){
     try{
       const p=JSON.parse(raw);
       Object.keys(p).forEach(function(k){
-        if(k!=='users' && p[k]!==undefined) d[k]=p[k];
+        if(k!=='users' && p[k]!==undefined){
+          // ✅ دمج خاص لـ monthlyAssessments (object)
+          if(k==='monthlyAssessments' && typeof p[k]==='object'){
+            Object.keys(p[k]).forEach(function(key){
+              d[k][key]=p[k][key];
+            });
+          }
+          // ✅ دمج خاص لـ dailyReports (array)
+          else if(k==='dailyReports' && Array.isArray(p[k])){
+            p[k].forEach(function(item){
+              if(!d[k].find(function(x){return x.id===item.id})){
+                d[k].push(item);
+              }
+            });
+          }
+          // ✅ دمج خاص لـ reports (array)
+          else if(k==='reports' && Array.isArray(p[k])){
+            p[k].forEach(function(item){
+              if(!d[k].find(function(x){return x.id===item.id})){
+                d[k].push(item);
+              }
+            });
+          }
+          else{
+            d[k]=p[k];
+          }
+        }
       });
+      
+      // ✅ دمج المستخدمين
       if(p.users && Array.isArray(p.users)){
         p.users.forEach(function(u){
           const exists=d.users.find(function(x){return x.loginId===u.loginId});
@@ -201,31 +229,49 @@ async function loadDB(){
           else Object.keys(u).forEach(function(key){exists[key]=u[key]});
         });
       }
+      
       DB=d;
       console.log('✅ تم تحميل البيانات من localStorage');
+      console.log('📊 monthlyAssessments:', Object.keys(DB.monthlyAssessments).length, 'تقييم');
+      console.log('📊 dailyReports:', DB.dailyReports.length, 'تقرير');
+      console.log('📊 reports:', DB.reports.length, 'تقرير');
     }catch(e){
       console.warn('⚠️ localStorage parse error:', e);
     }
   }
   
-  // ✅ 2. نحدّث من Firebase في الخلفية (مش هنستناه)
+  // ✅ 2. نحدّث من Firebase في الخلفية
   if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
     window.KIMKIM.loadFromFirestore().then(function(fbData){
       if(fbData && fbData.students){
         console.log('✅ تم تحديث البيانات من Firebase');
         Object.keys(fbData).forEach(function(k){
-          if(k!=='users' && fbData[k]!==undefined) d[k]=fbData[k];
+          if(k!=='users' && fbData[k]!==undefined){
+            if(k==='monthlyAssessments' && typeof fbData[k]==='object'){
+              Object.keys(fbData[k]).forEach(function(key){
+                if(!DB[k][key]) DB[k][key]=fbData[k][key];
+              });
+            }
+            else if(k==='dailyReports' && Array.isArray(fbData[k])){
+              fbData[k].forEach(function(item){
+                if(!DB[k].find(function(x){return x.id===item.id})){
+                  DB[k].push(item);
+                }
+              });
+            }
+            else if(k==='reports' && Array.isArray(fbData[k])){
+              fbData[k].forEach(function(item){
+                if(!DB[k].find(function(x){return x.id===item.id})){
+                  DB[k].push(item);
+                }
+              });
+            }
+            else{
+              DB[k]=fbData[k];
+            }
+          }
         });
-        if(fbData.users && Array.isArray(fbData.users)){
-          fbData.users.forEach(function(u){
-            const exists=d.users.find(function(x){return x.loginId===u.loginId});
-            if(!exists) d.users.push(u);
-            else Object.keys(u).forEach(function(key){exists[key]=u[key]});
-          });
-        }
-        DB=d;
-        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-        // ✅ نحدّث الواجهة لو المستخدم مسجل دخول
+        try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
         if(currentUser) initParent();
       }
     }).catch(function(e){
@@ -334,7 +380,6 @@ for(var i=0;i<recs.length;i++){if(recs[i].status!=='absent')p++}
 $('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—';
 }
 
-// ✅ FIX: نقرأ من DB.reports و DB.dailyReports معاً
 function renderParentReports(){
   var reportsFromDB = DB.reports || [];
   var reportsFromDaily = DB.dailyReports || [];
@@ -444,7 +489,6 @@ function renderParentReports(){
   if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibling;if(b)b.classList.add('open')}
 }
 
-// ✅ FIX: نتأكد إن monthlyAssessments موجود
 function renderParentAssessments(){
   var code=currentUser.studentCode;
   var el=$('parentAssessmentsList');
@@ -452,6 +496,10 @@ function renderParentAssessments(){
   if(!DB.monthlyAssessments)DB.monthlyAssessments={};
   
   var keys=Object.keys(DB.monthlyAssessments).filter(function(k){return k.indexOf(code+'_')===0});
+  
+  console.log('🔍 بحث عن تقييمات للطالب:', code);
+  console.log('📊 كل المفاتيح في monthlyAssessments:', Object.keys(DB.monthlyAssessments));
+  console.log('📊 المفاتيح المطابقة:', keys);
   
   if(keys.length===0){
     el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش تقييم شهري</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';
