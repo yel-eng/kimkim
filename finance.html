@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KIM KIM — المالية</title>
+<title>KIM KIM — المالية الشاملة</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-700-normal.css">
@@ -42,16 +42,23 @@ tbody td{padding:.6rem;font-size:.83rem;border-top:1px solid #f0eefc}
 tbody tr:hover{background:#faf8ff}
 .chip{display:inline-flex;padding:.2rem .6rem;border-radius:99px;font-size:.7rem;font-weight:800}
 .modal{position:fixed;inset:0;z-index:80;background:rgba(30,20,70,.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
-.mc{background:#fff;border-radius:1.3rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
+.mc{background:#fff;border-radius:1.3rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border-top:5px solid var(--vio);padding:1.2rem}
 .stat-ico{width:46px;height:46px;border-radius:.9rem;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
 .gradient-login{background:linear-gradient(130deg,#312e81 0%,#6d28d9 40%,#be185d 80%,#b45309 115%)}
 .login-orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5;animation:float 9s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:.8rem 1.2rem;border-radius:1rem;z-index:99;font-weight:700;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s;max-width:92vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
-.tab-btn{border:2px solid var(--line);background:#fff;color:var(--soft);font-weight:800;font-size:.8rem;padding:.55rem 1.05rem;border-radius:.9rem;cursor:pointer;transition:.2s;font-family:inherit}
+.tab-btn{border:2px solid var(--line);background:#fff;color:var(--soft);font-weight:800;font-size:.78rem;padding:.5rem .9rem;border-radius:.9rem;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap}
 .tab-btn.active{background:linear-gradient(100deg,var(--pri),var(--vio));border-color:transparent;color:#fff}
-@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}}
+.tab-btn:hover:not(.active){background:#f6f4ff}
+.chart-container{position:relative;height:300px;background:#fff;border-radius:1rem;padding:1rem;border:1px solid var(--line)}
+.alert-item{padding:.8rem 1rem;border-radius:.8rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.8rem;border-right:4px solid}
+.alert-danger{background:#fee2e2;border-color:var(--red);color:#991b1b}
+.alert-warning{background:#fef3c7;border-color:var(--amb);color:#92400e}
+.alert-info{background:#e0f2fe;border-color:var(--sky);color:#075985}
+.alert-success{background:#dcfce7;border-color:var(--em);color:#166534}
+@media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.tab-btn{font-size:.7rem;padding:.4rem .7rem}}
 </style>
 </head>
 <body>
@@ -115,39 +122,172 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </header>
 
-<main class="flex-1 p-4 md:p-6 w-full max-w-[1300px] mx-auto">
+<main class="flex-1 p-4 md:p-6 w-full max-w-[1400px] mx-auto">
+
+<!-- Header Controls -->
 <div class="flex justify-between items-center flex-wrap gap-3 mb-4">
 <h2 class="text-xl md:text-2xl font-extrabold">💰 الإدارة المالية الشاملة</h2>
-<div class="flex items-center gap-2"><label class="lbl !mb-0">السنة:</label><select id="financeYear" class="field !w-auto font-extrabold" style="color:var(--pri)"></select></div>
+<div class="flex items-center gap-2">
+<label class="lbl !mb-0">السنة:</label>
+<select id="financeYear" class="field !w-auto font-extrabold" style="color:var(--pri)"></select>
+<label class="lbl !mb-0 mr-2">الشهر:</label>
+<select id="financeMonth" class="field !w-auto font-extrabold" style="color:var(--pri)">
+<option value="">كل الشهور</option>
+<option value="01">يناير</option><option value="02">فبراير</option><option value="03">مارس</option>
+<option value="04">أبريل</option><option value="05">مايو</option><option value="06">يونيو</option>
+<option value="07">يوليو</option><option value="08">أغسطس</option><option value="09">سبتمبر</option>
+<option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+</select>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="financeSummary"></div>
-<div class="flex gap-2 overflow-x-auto pb-2">
-<button class="tab-btn active fin-tab" data-fintab="income">💵 الإيرادات</button>
-<button class="tab-btn fin-tab" data-fintab="expenses">💸 المصروفات</button>
-<button class="tab-btn fin-tab" data-fintab="invoices">🧾 الفواتير</button>
-<button class="tab-btn fin-tab" data-fintab="salaries">👷 المرتبات</button>
-<button class="tab-btn fin-tab" data-fintab="partners">🤝 الشركاء</button>
 </div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-4" id="financeSummary"></div>
+
+<!-- Main Tabs -->
+<div class="flex gap-2 overflow-x-auto pb-2 mb-4">
+<button class="tab-btn active fin-tab" data-fintab="income"><i class="fas fa-arrow-trend-up ml-1" style="color:#059669"></i>الإيرادات</button>
+<button class="tab-btn fin-tab" data-fintab="expenses"><i class="fas fa-arrow-trend-down ml-1" style="color:#dc2626"></i>المصروفات</button>
+<button class="tab-btn fin-tab" data-fintab="invoices"><i class="fas fa-file-invoice ml-1" style="color:#0284c7"></i>الفواتير</button>
+<button class="tab-btn fin-tab" data-fintab="salaries"><i class="fas fa-users ml-1" style="color:#7c3aed"></i>المرتبات</button>
+<button class="tab-btn fin-tab" data-fintab="students-fin"><i class="fas fa-user-graduate ml-1" style="color:#0d9488"></i>كشوف الطلاب</button>
+<button class="tab-btn fin-tab" data-fintab="budget"><i class="fas fa-chart-pie ml-1" style="color:#b45309"></i>الموازنة</button>
+<button class="tab-btn fin-tab" data-fintab="assets"><i class="fas fa-building ml-1" style="color:#6366f1"></i>الأصول</button>
+<button class="tab-btn fin-tab" data-fintab="debts"><i class="fas fa-hand-holding-dollar ml-1" style="color:#dc2626"></i>الديون</button>
+<button class="tab-btn fin-tab" data-fintab="reports"><i class="fas fa-chart-line ml-1" style="color:#4f46e5"></i>التقارير</button>
+<button class="tab-btn fin-tab" data-fintab="alerts"><i class="fas fa-bell ml-1" style="color:#f59e0b"></i>التنبيهات</button>
+<button class="tab-btn fin-tab" data-fintab="partners"><i class="fas fa-handshake ml-1" style="color:#db2777"></i>الشركاء</button>
+</div>
+
+<!-- INCOME TAB -->
 <div id="fin-income" class="fin-pane card overflow-hidden">
-<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">💵 سجل الإيرادات</h3><button id="addIncomeBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--em);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
-<div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>المصدر</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="incomeTable"></tbody></table></div>
+<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)">
+<h3 class="font-extrabold">💵 سجل الإيرادات</h3>
+<button id="addIncomeBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--em);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة إيراد</button>
 </div>
+<div class="tbl-wrap"><table class="min-w-[700px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>المصدر</th><th>الفئة</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="incomeTable"></tbody></table></div>
+</div>
+
+<!-- EXPENSES TAB -->
 <div id="fin-expenses" class="fin-pane hv card overflow-hidden">
-<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">💸 سجل المصروفات</h3><button id="addExpenseBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--red);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
-<div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="expensesTable"></tbody></table></div>
+<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)">
+<h3 class="font-extrabold">💸 سجل المصروفات</h3>
+<button id="addExpenseBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--red);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة مصروف</button>
 </div>
+<div class="tbl-wrap"><table class="min-w-[700px]"><thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>الفئة</th><th>المبلغ</th><th class="text-center">إجراءات</th></tr></thead><tbody id="expensesTable"></tbody></table></div>
+</div>
+
+<!-- INVOICES TAB -->
 <div id="fin-invoices" class="fin-pane hv card overflow-hidden">
-<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">🧾 فواتير المقر</h3><button id="addInvoiceBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--sky);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
-<div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>النوع</th><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th class="text-center">إجراءات</th></tr></thead><tbody id="invoicesTable"></tbody></table></div>
+<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)">
+<h3 class="font-extrabold">🧾 فواتير المقر</h3>
+<button id="addInvoiceBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--sky);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة فاتورة</button>
 </div>
+<div class="tbl-wrap"><table class="min-w-[700px]"><thead><tr><th>النوع</th><th>الشهر</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الاستحقاق</th><th class="text-center">إجراءات</th></tr></thead><tbody id="invoicesTable"></tbody></table></div>
+</div>
+
+<!-- SALARIES TAB -->
 <div id="fin-salaries" class="fin-pane hv card overflow-hidden">
-<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)"><h3 class="font-extrabold">👷 مرتبات الفريق</h3><button id="addSalaryBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--vio);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة</button></div>
-<div class="tbl-wrap"><table class="min-w-[620px]"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>شهرياً</th><th>سنوياً</th><th class="text-center">إجراءات</th></tr></thead><tbody id="salariesTable"></tbody></table></div>
+<div class="p-4 flex justify-between items-center flex-wrap gap-2 border-b" style="border-color:var(--line)">
+<h3 class="font-extrabold">👷 مرتبات الفريق</h3>
+<button id="addSalaryBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--vio);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة موظف</button>
+</div>
+<div class="tbl-wrap"><table class="min-w-[800px]"><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الراتب الأساسي</th><th>المكافآت</th><th>البدلات</th><th>الخصومات</th><th>الصافي</th><th class="text-center">إجراءات</th></tr></thead><tbody id="salariesTable"></tbody></table></div>
 <div class="p-4 font-extrabold text-sm" style="background:#f5f0ff;color:var(--vio)" id="salariesTotal"></div>
 </div>
+
+<!-- STUDENTS FINANCE TAB -->
+<div id="fin-students-fin" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+<h3 class="font-extrabold">👨‍🎓 كشوف حسابات الطلاب</h3>
+<div class="flex gap-2">
+<select id="studentFilter" class="field !w-auto"><option value="">كل الطلاب</option></select>
+<button id="addPaymentBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--em);box-shadow:none"><i class="fas fa-plus ml-1"></i>تسجيل دفعة</button>
+</div>
+</div>
+<div class="tbl-wrap"><table class="min-w-[900px]"><thead><tr><th>الطالب</th><th>الفصل</th><th>الاشتراك</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>آخر دفعة</th></tr></thead><tbody id="studentFinanceTable"></tbody></table></div>
+</div>
+</div>
+
+<!-- BUDGET TAB -->
+<div id="fin-budget" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+<h3 class="font-extrabold">📊 الموازنة الشهرية</h3>
+<button id="addBudgetBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--amb);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة بند موازنة</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4" id="budgetSummary"></div>
+<div class="tbl-wrap"><table class="min-w-[700px]"><thead><tr><th>البند</th><th>الفئة</th><th>المخطط</th><th>الفعلي</th><th>الفرق</th><th>النسبة</th></tr></thead><tbody id="budgetTable"></tbody></table></div>
+</div>
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">📈 مقارنة المخطط vs الفعلي</h3>
+<div class="chart-container"><canvas id="budgetChart"></canvas></div>
+</div>
+</div>
+
+<!-- ASSETS TAB -->
+<div id="fin-assets" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+<h3 class="font-extrabold">🏢 الأصول والممتلكات</h3>
+<button id="addAssetBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:#6366f1;box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة أصل</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4" id="assetsSummary"></div>
+<div class="tbl-wrap"><table class="min-w-[800px]"><thead><tr><th>الأصل</th><th>الفئة</th><th>تاريخ الشراء</th><th>القيمة</th><th>الإهلاك السنوي</th><th>القيمة الحالية</th><th>الحالة</th></tr></thead><tbody id="assetsTable"></tbody></table></div>
+</div>
+</div>
+
+<!-- DEBTS TAB -->
+<div id="fin-debts" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+<h3 class="font-extrabold">💳 الديون والمستحقات</h3>
+<button id="addDebtBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--red);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة دين</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+<div class="card p-4" style="border-right:4px solid var(--red)"><div class="text-xs text-gray-500">إجمالي المستحق علينا</div><div class="text-2xl font-extrabold" style="color:var(--red)" id="totalWeOwe">0</div></div>
+<div class="card p-4" style="border-right:4px solid var(--em)"><div class="text-xs text-gray-500">إجمالي المستحق لنا</div><div class="text-2xl font-extrabold" style="color:var(--em)" id="totalOwedToUs">0</div></div>
+</div>
+<div class="tbl-wrap"><table class="min-w-[800px]"><thead><tr><th>النوع</th><th>الجهة</th><th>المبلغ</th><th>تاريخ الاستحقاق</th><th>الحالة</th><th>ملاحظات</th><th class="text-center">إجراءات</th></tr></thead><tbody id="debtsTable"></tbody></table></div>
+</div>
+</div>
+
+<!-- REPORTS TAB -->
+<div id="fin-reports" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">📈 تحليل الإيرادات حسب المصدر</h3>
+<div class="chart-container"><canvas id="incomeChart"></canvas></div>
+</div>
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">📉 تحليل المصروفات حسب الفئة</h3>
+<div class="chart-container"><canvas id="expenseChart"></canvas></div>
+</div>
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">📊 صافي الربح الشهري</h3>
+<div class="chart-container"><canvas id="profitChart"></canvas></div>
+</div>
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">💰 ملخص مالي سريع</h3>
+<div id="quickReport" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+</div>
+</div>
+
+<!-- ALERTS TAB -->
+<div id="fin-alerts" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<h3 class="font-extrabold mb-3">🔔 التنبيهات المالية</h3>
+<div id="alertsList"></div>
+</div>
+</div>
+
+<!-- PARTNERS TAB -->
 <div id="fin-partners" class="fin-pane hv space-y-4">
 <div class="card p-5">
-<div class="flex justify-between items-center flex-wrap gap-2 mb-4"><h3 class="font-extrabold">🤝 قسمة الأرباح على الشركاء</h3><button id="editPartnersBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--amb);box-shadow:none"><i class="fas fa-edit ml-1"></i>تعديل الأسماء</button></div>
+<div class="flex justify-between items-center flex-wrap gap-2 mb-4">
+<h3 class="font-extrabold">🤝 قسمة الأرباح على الشركاء</h3>
+<button id="editPartnersBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--amb);box-shadow:none"><i class="fas fa-edit ml-1"></i>تعديل الأسماء</button>
+</div>
 <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="partnersCards"></div>
 <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center rounded-xl p-4" style="background:linear-gradient(110deg,#eef2ff,#fdf2f8);border:1px solid #e0d7fb">
 <div class="bg-white rounded-lg p-3"><div class="text-xs text-gray-500">صافي الربح</div><div class="text-lg font-extrabold" style="color:var(--pri)" id="netProfitLabel">0</div></div>
@@ -156,6 +296,7 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </div>
 </div>
+
 </main>
 <footer class="border-t bg-white py-4 px-6 text-center text-xs text-gray-400" style="border-color:var(--line)">© 2026 KIM KIM Academy</footer>
 </div>
@@ -165,38 +306,75 @@ tbody tr:hover{background:#faf8ff}
 <div id="incomeModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="incomeModalTitle">💵 إيراد</h3><button class="btn text-gray-400 closeModal-btn" data-modal="incomeModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editIncomeId">
-<div><label class="lbl">التاريخ</label><input type="date" id="incomeDate" class="field"></div>
-<div><label class="lbl">البيان</label><input id="incomeDesc" class="field"></div>
-<div><label class="lbl">المصدر</label><select id="incomeSource" class="field"><option>اشتراكات شهرية</option><option>ورش عمل</option><option>رحلات</option><option>حفلات أعياد ميلاد</option><option>أنشطة صيفية</option><option>بيع منتجات</option><option>أخرى</option></select></div>
-<div><label class="lbl">المبلغ (ج.م)</label><input type="number" id="incomeAmount" class="field"></div>
+<div><label class="lbl">التاريخ *</label><input type="date" id="incomeDate" class="field"></div>
+<div><label class="lbl">البيان *</label><input id="incomeDesc" class="field"></div>
+<div><label class="lbl">المصدر *</label><select id="incomeSource" class="field">
+<option>اشتراكات شهرية</option><option>رسوم تسجيل والتحاق</option><option>مواصلات</option><option>وجبات وأغذية</option>
+<option>أنشطة إضافية</option><option>رحلات وزيارات</option><option>حفلات وأعياد ميلاد</option>
+<option>أنشطة صيفية</option><option>بيع منتجات</option><option>دروس خصوصية</option>
+<option>تبرعات</option><option>تأجير مرافق</option><option>غرامات تأخير</option><option>أخرى</option>
+</select></div>
+<div><label class="lbl">الفئة</label><select id="incomeCategory" class="field">
+<option>إيرادات تشغيلية</option><option>إيرادات رأس مالية</option><option>إيرادات أخرى</option>
+</select></div>
+<div><label class="lbl">المبلغ (ج.م) *</label><input type="number" id="incomeAmount" class="field"></div>
+<div><label class="lbl">ملاحظات</label><textarea id="incomeNotes" class="field" rows="2"></textarea></div>
 <button id="saveIncomeBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--em);box-shadow:none">حفظ</button></div>
 </div></div>
+
 <div id="expenseModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="expenseModalTitle">💸 مصروف</h3><button class="btn text-gray-400 closeModal-btn" data-modal="expenseModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editExpenseId">
-<div><label class="lbl">التاريخ</label><input type="date" id="expenseDate" class="field"></div>
-<div><label class="lbl">البيان</label><input id="expenseDesc" class="field"></div>
-<div><label class="lbl">التصنيف</label><select id="expenseCategory" class="field"><option>إيجار</option><option>فواتير</option><option>مرتبات</option><option>مواد تعليمية</option><option>ألعاب وأنشطة</option><option>تسويق وإعلانات</option><option>صيانة ونظافة</option><option>مواصلات</option><option>وجبات</option><option>أدوات مكتبية</option><option>أخرى</option></select></div>
-<div><label class="lbl">المبلغ (ج.م)</label><input type="number" id="expenseAmount" class="field"></div>
+<div><label class="lbl">التاريخ *</label><input type="date" id="expenseDate" class="field"></div>
+<div><label class="lbl">البيان *</label><input id="expenseDesc" class="field"></div>
+<div><label class="lbl">التصنيف *</label><select id="expenseCategory" class="field">
+<option>إيجار</option><option>فواتير ومرافق</option><option>مرتبات وأجور</option><option>تأمينات اجتماعية</option>
+<option>مواد تعليمية</option><option>ألعاب وأنشطة</option><option>قرطاسية وأدوات مكتبية</option>
+<option>صيانة ونظافة</option><option>تسويق وإعلانات</option><option>مواصلات وبنزين</option>
+<option>وجبات وأغذية</option><option>ملابس وأزياء موحدة</option><option>مصاريف طبية</option>
+<option>تراخيص وتصاريح</option><option>ضرائب</option><option>مصاريف قانونية</option>
+<option>تدريب وتطوير</option><option>هدايا ومكافآت</option><option>مصاريف طارئة</option>
+<option>أصول ومعدات</option><option>إهلاك</option><option>أخرى</option>
+</select></div>
+<div><label class="lbl">الفئة</label><select id="expenseType" class="field">
+<option>مصروفات تشغيلية</option><option>مصروفات إدارية</option><option>مصروفات رأس مالية</option><option>مصروفات طارئة</option>
+</select></div>
+<div><label class="lbl">المبلغ (ج.م) *</label><input type="number" id="expenseAmount" class="field"></div>
+<div><label class="lbl">طريقة الدفع</label><select id="expensePayment" class="field">
+<option>نقداً</option><option>تحويل بنكي</option><option>فودافون كاش</option><option>شيك</option><option>بطاقة ائتمان</option>
+</select></div>
+<div><label class="lbl">ملاحظات</label><textarea id="expenseNotes" class="field" rows="2"></textarea></div>
 <button id="saveExpenseBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--red);box-shadow:none">حفظ</button></div>
 </div></div>
+
 <div id="invoiceModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="invoiceModalTitle">🧾 فاتورة</h3><button class="btn text-gray-400 closeModal-btn" data-modal="invoiceModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editInvoiceId">
-<div><label class="lbl">النوع</label><select id="invoiceType" class="field"><option>كهرباء</option><option>مياه</option><option>إنترنت</option><option>غاز</option><option>إيجار</option><option>تليفون</option><option>أخرى</option></select></div>
-<div><label class="lbl">الشهر</label><input type="month" id="invoiceMonth" class="field"></div>
-<div><label class="lbl">المبلغ (ج.م)</label><input type="number" id="invoiceAmount" class="field"></div>
-<div><label class="lbl">الحالة</label><select id="invoiceStatus" class="field"><option value="pending">غير مدفوعة ⏳</option><option value="paid">مدفوعة ✅</option></select></div>
+<div><label class="lbl">النوع *</label><select id="invoiceType" class="field">
+<option>كهرباء</option><option>مياه</option><option>غاز</option><option>إنترنت</option>
+<option>تليفون</option><option>إيجار</option><option>تأمين</option><option>ضرائب</option><option>أخرى</option>
+</select></div>
+<div><label class="lbl">الشهر *</label><input type="month" id="invoiceMonth" class="field"></div>
+<div><label class="lbl">المبلغ (ج.م) *</label><input type="number" id="invoiceAmount" class="field"></div>
+<div><label class="lbl">تاريخ الاستحقاق</label><input type="date" id="invoiceDueDate" class="field"></div>
+<div><label class="lbl">الحالة</label><select id="invoiceStatus" class="field">
+<option value="pending">غير مدفوعة ⏳</option><option value="paid">مدفوعة ✅</option><option value="overdue">متأخرة ⚠️</option>
+</select></div>
 <button id="saveInvoiceBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--sky);box-shadow:none">حفظ</button></div>
 </div></div>
+
 <div id="salaryModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="salaryModalTitle">👷 موظف</h3><button class="btn text-gray-400 closeModal-btn" data-modal="salaryModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3"><input type="hidden" id="editSalaryId">
-<div><label class="lbl">الاسم</label><input id="salaryName" class="field"></div>
-<div><label class="lbl">الوظيفة</label><input id="salaryRole" class="field"></div>
-<div><label class="lbl">الراتب الشهري (ج.م)</label><input type="number" id="salaryAmount" class="field"></div>
+<div><label class="lbl">الاسم *</label><input id="salaryName" class="field"></div>
+<div><label class="lbl">الوظيفة *</label><input id="salaryRole" class="field"></div>
+<div><label class="lbl">الراتب الأساسي (ج.م) *</label><input type="number" id="salaryAmount" class="field"></div>
+<div><label class="lbl">المكافآت (ج.م)</label><input type="number" id="salaryBonus" class="field" value="0"></div>
+<div><label class="lbl">البدلات (ج.م)</label><input type="number" id="salaryAllowance" class="field" value="0"></div>
+<div><label class="lbl">الخصومات (ج.م)</label><input type="number" id="salaryDeduction" class="field" value="0"></div>
 <button id="saveSalaryBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--vio);box-shadow:none">حفظ</button></div>
 </div></div>
+
 <div id="partnersModal" class="modal hv"><div class="mc">
 <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">🤝 أسماء الشركاء</h3><button class="btn text-gray-400 closeModal-btn" data-modal="partnersModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
 <div class="space-y-3">
@@ -206,6 +384,64 @@ tbody tr:hover{background:#faf8ff}
 <p class="text-xs text-gray-400">القسمة بالتساوي 33.33% لكل شريك</p>
 <button id="savePartnersBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--amb);box-shadow:none">حفظ</button></div>
 </div></div>
+
+<div id="budgetModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">📊 بند موازنة</h3><button class="btn text-gray-400 closeModal-btn" data-modal="budgetModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editBudgetId">
+<div><label class="lbl">البند *</label><input id="budgetItem" class="field"></div>
+<div><label class="lbl">الفئة</label><select id="budgetCategory" class="field">
+<option>تشغيلية</option><option>إدارية</option><option>تعليمية</option><option>تسويق</option><option>أصول</option><option>أخرى</option>
+</select></div>
+<div><label class="lbl">المبلغ المخطط (ج.م) *</label><input type="number" id="budgetPlanned" class="field"></div>
+<div><label class="lbl">الشهر</label><input type="month" id="budgetMonth" class="field"></div>
+<button id="saveBudgetBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--amb);box-shadow:none">حفظ</button></div>
+</div></div>
+
+<div id="assetModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">🏢 أصل</h3><button class="btn text-gray-400 closeModal-btn" data-modal="assetModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editAssetId">
+<div><label class="lbl">اسم الأصل *</label><input id="assetName" class="field"></div>
+<div><label class="lbl">الفئة</label><select id="assetCategory" class="field">
+<option>أثاث</option><option>أجهزة كمبيوتر</option><option>معدات تعليمية</option><option>مركبات</option><option>معدات مطبخ</option><option>أخرى</option>
+</select></div>
+<div><label class="lbl">تاريخ الشراء</label><input type="date" id="assetDate" class="field"></div>
+<div><label class="lbl">القيمة (ج.م) *</label><input type="number" id="assetValue" class="field"></div>
+<div><label class="lbl">العمر الافتراضي (سنة)</label><input type="number" id="assetLife" class="field" value="5"></div>
+<div><label class="lbl">الحالة</label><select id="assetStatus" class="field">
+<option>جيد</option><option>ممتاز</option><option>مقبول</option><option>يحتاج صيانة</option>
+</select></div>
+<button id="saveAssetBtn" class="btn w-full py-3 font-extrabold text-white" style="background:#6366f1;box-shadow:none">حفظ</button></div>
+</div></div>
+
+<div id="debtModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">💳 دين/مستحق</h3><button class="btn text-gray-400 closeModal-btn" data-modal="debtModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editDebtId">
+<div><label class="lbl">النوع *</label><select id="debtType" class="field">
+<option value="owe">مستحق علينا (نحن مدينون)</option><option value="owed">مستحق لنا (نحن دائنون)</option>
+</select></div>
+<div><label class="lbl">الجهة *</label><input id="debtParty" class="field"></div>
+<div><label class="lbl">المبلغ (ج.م) *</label><input type="number" id="debtAmount" class="field"></div>
+<div><label class="lbl">تاريخ الاستحقاق</label><input type="date" id="debtDueDate" class="field"></div>
+<div><label class="lbl">الحالة</label><select id="debtStatus" class="field">
+<option value="pending">معلق</option><option value="paid">مسدد</option><option value="partial">جزئي</option><option value="overdue">متأخر</option>
+</select></div>
+<div><label class="lbl">ملاحظات</label><textarea id="debtNotes" class="field" rows="2"></textarea></div>
+<button id="saveDebtBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--red);box-shadow:none">حفظ</button></div>
+</div></div>
+
+<div id="paymentModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold">💵 تسجيل دفعة طالب</h3><button class="btn text-gray-400 closeModal-btn" data-modal="paymentModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3">
+<div><label class="lbl">الطالب *</label><select id="paymentStudent" class="field"></select></div>
+<div><label class="lbl">الشهر *</label><input type="month" id="paymentMonth" class="field"></div>
+<div><label class="lbl">المبلغ المدفوع (ج.م) *</label><input type="number" id="paymentAmount" class="field"></div>
+<div><label class="lbl">طريقة الدفع</label><select id="paymentMethod" class="field">
+<option>نقداً</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>شيك</option>
+</select></div>
+<div><label class="lbl">ملاحظات</label><textarea id="paymentNotes" class="field" rows="2"></textarea></div>
+<button id="savePaymentBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--em);box-shadow:none">حفظ</button></div>
+</div></div>
+
 <div id="confirmModal" class="modal hv" style="z-index:88"><div class="mc max-w-sm p-6 text-center" style="border-top-color:var(--red)">
 <div class="text-4xl mb-3">🗑️</div>
 <h3 class="font-extrabold text-lg mb-2" id="confirmTitle">تأكيد الحذف</h3>
@@ -216,7 +452,6 @@ tbody tr:hover{background:#faf8ff}
 <div id="toast" class="toast"></div>
 
 <script>
-// ✅ FIX: DB_KEY = v9
 var DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 var Safe={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
 function $(id){return document.getElementById(id)}
@@ -227,109 +462,114 @@ function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftMonths(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)}
 
-// ✅ NEW: متغيرات لمنع الـ double render
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
-// ✅ CLEANUP: حذف البيانات القديمة (آخر 30 فقط)
 function cleanupOldData(){
-  var MAX_DAILY=30, MAX_MONTHLY=30, deleted=0;
-  if(DB.dailyReports && DB.dailyReports.length>MAX_DAILY){DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});var toDelete=DB.dailyReports.length-MAX_DAILY;DB.dailyReports=DB.dailyReports.slice(0,MAX_DAILY);deleted+=toDelete;console.log('🗑️ تم حذف '+toDelete+' تقرير يومي قديم')}
-  if(DB.monthlyAssessments){var keys=Object.keys(DB.monthlyAssessments);if(keys.length>MAX_MONTHLY){keys.sort(function(a,b){var dateA=DB.monthlyAssessments[a].updatedAt||'';var dateB=DB.monthlyAssessments[b].updatedAt||'';return dateB.localeCompare(dateA)});var toDelete=keys.length-MAX_MONTHLY;for(var i=MAX_MONTHLY;i<keys.length;i++){delete DB.monthlyAssessments[keys[i]]}deleted+=toDelete;console.log('🗑️ تم حذف '+toDelete+' تقييم شهري قديم')}}
-  if(DB.dailyEvaluations){var dates=Object.keys(DB.dailyEvaluations);if(dates.length>MAX_DAILY){dates.sort(function(a,b){return b.localeCompare(a)});var toDelete=dates.length-MAX_DAILY;for(var i=MAX_DAILY;i<dates.length;i++){delete DB.dailyEvaluations[dates[i]]}deleted+=toDelete;console.log('🗑️ تم حذف '+toDelete+' تقييم يومي قديم')}}
-  if(deleted>0)console.log('✅ إجمالي المحذوف: '+deleted+' عنصر');
+  var MAX=100, deleted=0;
+  if(DB.income&&DB.income.length>MAX){DB.income.sort(function(a,b){return b.date.localeCompare(a.date)});var toDelete=DB.income.length-MAX;DB.income=DB.income.slice(0,MAX);deleted+=toDelete}
+  if(DB.expenses&&DB.expenses.length>MAX){DB.expenses.sort(function(a,b){return b.date.localeCompare(a.date)});var toDelete=DB.expenses.length-MAX;DB.expenses=DB.expenses.slice(0,MAX);deleted+=toDelete}
+  if(deleted>0)console.log('🗑️ تم حذف '+deleted+' عنصر قديم');
 }
 
-function makeDB(){var cm=thisMonth();var expenses=[],income=[];for(var i=5;i>=0;i--){var m=shiftMonths(-i);expenses.push({id:uid()+i,date:m+'-01',desc:'إيجار المقر — '+m,category:'إيجار',amount:3000});expenses.push({id:uid()+i+50,date:m+'-06',desc:'خامات وأنشطة الشهر',category:'مواد تعليمية',amount:700+i*60});income.push({id:uid()+i+130,date:m+'-03',desc:'اشتراكات '+m,source:'اشتراكات شهرية',amount:41000+i*900});}return{users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}],reports:[],monthlyAssessments:{},assessments:{},expenses:expenses,income:income,invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending'}],salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900}],partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{},adminFinance:{income:[],expenses:[]}}}
+function makeDB(){
+  var cm=thisMonth();
+  var expenses=[],income=[];
+  for(var i=5;i>=0;i--){
+    var m=shiftMonths(-i);
+    expenses.push({id:uid()+i,date:m+'-01',desc:'إيجار المقر — '+m,category:'إيجار',type:'مصروفات تشغيلية',amount:3000,payment:'تحويل بنكي'});
+    expenses.push({id:uid()+i+50,date:m+'-06',desc:'خامات وأنشطة الشهر',category:'مواد تعليمية',type:'مصروفات تشغيلية',amount:700+i*60,payment:'نقداً'});
+    expenses.push({id:uid()+i+100,date:m+'-10',desc:'فواتير كهرباء ومياه',category:'فواتير ومرافق',type:'مصروفات تشغيلية',amount:600+i*30,payment:'تحويل بنكي'});
+    income.push({id:uid()+i+130,date:m+'-03',desc:'اشتراكات شهرية '+m,source:'اشتراكات شهرية',category:'إيرادات تشغيلية',amount:41000+i*900,notes:''});
+    income.push({id:uid()+i+200,date:m+'-05',desc:'رسوم تسجيل طلاب جدد',source:'رسوم تسجيل والتحاق',category:'إيرادات تشغيلية',amount:2000,notes:''});
+  }
+  return{
+    users:[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}],
+    students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}],
+    reports:[],monthlyAssessments:{},assessments:{},
+    expenses:expenses,income:income,
+    invoices:[{id:uid()+30,type:'كهرباء',month:cm,amount:480,status:'paid',dueDate:cm+'-15'},{id:uid()+31,type:'إنترنت',month:cm,amount:300,status:'paid',dueDate:cm+'-20'},{id:uid()+32,type:'مياه',month:cm,amount:130,status:'pending',dueDate:cm+'-25'}],
+    salaries:[{id:uid()+40,name:'معلمة فنون',role:'معلمة فنون',amount:3200,bonus:200,allowance:150,deduction:0},{id:uid()+41,name:'معلم موسيقى',role:'معلم موسيقى',amount:2900,bonus:150,allowance:100,deduction:0},{id:uid()+42,name:'مديرة الحضانة',role:'إدارة',amount:5000,bonus:500,allowance:300,deduction:200}],
+    partners:['الشريك الأول','الشريك الثاني','الشريك الثالث'],
+    messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{},
+    adminFinance:{income:[],expenses:[]},
+    budget:[
+      {id:uid(),item:'المرتبات',category:'تشغيلية',planned:15000,month:cm},
+      {id:uid()+1,item:'الإيجار',category:'تشغيلية',planned:3000,month:cm},
+      {id:uid()+2,item:'الفواتير',category:'تشغيلية',planned:1500,month:cm},
+      {id:uid()+3,item:'مواد تعليمية',category:'تعليمية',planned:1000,month:cm},
+      {id:uid()+4,item:'تسويق',category:'تسويق',planned:800,month:cm}
+    ],
+    assets:[
+      {id:uid(),name:'أثاث الفصل 1',category:'أثاث',date:'2024-09-01',value:15000,life:5,status:'جيد'},
+      {id:uid()+1,name:'لابتوب إدارة',category:'أجهزة كمبيوتر',date:'2024-01-15',value:18000,life:4,status:'ممتاز'},
+      {id:uid()+2,name:'معدات موسيقى',category:'معدات تعليمية',date:'2024-06-01',value:8000,life:6,status:'جيد'}
+    ],
+    debts:[
+      {id:uid(),type:'owe',party:'مورد أثاث',amount:5000,dueDate:cm+'-30',status:'pending',notes:'دفعة ثانية'},
+      {id:uid()+1,type:'owed',party:'ولي أمر - أحمد محمد',amount:300,dueDate:cm+'-10',status:'overdue',notes:'متأخر عن السداد'}
+    ]
+  };
+}
 
 var DB=makeDB(), currentUser=null, confirmCb=null;
 
-function forceUpdateUsers(){var required=[{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}];for(var i=0;i<required.length;i++){var req=required[i];var found=false;for(var j=0;j<DB.users.length;j++){if(DB.users[j].loginId===req.loginId){DB.users[j].password=req.password;DB.users[j].role=req.role;DB.users[j].name=req.name;found=true;break}}if(!found)DB.users.push(req);}var validIds=[];for(var i=0;i<required.length;i++)validIds.push(required[i].loginId);DB.users=DB.users.filter(function(u){return validIds.indexOf(u.loginId)!==-1 || u.type==='parent'});if(!DB.adminFinance)DB.adminFinance={income:[],expenses:[]};saveDB();console.log('✅ Users updated:', DB.users.length);}
-
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
 function loadDB(){
   return new Promise(function(resolve){
+    var raw=Safe.get(DB_KEY);
+    if(raw){
+      try{
+        var p=JSON.parse(raw);
+        var d=makeDB();
+        Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+        DB=d;
+      }catch(e){}
+    }
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
-          console.log('✅ تم تحميل البيانات من Firebase');
+          console.log('✅ تم تحديث البيانات من Firebase');
           var d=makeDB();
-          Object.keys(fbData).forEach(function(k){
-            if(fbData[k]!==undefined) d[k]=fbData[k];
-          });
+          Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
           DB=d;
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          forceUpdateUsers();
-          resolve(d);
-          return;
+          if(currentUser) renderFinance();
         }
-        loadFromLocalStorage(resolve);
-      }).catch(function(e){
-        console.warn('⚠️ Firebase failed, using localStorage:', e);
-        loadFromLocalStorage(resolve);
-      });
-    }else{
-      loadFromLocalStorage(resolve);
+      }).catch(function(e){console.warn('⚠️ Firebase failed:', e);});
     }
+    resolve(DB);
   });
 }
 
-function loadFromLocalStorage(resolve){
-  var raw=Safe.get(DB_KEY);
-  if(raw){
-    try{
-      var p=JSON.parse(raw);
-      var d=makeDB();
-      Object.keys(p).forEach(function(k){
-        if(p[k]!==undefined) d[k]=p[k];
-      });
-      DB=d;
-      forceUpdateUsers();
-      resolve(d);
-      return;
-    }catch(e){}
-  }
-  resolve(makeDB());
-}
-
-// ✅ FIX: saveDB مع cleanupOldData + Firebase
 function saveDB(){
   cleanupOldData();
-  try{
-    localStorage.setItem(DB_KEY,JSON.stringify(DB));
-  }catch(e){
-    console.warn('⚠️ localStorage failed:', e);
-  }
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
-      if(success){
-        console.log('✅ تم المزامنة مع Firebase');
-      }else{
-        console.warn('⚠️ فشل المزامنة مع Firebase');
-      }
-    }).catch(function(e){
-      console.warn('⚠️ Firebase save error:', e);
-    });
+      if(success){console.log('✅ تم المزامنة مع Firebase');}
+    }).catch(function(e){console.warn('⚠️ Firebase save error:', e);});
   }
 }
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-// ✅ FIX: doLogin يقبل admin فقط + ينادي loadDB() أولاً
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-  loadDB().then(function(){
-    var u=null,i;
-    for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
-    if(!u)return fail('❌ بيانات غير صحيحة');
-    if(u.role!=='admin')return fail('⛔ هذه الصفحة للمدير فقط');
-    currentUser=u;
-    Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-    enterSystem(u);
-  });
+  var rawDB=Safe.get(DB_KEY);
+  if(rawDB){
+    try{var p=JSON.parse(rawDB);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;}catch(e){}
+  }
+  var u=null,i;
+  for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(u.role!=='admin')return fail('⛔ هذه الصفحة للمدير فقط');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
+  loadDB();
 }
 
 function enterSystem(u){
@@ -342,7 +582,6 @@ function enterSystem(u){
   $('userRoleDisplay').innerHTML='<span class="w-1.5 h-1.5 rounded-full" style="background:#34d399"></span> '+getRoleNameAr(u.role);
   buildMenu();
   initFinance();
-  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
   setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -353,12 +592,9 @@ function closeSidebar(){$('adminSidebar').classList.remove('open');$('sidebarBac
 
 function getRoleNameAr(role){if(window.KIMKIM&&window.KIMKIM.getRoleName)return window.KIMKIM.getRoleName(role);var names={'admin':'👑 المدير الرئيسي','data_manager':'👨‍💼 مدير إدخال البيانات','employee':'👨‍💼 مدير إدخال البيانات','data_entry':'✏️ مُدخل بيانات','parent':'👨‍👩‍👧 ولي أمر'};return names[role]||role}
 
-// ✅ FIX: buildMenu ديناميكي مع employees
 function buildMenu(){
   if(!currentUser){var html='<div class="side-section">الإدارة</div>';html+='<a href="admin.html" class="side-link"><i class="fas fa-user-shield w-5 text-center"></i> الإدارة الكاملة</a>';html+='<a href="finance.html" class="side-link active"><i class="fas fa-coins w-5 text-center"></i> المالية</a>';html+='<a href="index.html" class="side-link"><i class="fas fa-home w-5 text-center"></i> الرئيسية</a>';$('sidebarMenu').innerHTML=html;return}
-  
   var hasPerm=window.KIMKIM&&window.KIMKIM.hasPermission?window.KIMKIM.hasPermission:function(u,p){if(!u||!u.role)return false;var role=u.role;if(role==='employee')role='data_manager';var PERMS={admin:['dashboard','finance','parents','students','accounts','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],data_manager:['parents','students','create-assessment','assessment','daily-evaluation','data-entrants','admin-panel','employees'],data_entry:['create-assessment','assessment','daily-evaluation'],parent:['parent-portal']};return (PERMS[role]||[]).indexOf(p)!==-1};
-  
   var menuItems=[];
   if(hasPerm(currentUser,'dashboard')){menuItems.push({section:'الرئيسية'});menuItems.push({label:'لوحة المعلومات',icon:'fa-chart-line',href:'index.html'})}
   if(hasPerm(currentUser,'finance')){menuItems.push({label:'💰 المالية',icon:'fa-coins',href:'finance.html',active:true})}
@@ -367,56 +603,409 @@ function buildMenu(){
   if(hasPerm(currentUser,'accounts')){menuItems.push({label:'الحسابات',icon:'fa-users-cog',href:'index.html#accounts'})}
   if(hasPerm(currentUser,'create-assessment')){menuItems.push({section:'التقييمات'});menuItems.push({label:'إنشاء استمارة',icon:'fa-plus-circle',href:'create-assessment.html'});menuItems.push({label:'التقييم الشهري',icon:'fa-clipboard-list',href:'assessment.html'});menuItems.push({label:'التقييم اليومي',icon:'fa-clipboard-check',href:'daily-evaluation.html'})}
   if(hasPerm(currentUser,'data-entrants')){menuItems.push({label:'مُدخلو البيانات',icon:'fa-user-edit',href:'data-entrants.html'})}
-  if(hasPerm(currentUser,'admin-panel')||hasPerm(currentUser,'employees')){menuItems.push({section:'الإدارة'});if(hasPerm(currentUser,'admin-panel')){menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}
-  if(hasPerm(currentUser,'employees')){menuItems.push({label:'👔 الموظفين',icon:'fa-user-tie',href:'employees.html'})}}
+  if(hasPerm(currentUser,'admin-panel')||hasPerm(currentUser,'employees')){menuItems.push({section:'الإدارة'});if(hasPerm(currentUser,'admin-panel')){menuItems.push({label:'الإدارة الكاملة',icon:'fa-user-shield',href:'admin.html'})}if(hasPerm(currentUser,'employees')){menuItems.push({label:'👔 الموظفين',icon:'fa-user-tie',href:'employees.html'})}}
   var html='';for(var i=0;i<menuItems.length;i++){var item=menuItems[i];if(item.section){html+='<div class="side-section">'+item.section+'</div>'}else{var isActive=item.active?'active':'';html+='<a href="'+item.href+'" class="side-link '+isActive+'"><i class="fas '+item.icon+' w-5 text-center"></i> '+item.label+'</a>'}}$('sidebarMenu').innerHTML=html}
 
-function showFinTab(t,btn){document.querySelectorAll('.fin-pane').forEach(function(p){p.classList.add('hv')});$('fin-'+t).classList.remove('hv');document.querySelectorAll('.fin-tab').forEach(function(b){b.classList.remove('active')});if(btn)btn.classList.add('active')}
+function showFinTab(t,btn){
+  document.querySelectorAll('.fin-pane').forEach(function(p){p.classList.add('hv')});
+  $('fin-'+t).classList.remove('hv');
+  document.querySelectorAll('.fin-tab').forEach(function(b){b.classList.remove('active')});
+  if(btn)btn.classList.add('active');
+  if(t==='reports') setTimeout(renderCharts, 100);
+  if(t==='alerts') renderAlerts();
+  if(t==='students-fin') renderStudentFinance();
+  if(t==='budget') renderBudget();
+  if(t==='assets') renderAssets();
+  if(t==='debts') renderDebts();
+}
 
 function statCard(icon,label,val,color){return '<div class="card p-4 flex items-center justify-between gap-2" style="border-right:5px solid '+color+'"><div class="min-w-0"><div class="text-xs font-bold text-gray-400 truncate">'+label+'</div><div class="text-lg md:text-xl font-extrabold truncate" style="color:'+color+'">'+val+'</div></div><div class="stat-ico" style="background:'+color+'1c;color:'+color+'">'+icon+'</div></div>'}
 
-function yearTotals(y){y=String(y);var inc=0,ex=0;for(var i=0;i<DB.income.length;i++){if(DB.income[i].date.indexOf(y)===0)inc+=Number(DB.income[i].amount)||0}for(var i=0;i<DB.expenses.length;i++){if(DB.expenses[i].date.indexOf(y)===0)ex+=Number(DB.expenses[i].amount)||0}for(var i=0;i<DB.invoices.length;i++){if(DB.invoices[i].month.indexOf(y)===0)ex+=Number(DB.invoices[i].amount)||0}return{inc:inc,ex:ex,net:inc-ex}}
+function getFilteredData(){
+  var y=getYear();
+  var m=$('financeMonth').value;
+  var filterFn=function(item){
+    if(!item.date && !item.month) return true;
+    var dateStr=item.date||item.month;
+    if(!dateStr) return true;
+    if(dateStr.indexOf(y)!==0) return false;
+    if(m && dateStr.indexOf(y+'-'+m)!==0) return false;
+    return true;
+  };
+  return {
+    income:DB.income.filter(filterFn),
+    expenses:DB.expenses.filter(filterFn),
+    invoices:DB.invoices.filter(function(i){return i.month && i.month.indexOf(y)===0 && (!m || i.month.indexOf(y+'-'+m)===0)})
+  };
+}
+
+function yearTotals(y){
+  y=String(y);
+  var m=$('financeMonth').value;
+  var inc=0,ex=0,inv=0;
+  for(var i=0;i<DB.income.length;i++){
+    if(DB.income[i].date && DB.income[i].date.indexOf(y)===0){
+      if(!m || DB.income[i].date.indexOf(y+'-'+m)===0) inc+=Number(DB.income[i].amount)||0;
+    }
+  }
+  for(var i=0;i<DB.expenses.length;i++){
+    if(DB.expenses[i].date && DB.expenses[i].date.indexOf(y)===0){
+      if(!m || DB.expenses[i].date.indexOf(y+'-'+m)===0) ex+=Number(DB.expenses[i].amount)||0;
+    }
+  }
+  for(var i=0;i<DB.invoices.length;i++){
+    if(DB.invoices[i].month && DB.invoices[i].month.indexOf(y)===0){
+      if(!m || DB.invoices[i].month.indexOf(y+'-'+m)===0) inv+=Number(DB.invoices[i].amount)||0;
+    }
+  }
+  return{inc:inc,ex:ex+inv,net:inc-(ex+inv)};
+}
 
 function getYear(){return $('financeYear').value||String(new Date().getFullYear())}
 
-function renderFinance(){var y=getYear(),t=yearTotals(y);$('financeSummary').innerHTML=statCard('💵','الإيرادات',fmt(t.inc)+' ج.م','#059669')+statCard('💸','المصروفات',fmt(t.ex)+' ج.م','#dc2626')+statCard('📊','صافي الربح',fmt(t.net)+' ج.م','#4f46e5')+statCard('🤝','نصيب الشريك ÷3',fmt(Math.round(t.net/3))+' ج.م','#7c3aed');renderIncome();renderExpenses();renderInvoices();renderSalaries();renderPartners()}
+function renderFinance(){
+  var y=getYear(),t=yearTotals(y);
+  var totalStudents=DB.students.length;
+  var avgPerStudent=totalStudents?Math.round(t.inc/totalStudents):0;
+  var profitMargin=t.inc?Math.round((t.net/t.inc)*100):0;
+  $('financeSummary').innerHTML=
+    statCard('💵','الإيرادات',fmt(t.inc)+' ج.م','#059669')+
+    statCard('💸','المصروفات',fmt(t.ex)+' ج.م','#dc2626')+
+    statCard('📊','صافي الربح',fmt(t.net)+' ج.م',t.net>=0?'#4f46e5':'#dc2626')+
+    statCard('🧾','الفواتير',fmt(t.ex-t.ex)+' ج.م','#0284c7')+
+    statCard('👨‍🎓','متوسط/طالب',fmt(avgPerStudent)+' ج.م','#7c3aed')+
+    statCard('📈','هامش الربح',profitMargin+'%','#059669');
+  renderIncome();renderExpenses();renderInvoices();renderSalaries();renderPartners();
+  populateStudentFilter();
+}
 
 function rowBtns(e,d){return '<button onclick="'+e+'" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-edit"></i></button> <button onclick="'+d+'" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>'}
 
-function renderIncome(){var y=getYear(),l=DB.income.filter(function(i){return i.date.indexOf(y)===0});$('incomeTable').innerHTML=l.length?l.map(function(i){return '<tr><td>'+i.date+'</td><td class="font-bold">'+esc(i.desc)+'</td><td><span class="chip" style="background:#dcfce7;color:#166534">'+esc(i.source)+'</span></td><td class="font-extrabold" style="color:var(--em)">'+fmt(i.amount)+'</td><td class="text-center">'+rowBtns('editIncome('+i.id+')','delIncome('+i.id+')')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش إيرادات</td></tr>'}
+function renderIncome(){
+  var data=getFilteredData();
+  var l=data.income;
+  $('incomeTable').innerHTML=l.length?l.map(function(i){
+    return '<tr><td>'+i.date+'</td><td class="font-bold">'+esc(i.desc)+'</td><td><span class="chip" style="background:#dcfce7;color:#166534">'+esc(i.source||'—')+'</span></td><td class="text-xs">'+esc(i.category||'—')+'</td><td class="font-extrabold" style="color:var(--em)">'+fmt(i.amount)+'</td><td class="text-center">'+rowBtns('editIncome('+i.id+')','delIncome('+i.id+')')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش إيرادات</td></tr>';
+}
 
-function renderExpenses(){var y=getYear(),l=DB.expenses.filter(function(e){return e.date.indexOf(y)===0});$('expensesTable').innerHTML=l.length?l.map(function(e){return '<tr><td>'+e.date+'</td><td class="font-bold">'+esc(e.desc)+'</td><td><span class="chip" style="background:#fee2e2;color:#991b1b">'+esc(e.category)+'</span></td><td class="font-extrabold" style="color:var(--red)">'+fmt(e.amount)+'</td><td class="text-center">'+rowBtns('editExpense('+e.id+')','delExpense('+e.id+')')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش مصروفات</td></tr>'}
+function renderExpenses(){
+  var data=getFilteredData();
+  var l=data.expenses;
+  $('expensesTable').innerHTML=l.length?l.map(function(e){
+    return '<tr><td>'+e.date+'</td><td class="font-bold">'+esc(e.desc)+'</td><td><span class="chip" style="background:#fee2e2;color:#991b1b">'+esc(e.category||'—')+'</span></td><td class="text-xs">'+esc(e.type||'—')+'</td><td class="font-extrabold" style="color:var(--red)">'+fmt(e.amount)+'</td><td class="text-center">'+rowBtns('editExpense('+e.id+')','delExpense('+e.id+')')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش مصروفات</td></tr>';
+}
 
-function renderInvoices(){var y=getYear(),l=DB.invoices.filter(function(i){return i.month.indexOf(y)===0});$('invoicesTable').innerHTML=l.length?l.map(function(i){return '<tr><td class="font-bold">'+esc(i.type)+'</td><td>'+i.month+'</td><td class="font-extrabold">'+fmt(i.amount)+'</td><td>'+(i.status==='paid'?'<span class="chip" style="background:#dcfce7;color:#166534">مدفوعة ✅</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">معلّقة ⏳</span>')+'</td><td class="text-center">'+rowBtns('editInvoice('+i.id+')','delInvoice('+i.id+')')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش فواتير</td></tr>'}
+function renderInvoices(){
+  var data=getFilteredData();
+  var l=data.invoices;
+  $('invoicesTable').innerHTML=l.length?l.map(function(i){
+    var statusHtml=i.status==='paid'?'<span class="chip" style="background:#dcfce7;color:#166534">مدفوعة ✅</span>':i.status==='overdue'?'<span class="chip" style="background:#fee2e2;color:#991b1b">متأخرة ⚠️</span>':'<span class="chip" style="background:#fef3c7;color:#92400e">معلّقة ⏳</span>';
+    return '<tr><td class="font-bold">'+esc(i.type)+'</td><td>'+i.month+'</td><td class="font-extrabold">'+fmt(i.amount)+'</td><td>'+statusHtml+'</td><td class="text-xs">'+(i.dueDate||'—')+'</td><td class="text-center">'+rowBtns('editInvoice('+i.id+')','delInvoice('+i.id+')')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش فواتير</td></tr>';
+}
 
-function renderSalaries(){$('salariesTable').innerHTML=DB.salaries.length?DB.salaries.map(function(s){return '<tr><td class="font-bold">'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td class="font-extrabold" style="color:var(--vio)">'+fmt(s.amount)+'</td><td class="text-gray-500">'+fmt(s.amount*12)+'</td><td class="text-center">'+rowBtns('editSalary('+s.id+')','delSalary('+s.id+')')+'</td></tr>'}).join(''):'<tr><td colspan="5" class="text-center text-gray-400 py-6">مفيش مرتبات</td></tr>';var m=DB.salaries.reduce(function(s,x){return s+Number(x.amount||0)},0);$('salariesTotal').innerHTML='الإجمالي: شهرياً '+fmt(m)+' ج.م • سنوياً '+fmt(m*12)+' ج.م'}
+function renderSalaries(){
+  $('salariesTable').innerHTML=DB.salaries.length?DB.salaries.map(function(s){
+    var net=(Number(s.amount||0)+Number(s.bonus||0)+Number(s.allowance||0))-Number(s.deduction||0);
+    return '<tr><td class="font-bold">'+esc(s.name)+'</td><td>'+esc(s.role)+'</td><td>'+fmt(s.amount)+'</td><td style="color:var(--em)">'+fmt(s.bonus||0)+'</td><td style="color:var(--sky)">'+fmt(s.allowance||0)+'</td><td style="color:var(--red)">'+fmt(s.deduction||0)+'</td><td class="font-extrabold" style="color:var(--vio)">'+fmt(net)+'</td><td class="text-center">'+rowBtns('editSalary('+s.id+')','delSalary('+s.id+')')+'</td></tr>';
+  }).join(''):'<tr><td colspan="8" class="text-center text-gray-400 py-6">مفيش مرتبات</td></tr>';
+  var total=DB.salaries.reduce(function(s,x){var net=(Number(x.amount||0)+Number(x.bonus||0)+Number(x.allowance||0))-Number(x.deduction||0);return s+net},0);
+  $('salariesTotal').innerHTML='💰 إجمالي المرتبات الصافية: شهرياً <b>'+fmt(total)+'</b> ج.م • سنوياً <b>'+fmt(total*12)+'</b> ج.م';
+}
 
-function renderPartners(){var y=getYear(),t=yearTotals(y),per=Math.round(t.net/3);$('netProfitLabel').textContent=fmt(t.net)+' ج.م';$('perPartnerLabel').textContent=fmt(per)+' ج.م';var g=[['#4f46e5','#7c3aed'],['#db2777','#f472b6'],['#b45309','#f59e0b']];$('partnersCards').innerHTML=DB.partners.map(function(p,i){return '<div class="rounded-2xl p-5 text-white" style="background:linear-gradient(150deg,'+g[i][0]+','+g[i][1]+')"><div class="flex justify-between items-center mb-2"><div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">👤</div><span class="bg-white/25 text-xs font-extrabold px-2 py-1 rounded-lg">33.33%</span></div><div class="font-extrabold text-lg">'+esc(p)+'</div><div class="text-2xl font-extrabold mt-1">'+fmt(per)+' <span class="text-sm">ج.م</span></div></div>'}).join('')}
+function renderPartners(){
+  var y=getYear(),t=yearTotals(y),per=Math.round(t.net/3);
+  $('netProfitLabel').textContent=fmt(t.net)+' ج.م';
+  $('perPartnerLabel').textContent=fmt(per)+' ج.م';
+  var g=[['#4f46e5','#7c3aed'],['#db2777','#f472b6'],['#b45309','#f59e0b']];
+  $('partnersCards').innerHTML=DB.partners.map(function(p,i){
+    return '<div class="rounded-2xl p-5 text-white" style="background:linear-gradient(150deg,'+g[i][0]+','+g[i][1]+')"><div class="flex justify-between items-center mb-2"><div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-xl">👤</div><span class="bg-white/25 text-xs font-extrabold px-2 py-1 rounded-lg">33.33%</span></div><div class="font-extrabold text-lg">'+esc(p)+'</div><div class="text-2xl font-extrabold mt-1">'+fmt(per)+' <span class="text-sm">ج.م</span></div></div>';
+  }).join('');
+}
 
-function openIncomeModal(){$('incomeModalTitle').textContent='💵 إضافة إيراد';$('editIncomeId').value='';$('incomeDate').value=today();$('incomeDesc').value='';$('incomeAmount').value='';openModal('incomeModal')}
-function editIncome(id){var i=null;for(var j=0;j<DB.income.length;j++){if(DB.income[j].id===id){i=DB.income[j];break}}if(!i)return;$('incomeModalTitle').textContent='✏️ تعديل';$('editIncomeId').value=id;$('incomeDate').value=i.date;$('incomeDesc').value=i.desc;$('incomeSource').value=i.source;$('incomeAmount').value=i.amount;openModal('incomeModal')}
-function saveIncome(){var desc=$('incomeDesc').value.trim(),amount=Number($('incomeAmount').value),date=$('incomeDate').value,src=$('incomeSource').value,eid=$('editIncomeId').value;if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.income.length;i++){if(DB.income[i].id==eid){DB.income[i].desc=desc;DB.income[i].amount=amount;DB.income[i].date=date;DB.income[i].source=src;break}}showToast('✅ اتعدل')}else{DB.income.push({id:uid(),date:date,desc:desc,source:src,amount:amount});showToast('✅ اتسجل')}saveDB();closeModal('incomeModal');renderFinance()}
+function populateStudentFilter(){
+  var s=$('studentFilter');
+  if(!s) return;
+  var html='<option value="">كل الطلاب</option>';
+  DB.students.forEach(function(st){html+='<option value="'+st.code+'">'+esc(st.name)+'</option>'});
+  s.innerHTML=html;
+}
+
+function renderStudentFinance(){
+  var filterCode=$('studentFilter').value;
+  var list=DB.students.filter(function(s){return !filterCode||s.code===filterCode});
+  var html='';
+  if(list.length===0){html='<tr><td colspan="7" class="text-center text-gray-400 py-6">مفيش طلاب</td></tr>'}
+  else{
+    for(var i=0;i<list.length;i++){
+      var s=list[i];
+      var studentPayments=DB.payments.filter(function(p){return p.studentCode===s.code});
+      var totalPaid=studentPayments.reduce(function(sum,p){return sum+Number(p.paid||0)},0);
+      var required=Number(s.fees||0);
+      var remaining=required-totalPaid;
+      var status=remaining<=0?'مدفوع ✅':totalPaid>0?'جزئي ⏳':'غير مدفوع ❌';
+      var statusColor=remaining<=0?'#dcfce7;color:#166534':totalPaid>0?'#fef3c7;color:#92400e':'#fee2e2;color:#991b1b';
+      var lastPayment=studentPayments.length?studentPayments[studentPayments.length-1].date:'—';
+      html+='<tr><td class="font-bold">'+esc(s.name)+'</td><td>'+esc(s.class)+'</td><td>'+fmt(required)+'</td><td style="color:var(--em)">'+fmt(totalPaid)+'</td><td style="color:var(--red)">'+fmt(remaining)+'</td><td><span class="chip" style="background:'+statusColor+'">'+status+'</span></td><td class="text-xs">'+lastPayment+'</td></tr>';
+    }
+  }
+  $('studentFinanceTable').innerHTML=html;
+}
+
+function renderBudget(){
+  if(!DB.budget) DB.budget=[];
+  var cm=thisMonth();
+  var monthBudget=DB.budget.filter(function(b){return b.month===cm});
+  var totalPlanned=monthBudget.reduce(function(s,b){return s+Number(b.planned||0)},0);
+  var y=getYear();
+  var totalActual=0;
+  DB.expenses.forEach(function(e){if(e.date && e.date.indexOf(cm)===0)totalActual+=Number(e.amount||0)});
+  var diff=totalPlanned-totalActual;
+  $('budgetSummary').innerHTML=
+    statCard('📋','المخطط',fmt(totalPlanned)+' ج.م','#4f46e5')+
+    statCard('💸','الفعلي',fmt(totalActual)+' ج.م','#dc2626')+
+    statCard('📊','الفرق',fmt(diff)+' ج.م',diff>=0?'#059669':'#dc2626');
+  
+  var html='';
+  if(monthBudget.length===0){html='<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش بنود موازنة</td></tr>'}
+  else{
+    for(var i=0;i<monthBudget.length;i++){
+      var b=monthBudget[i];
+      var actual=0;
+      DB.expenses.forEach(function(e){if(e.date && e.date.indexOf(cm)===0 && e.category && e.category.indexOf(b.item)!==-1)actual+=Number(e.amount||0)});
+      var diff=b.planned-actual;
+      var pct=b.planned?Math.round((actual/b.planned)*100):0;
+      html+='<tr><td class="font-bold">'+esc(b.item)+'</td><td>'+esc(b.category)+'</td><td>'+fmt(b.planned)+'</td><td>'+fmt(actual)+'</td><td style="color:'+(diff>=0?'var(--em)':'var(--red)')+'">'+fmt(diff)+'</td><td>'+pct+'%</td></tr>';
+    }
+  }
+  $('budgetTable').innerHTML=html;
+}
+
+function renderAssets(){
+  if(!DB.assets) DB.assets=[];
+  var totalValue=DB.assets.reduce(function(s,a){return s+Number(a.value||0)},0);
+  var totalDepreciation=DB.assets.reduce(function(s,a){
+    var yearlyDep=Number(a.value||0)/Number(a.life||5);
+    var yearsUsed=(new Date()-new Date(a.date))/(1000*60*60*24*365);
+    return s+Math.min(yearlyDep*Math.max(yearsUsed,0),Number(a.value||0));
+  },0);
+  var currentValue=totalValue-totalDepreciation;
+  $('assetsSummary').innerHTML=
+    statCard('🏢','إجمالي الأصول',fmt(totalValue)+' ج.م','#6366f1')+
+    statCard('📉','إجمالي الإهلاك',fmt(Math.round(totalDepreciation))+' ج.م','#dc2626')+
+    statCard('💎','القيمة الحالية',fmt(Math.round(currentValue))+' ج.م','#059669');
+  
+  var html='';
+  if(DB.assets.length===0){html='<tr><td colspan="7" class="text-center text-gray-400 py-6">مفيش أصول</td></tr>'}
+  else{
+    for(var i=0;i<DB.assets.length;i++){
+      var a=DB.assets[i];
+      var yearlyDep=Number(a.value||0)/Number(a.life||5);
+      var yearsUsed=(new Date()-new Date(a.date))/(1000*60*60*24*365);
+      var depreciation=Math.min(yearlyDep*Math.max(yearsUsed,0),Number(a.value||0));
+      var currentVal=Number(a.value||0)-depreciation;
+      html+='<tr><td class="font-bold">'+esc(a.name)+'</td><td>'+esc(a.category)+'</td><td>'+a.date+'</td><td>'+fmt(a.value)+'</td><td>'+fmt(Math.round(yearlyDep))+'</td><td>'+fmt(Math.round(currentVal))+'</td><td>'+esc(a.status)+'</td></tr>';
+    }
+  }
+  $('assetsTable').innerHTML=html;
+}
+
+function renderDebts(){
+  if(!DB.debts) DB.debts=[];
+  var weOwe=DB.debts.filter(function(d){return d.type==='owe'}).reduce(function(s,d){return s+Number(d.amount||0)},0);
+  var owedToUs=DB.debts.filter(function(d){return d.type==='owed'}).reduce(function(s,d){return s+Number(d.amount||0)},0);
+  $('totalWeOwe').textContent=fmt(weOwe)+' ج.م';
+  $('totalOwedToUs').textContent=fmt(owedToUs)+' ج.م';
+  
+  var html='';
+  if(DB.debts.length===0){html='<tr><td colspan="7" class="text-center text-gray-400 py-6">مفيش ديون</td></tr>'}
+  else{
+    for(var i=0;i<DB.debts.length;i++){
+      var d=DB.debts[i];
+      var typeHtml=d.type==='owe'?'<span class="chip" style="background:#fee2e2;color:#991b1b">علينا</span>':'<span class="chip" style="background:#dcfce7;color:#166534">لنا</span>';
+      var statusHtml=d.status==='paid'?'<span class="chip" style="background:#dcfce7;color:#166534">مسدد ✅</span>':d.status==='overdue'?'<span class="chip" style="background:#fee2e2;color:#991b1b">متأخر ⚠️</span>':d.status==='partial'?'<span class="chip" style="background:#fef3c7;color:#92400e">جزئي</span>':'<span class="chip" style="background:#e0f2fe;color:#075985">معلق</span>';
+      html+='<tr><td>'+typeHtml+'</td><td class="font-bold">'+esc(d.party)+'</td><td class="font-extrabold">'+fmt(d.amount)+'</td><td>'+d.dueDate+'</td><td>'+statusHtml+'</td><td class="text-xs">'+esc(d.notes||'—')+'</td><td class="text-center">'+rowBtns('editDebt('+d.id+')','delDebt('+d.id+')')+'</td></tr>';
+    }
+  }
+  $('debtsTable').innerHTML=html;
+}
+
+function renderAlerts(){
+  var alerts=[];
+  var cm=thisMonth();
+  // فواتير غير مدفوعة
+  DB.invoices.forEach(function(inv){
+    if(inv.status!=='paid' && inv.month && inv.month.indexOf(cm)===0){
+      alerts.push({type:'warning',icon:'🧾',msg:'فاتورة '+inv.type+' غير مدفوعة — '+fmt(inv.amount)+' ج.م'});
+    }
+    if(inv.status==='pending' && inv.dueDate && inv.dueDate<today()){
+      alerts.push({type:'danger',icon:'⚠️',msg:'فاتورة '+inv.type+' متأخرة! — '+fmt(inv.amount)+' ج.م'});
+    }
+  });
+  // ديون متأخرة
+  DB.debts.forEach(function(d){
+    if(d.status==='overdue' || (d.dueDate && d.dueDate<today() && d.status!=='paid')){
+      var type=d.type==='owe'?'عليكِ':'لكِ';
+      alerts.push({type:'danger',icon:'💳',msg:'مستحق '+type+' '+esc(d.party)+' — '+fmt(d.amount)+' ج.م'});
+    }
+  });
+  // رواتب نهاية الشهر
+  var dayOfMonth=new Date().getDate();
+  if(dayOfMonth>=25 && DB.salaries.length>0){
+    var totalSalaries=DB.salaries.reduce(function(s,x){var net=(Number(x.amount||0)+Number(x.bonus||0)+Number(x.allowance||0))-Number(x.deduction||0);return s+net},0);
+    alerts.push({type:'info',icon:'👷',msg:'موعد الرواتب قريب — الإجمالي: '+fmt(totalSalaries)+' ج.م'});
+  }
+  // طلاب متأخرين عن السداد
+  DB.students.forEach(function(s){
+    var studentPayments=DB.payments.filter(function(p){return p.studentCode===s.code && p.month===cm});
+    var totalPaid=studentPayments.reduce(function(sum,p){return sum+Number(p.paid||0)},0);
+    if(totalPaid<Number(s.fees||0)){
+      alerts.push({type:'warning',icon:'👨‍🎓',msg:esc(s.name)+' — متبقي '+fmt(Number(s.fees||0)-totalPaid)+' ج.م'});
+    }
+  });
+  
+  if(alerts.length===0){
+    $('alertsList').innerHTML='<div class="alert-success"><div class="text-3xl">✅</div><div class="flex-1"><div class="font-bold">مفيش تنبيهات!</div><div class="text-xs">كل حاجة تمام 👍</div></div></div>';
+  }else{
+    $('alertsList').innerHTML=alerts.map(function(a){
+      return '<div class="alert-'+a.type+'"><div class="text-2xl">'+a.icon+'</div><div class="flex-1 text-sm font-bold">'+a.msg+'</div></div>';
+    }).join('');
+  }
+}
+
+function renderCharts(){
+  var y=getYear();
+  // Income by source
+  var incomeBySource={};
+  DB.income.forEach(function(i){
+    if(i.date && i.date.indexOf(y)===0){
+      var src=i.source||'أخرى';
+      incomeBySource[src]=(incomeBySource[src]||0)+Number(i.amount||0);
+    }
+  });
+  if(window.incomeChartInstance) window.incomeChartInstance.destroy();
+  if(Object.keys(incomeBySource).length>0){
+    window.incomeChartInstance=new Chart($('incomeChart'),{
+      type:'doughnut',
+      data:{labels:Object.keys(incomeBySource),datasets:[{data:Object.values(incomeBySource),backgroundColor:['#059669','#0284c7','#7c3aed','#f59e0b','#db2777','#4f46e5','#0d9488','#b45309','#dc2626','#6366f1','#84cc16','#ec4899','#14b8a6','#f97316']}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:11}}}}}
+    });
+  }
+  
+  // Expenses by category
+  var expByCat={};
+  DB.expenses.forEach(function(e){
+    if(e.date && e.date.indexOf(y)===0){
+      var cat=e.category||'أخرى';
+      expByCat[cat]=(expByCat[cat]||0)+Number(e.amount||0);
+    }
+  });
+  if(window.expenseChartInstance) window.expenseChartInstance.destroy();
+  if(Object.keys(expByCat).length>0){
+    window.expenseChartInstance=new Chart($('expenseChart'),{
+      type:'pie',
+      data:{labels:Object.keys(expByCat),datasets:[{data:Object.values(expByCat),backgroundColor:['#dc2626','#f59e0b','#7c3aed','#0284c7','#059669','#db2777','#4f46e5','#0d9488','#b45309','#6366f1','#84cc16','#ec4899']}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:10}}}}}
+    });
+  }
+  
+  // Monthly profit
+  var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var profitData=[],incData=[],expData=[];
+  for(var m=0;m<12;m++){
+    var mm=String(m+1).padStart(2,'0');
+    var inc=0,exp=0;
+    DB.income.forEach(function(i){if(i.date && i.date.indexOf(y+'-'+mm)===0)inc+=Number(i.amount||0)});
+    DB.expenses.forEach(function(e){if(e.date && e.date.indexOf(y+'-'+mm)===0)exp+=Number(e.amount||0)});
+    incData.push(inc);expData.push(exp);profitData.push(inc-exp);
+  }
+  if(window.profitChartInstance) window.profitChartInstance.destroy();
+  window.profitChartInstance=new Chart($('profitChart'),{
+    type:'bar',
+    data:{labels:months,datasets:[
+      {label:'الإيرادات',data:incData,backgroundColor:'#059669'},
+      {label:'المصروفات',data:expData,backgroundColor:'#dc2626'},
+      {label:'صافي الربح',data:profitData,backgroundColor:'#4f46e5'}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Cairo',size:11}}}},scales:{y:{beginAtZero:true}}}
+  });
+  
+  // Quick report
+  var totalInc=incData.reduce(function(a,b){return a+b},0);
+  var totalExp=expData.reduce(function(a,b){return a+b},0);
+  var avgMonthly=totalInc/12;
+  var bestMonth=months[incData.indexOf(Math.max.apply(null,incData))];
+  $('quickReport').innerHTML=
+    '<div class="card p-4"><div class="text-xs text-gray-500">إجمالي إيرادات '+y+'</div><div class="text-2xl font-extrabold" style="color:var(--em)">'+fmt(totalInc)+' ج.م</div></div>'+
+    '<div class="card p-4"><div class="text-xs text-gray-500">إجمالي مصروفات '+y+'</div><div class="text-2xl font-extrabold" style="color:var(--red)">'+fmt(totalExp)+' ج.م</div></div>'+
+    '<div class="card p-4"><div class="text-xs text-gray-500">متوسط شهري</div><div class="text-2xl font-extrabold" style="color:var(--pri)">'+fmt(Math.round(avgMonthly))+' ج.م</div></div>'+
+    '<div class="card p-4"><div class="text-xs text-gray-500">أفضل شهر</div><div class="text-2xl font-extrabold" style="color:var(--vio)">'+bestMonth+'</div></div>';
+}
+
+function openIncomeModal(){$('incomeModalTitle').textContent='💵 إضافة إيراد';$('editIncomeId').value='';$('incomeDate').value=today();$('incomeDesc').value='';$('incomeSource').value='اشتراكات شهرية';$('incomeCategory').value='إيرادات تشغيلية';$('incomeAmount').value='';$('incomeNotes').value='';openModal('incomeModal')}
+function editIncome(id){var i=null;for(var j=0;j<DB.income.length;j++){if(DB.income[j].id===id){i=DB.income[j];break}}if(!i)return;$('incomeModalTitle').textContent='✏️ تعديل';$('editIncomeId').value=id;$('incomeDate').value=i.date;$('incomeDesc').value=i.desc;$('incomeSource').value=i.source;$('incomeCategory').value=i.category||'إيرادات تشغيلية';$('incomeAmount').value=i.amount;$('incomeNotes').value=i.notes||'';openModal('incomeModal')}
+function saveIncome(){var desc=$('incomeDesc').value.trim(),amount=Number($('incomeAmount').value),date=$('incomeDate').value,src=$('incomeSource').value,cat=$('incomeCategory').value,notes=$('incomeNotes').value.trim(),eid=$('editIncomeId').value;if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.income.length;i++){if(DB.income[i].id==eid){DB.income[i].desc=desc;DB.income[i].amount=amount;DB.income[i].date=date;DB.income[i].source=src;DB.income[i].category=cat;DB.income[i].notes=notes;break}}showToast('✅ اتعدل')}else{DB.income.push({id:uid(),date:date,desc:desc,source:src,category:cat,amount:amount,notes:notes});showToast('✅ اتسجل')}saveDB();closeModal('incomeModal');renderFinance()}
 function delIncome(id){askConfirm('حذف الإيراد','متأكدة من الحذف؟',function(){DB.income=DB.income.filter(function(x){return x.id!==id});saveDB();renderFinance();showToast('🗑️ اتحذف')})}
 
-function openExpenseModal(){$('expenseModalTitle').textContent='💸 إضافة مصروف';$('editExpenseId').value='';$('expenseDate').value=today();$('expenseDesc').value='';$('expenseAmount').value='';openModal('expenseModal')}
-function editExpense(id){var e=null;for(var j=0;j<DB.expenses.length;j++){if(DB.expenses[j].id===id){e=DB.expenses[j];break}}if(!e)return;$('expenseModalTitle').textContent='✏️ تعديل';$('editExpenseId').value=id;$('expenseDate').value=e.date;$('expenseDesc').value=e.desc;$('expenseCategory').value=e.category;$('expenseAmount').value=e.amount;openModal('expenseModal')}
-function saveExpense(){var desc=$('expenseDesc').value.trim(),amount=Number($('expenseAmount').value),date=$('expenseDate').value,cat=$('expenseCategory').value,eid=$('editExpenseId').value;if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.expenses.length;i++){if(DB.expenses[i].id==eid){DB.expenses[i].desc=desc;DB.expenses[i].amount=amount;DB.expenses[i].date=date;DB.expenses[i].category=cat;break}}showToast('✅ اتعدل')}else{DB.expenses.push({id:uid(),date:date,desc:desc,category:cat,amount:amount});showToast('✅ اتسجل')}saveDB();closeModal('expenseModal');renderFinance()}
+function openExpenseModal(){$('expenseModalTitle').textContent='💸 إضافة مصروف';$('editExpenseId').value='';$('expenseDate').value=today();$('expenseDesc').value='';$('expenseCategory').value='أخرى';$('expenseType').value='مصروفات تشغيلية';$('expenseAmount').value='';$('expensePayment').value='نقداً';$('expenseNotes').value='';openModal('expenseModal')}
+function editExpense(id){var e=null;for(var j=0;j<DB.expenses.length;j++){if(DB.expenses[j].id===id){e=DB.expenses[j];break}}if(!e)return;$('expenseModalTitle').textContent='✏️ تعديل';$('editExpenseId').value=id;$('expenseDate').value=e.date;$('expenseDesc').value=e.desc;$('expenseCategory').value=e.category;$('expenseType').value=e.type||'مصروفات تشغيلية';$('expenseAmount').value=e.amount;$('expensePayment').value=e.payment||'نقداً';$('expenseNotes').value=e.notes||'';openModal('expenseModal')}
+function saveExpense(){var desc=$('expenseDesc').value.trim(),amount=Number($('expenseAmount').value),date=$('expenseDate').value,cat=$('expenseCategory').value,type=$('expenseType').value,payment=$('expensePayment').value,notes=$('expenseNotes').value.trim(),eid=$('editExpenseId').value;if(!desc||!amount||!date)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.expenses.length;i++){if(DB.expenses[i].id==eid){DB.expenses[i].desc=desc;DB.expenses[i].amount=amount;DB.expenses[i].date=date;DB.expenses[i].category=cat;DB.expenses[i].type=type;DB.expenses[i].payment=payment;DB.expenses[i].notes=notes;break}}showToast('✅ اتعدل')}else{DB.expenses.push({id:uid(),date:date,desc:desc,category:cat,type:type,amount:amount,payment:payment,notes:notes});showToast('✅ اتسجل')}saveDB();closeModal('expenseModal');renderFinance()}
 function delExpense(id){askConfirm('حذف المصروف','متأكدة من الحذف؟',function(){DB.expenses=DB.expenses.filter(function(x){return x.id!==id});saveDB();renderFinance();showToast('🗑️ اتحذف')})}
 
-function openInvoiceModal(){$('invoiceModalTitle').textContent='🧾 إضافة فاتورة';$('editInvoiceId').value='';$('invoiceMonth').value=thisMonth();$('invoiceAmount').value='';openModal('invoiceModal')}
-function editInvoice(id){var i=null;for(var j=0;j<DB.invoices.length;j++){if(DB.invoices[j].id===id){i=DB.invoices[j];break}}if(!i)return;$('invoiceModalTitle').textContent='✏️ تعديل';$('editInvoiceId').value=id;$('invoiceType').value=i.type;$('invoiceMonth').value=i.month;$('invoiceAmount').value=i.amount;$('invoiceStatus').value=i.status;openModal('invoiceModal')}
-function saveInvoice(){var month=$('invoiceMonth').value,amount=Number($('invoiceAmount').value),type=$('invoiceType').value,status=$('invoiceStatus').value,eid=$('editInvoiceId').value;if(!month||!amount)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.invoices.length;i++){if(DB.invoices[i].id==eid){DB.invoices[i].month=month;DB.invoices[i].amount=amount;DB.invoices[i].type=type;DB.invoices[i].status=status;break}}showToast('✅ اتعدل')}else{DB.invoices.push({id:uid(),type:type,month:month,amount:amount,status:status});showToast('✅ اتسجل')}saveDB();closeModal('invoiceModal');renderFinance()}
+function openInvoiceModal(){$('invoiceModalTitle').textContent='🧾 إضافة فاتورة';$('editInvoiceId').value='';$('invoiceType').value='كهرباء';$('invoiceMonth').value=thisMonth();$('invoiceAmount').value='';$('invoiceDueDate').value='';$('invoiceStatus').value='pending';openModal('invoiceModal')}
+function editInvoice(id){var i=null;for(var j=0;j<DB.invoices.length;j++){if(DB.invoices[j].id===id){i=DB.invoices[j];break}}if(!i)return;$('invoiceModalTitle').textContent='✏️ تعديل';$('editInvoiceId').value=id;$('invoiceType').value=i.type;$('invoiceMonth').value=i.month;$('invoiceAmount').value=i.amount;$('invoiceDueDate').value=i.dueDate||'';$('invoiceStatus').value=i.status;openModal('invoiceModal')}
+function saveInvoice(){var month=$('invoiceMonth').value,amount=Number($('invoiceAmount').value),type=$('invoiceType').value,status=$('invoiceStatus').value,dueDate=$('invoiceDueDate').value,eid=$('editInvoiceId').value;if(!month||!amount)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.invoices.length;i++){if(DB.invoices[i].id==eid){DB.invoices[i].month=month;DB.invoices[i].amount=amount;DB.invoices[i].type=type;DB.invoices[i].status=status;DB.invoices[i].dueDate=dueDate;break}}showToast('✅ اتعدل')}else{DB.invoices.push({id:uid(),type:type,month:month,amount:amount,status:status,dueDate:dueDate});showToast('✅ اتسجل')}saveDB();closeModal('invoiceModal');renderFinance()}
 function delInvoice(id){askConfirm('حذف الفاتورة','متأكدة من الحذف؟',function(){DB.invoices=DB.invoices.filter(function(x){return x.id!==id});saveDB();renderFinance();showToast('🗑️ اتحذف')})}
 
-function openSalaryModal(){$('salaryModalTitle').textContent='👷 إضافة موظف';$('editSalaryId').value='';$('salaryName').value='';$('salaryRole').value='';$('salaryAmount').value='';openModal('salaryModal')}
-function editSalary(id){var s=null;for(var j=0;j<DB.salaries.length;j++){if(DB.salaries[j].id===id){s=DB.salaries[j];break}}if(!s)return;$('salaryModalTitle').textContent='✏️ تعديل';$('editSalaryId').value=id;$('salaryName').value=s.name;$('salaryRole').value=s.role;$('salaryAmount').value=s.amount;openModal('salaryModal')}
-function saveSalary(){var name=$('salaryName').value.trim(),role=$('salaryRole').value.trim(),amount=Number($('salaryAmount').value),eid=$('editSalaryId').value;if(!name||!role||!amount)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.salaries.length;i++){if(DB.salaries[i].id==eid){DB.salaries[i].name=name;DB.salaries[i].role=role;DB.salaries[i].amount=amount;break}}showToast('✅ اتعدل')}else{DB.salaries.push({id:uid(),name:name,role:role,amount:amount});showToast('✅ اتضاف')}saveDB();closeModal('salaryModal');renderFinance()}
+function openSalaryModal(){$('salaryModalTitle').textContent='👷 إضافة موظف';$('editSalaryId').value='';$('salaryName').value='';$('salaryRole').value='';$('salaryAmount').value='';$('salaryBonus').value='0';$('salaryAllowance').value='0';$('salaryDeduction').value='0';openModal('salaryModal')}
+function editSalary(id){var s=null;for(var j=0;j<DB.salaries.length;j++){if(DB.salaries[j].id===id){s=DB.salaries[j];break}}if(!s)return;$('salaryModalTitle').textContent='✏️ تعديل';$('editSalaryId').value=id;$('salaryName').value=s.name;$('salaryRole').value=s.role;$('salaryAmount').value=s.amount;$('salaryBonus').value=s.bonus||0;$('salaryAllowance').value=s.allowance||0;$('salaryDeduction').value=s.deduction||0;openModal('salaryModal')}
+function saveSalary(){var name=$('salaryName').value.trim(),role=$('salaryRole').value.trim(),amount=Number($('salaryAmount').value),bonus=Number($('salaryBonus').value)||0,allowance=Number($('salaryAllowance').value)||0,deduction=Number($('salaryDeduction').value)||0,eid=$('editSalaryId').value;if(!name||!role||!amount)return showToast('⚠️ كمّلي الحقول');if(eid){for(var i=0;i<DB.salaries.length;i++){if(DB.salaries[i].id==eid){DB.salaries[i].name=name;DB.salaries[i].role=role;DB.salaries[i].amount=amount;DB.salaries[i].bonus=bonus;DB.salaries[i].allowance=allowance;DB.salaries[i].deduction=deduction;break}}showToast('✅ اتعدل')}else{DB.salaries.push({id:uid(),name:name,role:role,amount:amount,bonus:bonus,allowance:allowance,deduction:deduction});showToast('✅ اتضاف')}saveDB();closeModal('salaryModal');renderFinance()}
 function delSalary(id){askConfirm('حذف الموظف','متأكدة من الحذف؟',function(){DB.salaries=DB.salaries.filter(function(x){return x.id!==id});saveDB();renderFinance();showToast('🗑️ اتحذف')})}
 
 function openPartnersModal(){for(var i=1;i<=3;i++){$('partner'+i+'Name').value=DB.partners[i-1]||''}openModal('partnersModal')}
 function savePartners(){for(var i=1;i<=3;i++){var val=$('partner'+i+'Name').value.trim();if(val)DB.partners[i-1]=val}saveDB();closeModal('partnersModal');renderPartners();showToast('✅ اتحفظ')}
 
-function populateYears(){var s=$('financeYear'),cur=new Date().getFullYear(),ys=new Set([cur-1,cur,cur+1]);DB.expenses.forEach(function(e){ys.add(Number(e.date.slice(0,4)))});DB.income.forEach(function(i){ys.add(Number(i.date.slice(0,4)))});DB.invoices.forEach(function(i){ys.add(Number(i.month.slice(0,4)))});s.innerHTML=[...ys].sort(function(a,b){return b-a}).map(function(y){return '<option '+(y==cur?'selected':'')+'>'+y+'</option>'}).join('')}
+function openBudgetModal(){$('editBudgetId').value='';$('budgetItem').value='';$('budgetCategory').value='تشغيلية';$('budgetPlanned').value='';$('budgetMonth').value=thisMonth();openModal('budgetModal')}
+function saveBudget(){var item=$('budgetItem').value.trim(),cat=$('budgetCategory').value,planned=Number($('budgetPlanned').value),month=$('budgetMonth').value,eid=$('editBudgetId').value;if(!item||!planned)return showToast('⚠️ كمّلي الحقول');if(!DB.budget)DB.budget=[];if(eid){for(var i=0;i<DB.budget.length;i++){if(DB.budget[i].id==eid){DB.budget[i].item=item;DB.budget[i].category=cat;DB.budget[i].planned=planned;DB.budget[i].month=month;break}}}else{DB.budget.push({id:uid(),item:item,category:cat,planned:planned,month:month})}saveDB();closeModal('budgetModal');renderBudget();showToast('✅ اتحفظ')}
+
+function openAssetModal(){$('editAssetId').value='';$('assetName').value='';$('assetCategory').value='أثاث';$('assetDate').value=today();$('assetValue').value='';$('assetLife').value='5';$('assetStatus').value='جيد';openModal('assetModal')}
+function saveAsset(){var name=$('assetName').value.trim(),cat=$('assetCategory').value,date=$('assetDate').value,value=Number($('assetValue').value),life=Number($('assetLife').value)||5,status=$('assetStatus').value,eid=$('editAssetId').value;if(!name||!value)return showToast('⚠️ كمّلي الحقول');if(!DB.assets)DB.assets=[];if(eid){for(var i=0;i<DB.assets.length;i++){if(DB.assets[i].id==eid){DB.assets[i].name=name;DB.assets[i].category=cat;DB.assets[i].date=date;DB.assets[i].value=value;DB.assets[i].life=life;DB.assets[i].status=status;break}}}else{DB.assets.push({id:uid(),name:name,category:cat,date:date,value:value,life:life,status:status})}saveDB();closeModal('assetModal');renderAssets();showToast('✅ اتحفظ')}
+
+function openDebtModal(){$('editDebtId').value='';$('debtType').value='owe';$('debtParty').value='';$('debtAmount').value='';$('debtDueDate').value='';$('debtStatus').value='pending';$('debtNotes').value='';openModal('debtModal')}
+function editDebt(id){var d=null;for(var j=0;j<DB.debts.length;j++){if(DB.debts[j].id===id){d=DB.debts[j];break}}if(!d)return;$('editDebtId').value=id;$('debtType').value=d.type;$('debtParty').value=d.party;$('debtAmount').value=d.amount;$('debtDueDate').value=d.dueDate||'';$('debtStatus').value=d.status;$('debtNotes').value=d.notes||'';openModal('debtModal')}
+function saveDebt(){var type=$('debtType').value,party=$('debtParty').value.trim(),amount=Number($('debtAmount').value),dueDate=$('debtDueDate').value,status=$('debtStatus').value,notes=$('debtNotes').value.trim(),eid=$('editDebtId').value;if(!party||!amount)return showToast('⚠️ كمّلي الحقول');if(!DB.debts)DB.debts=[];if(eid){for(var i=0;i<DB.debts.length;i++){if(DB.debts[i].id==eid){DB.debts[i].type=type;DB.debts[i].party=party;DB.debts[i].amount=amount;DB.debts[i].dueDate=dueDate;DB.debts[i].status=status;DB.debts[i].notes=notes;break}}}else{DB.debts.push({id:uid(),type:type,party:party,amount:amount,dueDate:dueDate,status:status,notes:notes})}saveDB();closeModal('debtModal');renderDebts();showToast('✅ اتحفظ')}
+function delDebt(id){askConfirm('حذف','متأكدة؟',function(){DB.debts=DB.debts.filter(function(x){return x.id!==id});saveDB();renderDebts();showToast('🗑️ اتحذف')})}
+
+function openPaymentModal(){
+  populateStudentFilter();
+  $('paymentStudent').value='';
+  $('paymentMonth').value=thisMonth();
+  $('paymentAmount').value='';
+  $('paymentMethod').value='نقداً';
+  $('paymentNotes').value='';
+  openModal('paymentModal');
+}
+function savePayment(){
+  var code=$('paymentStudent').value,month=$('paymentMonth').value,amount=Number($('paymentAmount').value),method=$('paymentMethod').value,notes=$('paymentNotes').value.trim();
+  if(!code||!amount)return showToast('⚠️ كمّلي الحقول');
+  var s=null;for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
+  if(!s)return showToast('⚠️ طالب غير موجود');
+  if(!DB.payments)DB.payments=[];
+  var existing=DB.payments.find(function(p){return p.studentCode===code && p.month===month});
+  if(existing){existing.paid=(existing.paid||0)+amount;existing.transactions=existing.transactions||[];existing.transactions.push({amount:amount,method:method,date:today(),notes:notes})}
+  else{DB.payments.push({id:uid(),studentCode:code,studentName:s.name,month:month,required:Number(s.fees||0),paid:amount,status:amount>=Number(s.fees||0)?'paid':'partial',transactions:[{amount:amount,method:method,date:today(),notes:notes}]})}
+  saveDB();closeModal('paymentModal');renderStudentFinance();showToast('✅ اتسجلت الدفعة');
+}
+
+function populateYears(){
+  var s=$('financeYear'),cur=new Date().getFullYear(),ys=new Set([cur-1,cur,cur+1]);
+  DB.expenses.forEach(function(e){if(e.date)ys.add(Number(e.date.slice(0,4)))});
+  DB.income.forEach(function(i){if(i.date)ys.add(Number(i.date.slice(0,4)))});
+  DB.invoices.forEach(function(i){if(i.month)ys.add(Number(i.month.slice(0,4)))});
+  s.innerHTML=[...ys].sort(function(a,b){return b-a}).map(function(y){return '<option '+(y==cur?'selected':'')+'>'+y+'</option>'}).join('');
+}
 
 function openModal(id){$(id).classList.remove('hv')}
 function closeModal(id){$(id).classList.add('hv')}
@@ -425,77 +1014,49 @@ function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('sho
 
 function initFinance(){populateYears();renderFinance()}
 
-// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
-  
-  if (window._unsubscribeSync) {
-    try { window._unsubscribeSync(); } catch(e) {}
-  }
-  
+  if (window._unsubscribeSync) {try { window._unsubscribeSync(); } catch(e) {}}
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
-    
     try {
       console.log('🔄 تغيير جديد من Firebase!');
-      
-      Object.keys(newData).forEach(function(k) {
-        if (newData[k] !== undefined) {
-          DB[k] = newData[k];
-        }
-      });
-      
+      Object.keys(newData).forEach(function(k) {if (newData[k] !== undefined) {DB[k] = newData[k];}});
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
-      
       renderFinance();
-      
       console.log('✅ تم تحديث الصفحة من Firebase');
-    } catch(e) {
-      console.error('❌ خطأ في المزامنة:', e);
-    } finally {
-      setTimeout(function() { isRemoteUpdate = false; }, 2000);
-    }
+    } catch(e) {console.error('❌ خطأ في المزامنة:', e);}
+    finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
   });
 }
 
-// ✅ NEW: مزامنة يدوية - تمنع الـ double render
 function manualSync() {
   showToast('🔄 جاري المزامنة...');
-  
   isManualSyncing = true;
-  
   loadDB().then(function() {
     renderFinance();
-    
     showToast('✅ تمت المزامنة');
-    
-    setTimeout(function() {
-      isManualSyncing = false;
-      console.log('🔥 Real-time Sync مُعاد تشغيله');
-    }, 3000);
+    setTimeout(function() {isManualSyncing = false;}, 3000);
   });
 }
 
-// ✅ FIX: restoreSession يقبل admin فقط
 function restoreSession(){
-  loadDB().then(function(){
-    var raw=Safe.get(SES_KEY);
-    if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
-    try{
-      var s=JSON.parse(raw);
-      var u=null;
-      for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-      if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
-      if(u&&u.role==='admin'){console.log('Restoring session for:', u.name);currentUser=u;enterSystem(u)}
-      else{console.log('No valid session');$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-    }catch(e){console.error('Session restore error:', e);$('loginView').classList.remove('hv');$('mainView').classList.add('hv')}
-  });
+  var raw=Safe.get(SES_KEY);
+  if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
+  try{
+    var s=JSON.parse(raw);
+    var rawDB=Safe.get(DB_KEY);
+    if(rawDB){try{var p=JSON.parse(rawDB);var d=makeDB();Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});DB=d;}catch(e){}}
+    var u=null;
+    for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
+    if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
+    if(u&&u.role==='admin'){console.log('✅ Session restored:', u.name);currentUser=u;enterSystem(u);loadDB();}
+    else{$('loginView').classList.remove('hv');$('mainView').classList.add('hv');}
+  }catch(e){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');}
 }
 
-// Event Listeners
 $('loginBtn').addEventListener('click',doLogin);
 $('loginPassword').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
 $('loginId').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin()});
@@ -506,6 +1067,8 @@ $('syncBtn').addEventListener('click',manualSync);
 $('openSidebarBtn').addEventListener('click',openSidebar);
 $('closeSidebarBtn').addEventListener('click',closeSidebar);
 $('financeYear').addEventListener('change',renderFinance);
+$('financeMonth').addEventListener('change',renderFinance);
+$('studentFilter').addEventListener('change',renderStudentFinance);
 $('addIncomeBtn').addEventListener('click',openIncomeModal);
 $('saveIncomeBtn').addEventListener('click',saveIncome);
 $('addExpenseBtn').addEventListener('click',openExpenseModal);
@@ -516,6 +1079,14 @@ $('addSalaryBtn').addEventListener('click',openSalaryModal);
 $('saveSalaryBtn').addEventListener('click',saveSalary);
 $('editPartnersBtn').addEventListener('click',openPartnersModal);
 $('savePartnersBtn').addEventListener('click',savePartners);
+$('addBudgetBtn').addEventListener('click',openBudgetModal);
+$('saveBudgetBtn').addEventListener('click',saveBudget);
+$('addAssetBtn').addEventListener('click',openAssetModal);
+$('saveAssetBtn').addEventListener('click',saveAsset);
+$('addDebtBtn').addEventListener('click',openDebtModal);
+$('saveDebtBtn').addEventListener('click',saveDebt);
+$('addPaymentBtn').addEventListener('click',openPaymentModal);
+$('savePaymentBtn').addEventListener('click',savePayment);
 $('confirmYes').addEventListener('click',function(){closeModal('confirmModal');if(confirmCb){var f=confirmCb;confirmCb=null;f()}});
 $('confirmNo').addEventListener('click',function(){closeModal('confirmModal')});
 
@@ -525,11 +1096,11 @@ var closeBtns=document.querySelectorAll('.closeModal-btn');for(var i=0;i<closeBt
 
 window.addEventListener('resize',function(){if(window.innerWidth>=1024)closeSidebar()});
 
-// Make functions global for onclick
 window.editIncome=editIncome;window.delIncome=delIncome;
 window.editExpense=editExpense;window.delExpense=delExpense;
 window.editInvoice=editInvoice;window.delInvoice=delInvoice;
 window.editSalary=editSalary;window.delSalary=delSalary;
+window.editDebt=editDebt;window.delDebt=delDebt;
 
 restoreSession();
 </script>
