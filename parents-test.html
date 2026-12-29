@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/cairo@latest/arabic-800-normal.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="kimkim-config.js"></script>
-<script src="kimkim-attendance-fix.js"></script>
 <style>
 :root{--ink:#241b4d;--soft:#5b5480;--pri:#4f46e5;--vio:#7c3aed;--mag:#db2777;--amb:#f59e0b;--em:#059669;--sky:#0284c7;--red:#dc2626;--bg:#f3f2fb;--line:#e6e3f5}
 *{font-family:'Cairo',sans-serif;box-sizing:border-box}
@@ -47,6 +46,8 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 .acc-ico{width:38px;height:38px;border-radius:.8rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;flex-shrink:0}
 .acc-title{flex:1;min-width:0;font-weight:800;font-size:.95rem}
 .acc-sub{font-size:.7rem;color:var(--soft);font-weight:700;margin-top:.1rem}
+.acc-badge{background:#eef2ff;color:var(--pri);font-size:.7rem;font-weight:800;padding:.25rem .6rem;border-radius:99px;white-space:nowrap}
+.acc-badge.done{background:#dcfce7;color:#166534}
 .acc-chev{color:#a8a3c7;font-size:.9rem;transition:transform .25s}
 .acc-body{display:none;padding:0 .5rem 1rem;overflow:hidden}
 .acc-body.open{display:block;animation:fu .3s ease both}
@@ -68,7 +69,7 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 <p class="text-xs text-gray-400 mt-1">تابعي طفلك يومياً</p>
 </div>
 <div class="space-y-4">
-<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="1001"></div>
+<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="أدخلي رقم الطالب"></div>
 <div><label class="lbl">كلمة المرور</label>
 <div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
 <button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
@@ -77,10 +78,8 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
 </div>
 <div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#ecfdf5,#d1fae5);border:2px solid #a7f3d0">
-<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--em)"><i class="fas fa-key" style="color:var(--amb)"></i> بيانات تجريبية</div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 سارة أحمد:</b> <span class="font-mono">1001 / 123456</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 عمر خالد:</b> <span class="font-mono">1002 / 123456</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 يوسف محمد:</b> <span class="font-mono">1003 / 123456</span></div>
+<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--em)"><i class="fas fa-info-circle"></i> ملاحظة</div>
+<p class="text-gray-600">استخدمي رقم الطالب وكلمة المرور اللي أخدتيها من الإدارة</p>
 </div>
 </div>
 </div>
@@ -146,111 +145,190 @@ function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOSt
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
+// ✅ FIX: students فاضي - البيانات هتيجي من localStorage/Firebase
 function makeDB(){
-var cm=thisMonth();
-return{
-users:[
-{id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
-{id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},
-{id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
-{id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
-],
-students:[
-{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
-{id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
-{id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},
-{id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
-{id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}
-],
-monthlyAssessments:{},assessments:{},
-reports:[
-{id:uid(),studentCode:'1001',studentName:'سارة أحمد',date:today(),mood:'happy',rating:5,psychology:{notes:'سألت عن ماما مرة واحدة 💛'},education:{activity:'حرف الألف',learned:'كتبت حرف الألف 5 مرات'},skills:{new:'مسك القلم'},teacherMessage:'سارة كانت نجمة الفصل! 💕',files:[]},
-{id:uid()+1,studentCode:'1001',studentName:'سارة أحمد',date:shiftDays(-1),mood:'excited',rating:4,psychology:{notes:'متحمسة جداً'},education:{activity:'رسم',learned:'رسمت شجرة'},skills:{new:'استخدام الألوان'},teacherMessage:'يوم جميل! 🌟',files:[]}
-],
-expenses:[],income:[],invoices:[],salaries:[],partners:[],
-messages:[{id:uid()+60,from:'أحمد محمد',studentCode:'1001',subject:'شكراً',body:'النظام ممتاز 💛',date:new Date().toISOString()}],
-payments:[
-{id:uid()+10,studentCode:'1001',month:cm,required:500,paid:200,status:'partial',transactions:[{amount:200,method:'فودافون كاش',date:today(),notes:'دفعة أولى'}]},
-{id:uid()+11,studentCode:'1002',month:cm,required:550,paid:550,status:'paid',transactions:[{amount:550,method:'نقداً',date:today()}]},
-{id:uid()+12,studentCode:'1003',month:cm,required:500,paid:0,status:'unpaid',transactions:[]}
-],
-attendance:[
-{id:uid()+20,type:'student',userId:1,studentCode:'1001',date:today(),status:'present',notes:''},
-{id:uid()+21,type:'student',userId:1,studentCode:'1001',date:shiftDays(-1),status:'present',notes:''},
-{id:uid()+22,type:'student',userId:1,studentCode:'1001',date:shiftDays(-2),status:'late',notes:'تأخر 10 دقائق'}
-],
-actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{}
-};
+  return{
+    users:[
+      {id:1,loginId:'admin1@kimkim.com',password:'102030',role:'admin',name:'المدير الرئيسي',type:'admin'},
+      {id:2,loginId:'em',password:'111213',role:'data_manager',name:'مدير إدخال البيانات',type:'employee'},
+      {id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
+      {id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
+    ],
+    students:[],  // ✅ فاضي - الطلاب الحقيقيين هيجوا من localStorage/Firebase
+    monthlyAssessments:{},
+    assessments:{},
+    reports:[],
+    expenses:[],
+    income:[],
+    invoices:[],
+    salaries:[],
+    partners:[],
+    messages:[],
+    payments:[],
+    attendance:[],
+    actionHistory:[],
+    dataEntrants:[],
+    dailyReports:[],
+    dailyEvaluations:{}
+  };
 }
 
 var DB=makeDB(), currentUser=null;
 
-function loadDB(){
-  return new Promise(function(resolve){
-    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-      window.KIMKIM.loadFromFirestore().then(function(fbData){
-        if(fbData && fbData.students){
-          var d=makeDB();
-          Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
-          DB=d;
-          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          resolve(d);
-          return;
-        }
-        loadFromLocalStorage(resolve);
-      }).catch(function(){loadFromLocalStorage(resolve)});
-    }else{
-      loadFromLocalStorage(resolve);
-    }
-  });
-}
-
-function loadFromLocalStorage(resolve){
-  var raw=Safe.get(DB_KEY);
+// ✅ FIX: loadDB يدمج البيانات بشكل صحيح
+async function loadDB(){
+  const d=makeDB();
+  
+  // ✅ 1. نقرأ من localStorage أولاً (فوري)
+  const raw=Safe.get(DB_KEY);
   if(raw){
     try{
-      var p=JSON.parse(raw);
-      var d=makeDB();
-      Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+      const p=JSON.parse(raw);
+      Object.keys(p).forEach(function(k){
+        if(k!=='users' && p[k]!==undefined){
+          // ✅ دمج خاص لـ monthlyAssessments (object)
+          if(k==='monthlyAssessments' && typeof p[k]==='object'){
+            Object.keys(p[k]).forEach(function(key){
+              d[k][key]=p[k][key];
+            });
+          }
+          // ✅ دمج خاص لـ dailyReports (array)
+          else if(k==='dailyReports' && Array.isArray(p[k])){
+            p[k].forEach(function(item){
+              if(!d[k].find(function(x){return x.id===item.id})){
+                d[k].push(item);
+              }
+            });
+          }
+          // ✅ دمج خاص لـ reports (array)
+          else if(k==='reports' && Array.isArray(p[k])){
+            p[k].forEach(function(item){
+              if(!d[k].find(function(x){return x.id===item.id})){
+                d[k].push(item);
+              }
+            });
+          }
+          // ✅ دمج خاص لـ students (array) - الأهم!
+          else if(k==='students' && Array.isArray(p[k])){
+            d[k]=p[k];  // ✅ نستبدل بالطلاب الحقيقيين
+          }
+          else{
+            d[k]=p[k];
+          }
+        }
+      });
+      
+      // ✅ دمج المستخدمين
+      if(p.users && Array.isArray(p.users)){
+        p.users.forEach(function(u){
+          const exists=d.users.find(function(x){return x.loginId===u.loginId});
+          if(!exists) d.users.push(u);
+          else Object.keys(u).forEach(function(key){exists[key]=u[key]});
+        });
+      }
+      
       DB=d;
-      resolve(d);
-      return;
-    }catch(e){}
+      console.log('✅ تم تحميل البيانات من localStorage');
+      console.log('📊 عدد الطلاب:', DB.students.length);
+      console.log('📊 monthlyAssessments:', Object.keys(DB.monthlyAssessments).length, 'تقييم');
+      console.log('📊 dailyReports:', DB.dailyReports.length, 'تقرير');
+      console.log('📊 reports:', DB.reports.length, 'تقرير');
+    }catch(e){
+      console.warn('⚠️ localStorage parse error:', e);
+    }
   }
-  resolve(makeDB());
+  
+  // ✅ 2. نحدّث من Firebase في الخلفية
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    window.KIMKIM.loadFromFirestore().then(function(fbData){
+      if(fbData && fbData.students){
+        console.log('✅ تم تحديث البيانات من Firebase');
+        Object.keys(fbData).forEach(function(k){
+          if(k!=='users' && fbData[k]!==undefined){
+            if(k==='monthlyAssessments' && typeof fbData[k]==='object'){
+              Object.keys(fbData[k]).forEach(function(key){
+                if(!DB[k][key]) DB[k][key]=fbData[k][key];
+              });
+            }
+            else if(k==='dailyReports' && Array.isArray(fbData[k])){
+              fbData[k].forEach(function(item){
+                if(!DB[k].find(function(x){return x.id===item.id})){
+                  DB[k].push(item);
+                }
+              });
+            }
+            else if(k==='reports' && Array.isArray(fbData[k])){
+              fbData[k].forEach(function(item){
+                if(!DB[k].find(function(x){return x.id===item.id})){
+                  DB[k].push(item);
+                }
+              });
+            }
+            else if(k==='students' && Array.isArray(fbData[k])){
+              DB[k]=fbData[k];  // ✅ نستبدل بالطلاب الحقيقيين من Firebase
+            }
+            else{
+              DB[k]=fbData[k];
+            }
+          }
+        });
+        try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
+        if(currentUser) initParent();
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase failed:', e);
+    });
+  }
+  
+  return d;
 }
 
-function saveDB(){
+async function saveDB(){
   try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
-    window.KIMKIM.saveToFirestore(DB).catch(function(){});
+    try{
+      const success=await window.KIMKIM.saveToFirestore(DB);
+      if(success) console.log('✅ تم المزامنة مع Firebase');
+    }catch(e){console.warn('⚠️ Firebase save error:', e);}
   }
 }
 
-function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
+function togglePass(){
+var i=$('loginPassword');
+var ic=$('passIcon');
+if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
+else{i.type='password';ic.className='fas fa-eye'}
+}
 
-function doLogin(){
+async function doLogin(){
 var id=$('loginId').value.trim();
 var pw=$('loginPassword').value;
 var errEl=$('loginError');
 function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-loadDB().then(function(){
-  var u=null,i;
-  for(i=0;i<DB.students.length;i++){
-    if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
+
+DB=await loadDB();
+
+console.log('🔍 محاولة تسجيل دخول برقم:', id);
+console.log('📊 الطلاب المتاحين:', DB.students.map(function(s){return s.code+' - '+s.name}));
+
+var u=null,i;
+for(i=0;i<DB.students.length;i++){
+  if(DB.students[i].code===id&&pw==='123456'){
+    u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};
+    break;
   }
-  if(!u){
-    for(i=0;i<DB.users.length;i++){
-      if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
-    }
+}
+if(!u){
+  for(i=0;i<DB.users.length;i++){
+    if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
   }
-  if(!u)return fail('❌ بيانات غير صحيحة');
-  if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
-  currentUser=u;
-  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
-  enterSystem(u);
-});
+}
+if(!u)return fail('❌ بيانات غير صحيحة أو الطالب مش موجود');
+if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
+currentUser=u;
+Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
+enterSystem(u);
 }
 
 function enterSystem(u){
@@ -265,6 +343,8 @@ $('childName').textContent=s.name;
 $('childCode').textContent=s.code;
 $('childClass').textContent=s.class;
 $('childAvatar').textContent=s.name.charAt(0);
+}else{
+  console.warn('⚠️ الطالب مش موجود في DB:', u.studentCode);
 }
 initParent();
 setTimeout(setupRealtimeSync, 1000);
@@ -299,113 +379,173 @@ renderChildAtt();
 }
 
 function renderChildAtt(){
+if(!currentUser)return;
 var cm=thisMonth();
-var recs=[];
-if(window.KIMKIM_ATT && window.KIMKIM_ATT.filterForParent){
-  recs=window.KIMKIM_ATT.filterForParent(DB, currentUser.studentCode, cm);
-}else{
-  var stu=(DB.students||[]).find(function(s){return String(s.code)===String(currentUser.studentCode)});
-  recs=(DB.attendance||[]).filter(function(a){
-    if(!a.date || String(a.date).indexOf(cm)!==0) return false;
-    return String(a.studentCode)===String(currentUser.studentCode) || (stu && a.type==='student' && String(a.userId)===String(stu.id));
-  });
-}
+var recs=DB.attendance.filter(function(a){return a.studentCode===currentUser.studentCode&&a.date.indexOf(cm)===0});
 var p=0;
 for(var i=0;i<recs.length;i++){if(recs[i].status!=='absent')p++}
 $('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—';
 }
 
 function renderParentReports(){
-var l=DB.reports.filter(function(r){return r.studentCode===currentUser.studentCode});
-var byDate={};
-for(var i=0;i<l.length;i++){var r=l[i];if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r)}
-var dates=Object.keys(byDate).sort(function(a,b){return b.localeCompare(a)});
-var el=$('parentReportsList');
-if(dates.length===0){
-el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';
-return;
-}
-var html='';
-for(var i=0;i<dates.length;i++){
-var date=dates[i];
-var reports=byDate[date];
-var isToday=date===today();
-var dateLabel=isToday?'<span class="chip pc-paid">اليوم</span>':'<span class="chip" style="background:#e0f2fe;color:#075985">'+date+'</span>';
-html+='<div class="report-card fade">';
-html+='<div class="acc-head" data-acc-head="1" style="background:linear-gradient(100deg,#eef2ff,transparent)">';
-html+='<div class="acc-ico" style="background:linear-gradient(135deg,var(--amb),var(--mag))">📅</div>';
-html+='<div class="flex-1 min-w-0"><div class="acc-title">تقرير يوم '+date+'</div>';
-html+='<div class="acc-sub">'+reports.length+' تقرير • '+esc(reports[0].studentName)+'</div></div>';
-html+='<div class="flex items-center gap-2">'+dateLabel+'<i class="fas fa-chevron-down acc-chev"></i></div>';
-html+='</div>';
-html+='<div class="acc-body">';
-for(var j=0;j<reports.length;j++){
-var r=reports[j];
-var moodEmoji={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'}[r.mood]||'😐';
-html+='<div class="p-4" style="border-bottom:1px solid var(--line)">';
-html+='<div class="flex items-center gap-3 mb-3"><div class="text-4xl">'+moodEmoji+'</div>';
-html+='<div><div class="font-extrabold">'+esc(r.studentName)+'</div>';
-html+='<div class="text-xs text-gray-500">⭐ '+r.rating+'/5</div></div></div>';
-if(r.psychology&&r.psychology.notes){html+='<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--mag)">💖 ملاحظات نفسية</div><div class="text-sm">'+esc(r.psychology.notes)+'</div></div>'}
-if(r.education&&r.education.learned){html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">'+esc(r.education.learned)+'</div></div>'}
-if(r.skills&&r.skills.new){html+='<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">'+esc(r.skills.new)+'</div></div>'}
-if(r.teacherMessage){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherMessage)+'</div></div>'}
-html+='</div>';
-}
-html+='</div></div>';
-}
-el.innerHTML=html;
+  if(!currentUser)return;
+  var reportsFromDB = DB.reports || [];
+  var reportsFromDaily = DB.dailyReports || [];
+  
+  var l = reportsFromDB.filter(function(r){return r.studentCode===currentUser.studentCode});
+  var l2 = reportsFromDaily.filter(function(r){return r.studentCode===currentUser.studentCode});
+  
+  var allReports = l.concat(l2);
+  allReports.sort(function(a,b){return (b.date||'').localeCompare(a.date||'')});
+  
+  var byDate={};
+  for(var i=0;i<allReports.length;i++){
+    var r=allReports[i];
+    var dateKey=r.date||today();
+    if(!byDate[dateKey])byDate[dateKey]=[];
+    byDate[dateKey].push(r);
+  }
+  
+  var dates=Object.keys(byDate).sort(function(a,b){return b.localeCompare(a)});
+  var el=$('parentReportsList');
+  
+  if(dates.length===0){
+    el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📭</div><p class="font-bold text-gray-500">لسه مفيش تقارير</p><p class="text-sm text-gray-400 mt-1">أول ما المعلمة تبعت تقرير هتلاقيه هنا فوراً 💌</p></div>';
+    return;
+  }
+  
+  var html='';
+  for(var i=0;i<dates.length;i++){
+    var date=dates[i];
+    var reports=byDate[date];
+    var isToday=date===today();
+    var dateLabel=isToday?'<span class="chip pc-paid">اليوم</span>':'<span class="chip" style="background:#e0f2fe;color:#075985">'+date+'</span>';
+    html+='<div class="report-card fade">';
+    html+='<div class="acc-head" data-acc-head="1" style="background:linear-gradient(100deg,#eef2ff,transparent)">';
+    html+='<div class="acc-ico" style="background:linear-gradient(135deg,var(--amb),var(--mag))">📅</div>';
+    html+='<div class="flex-1 min-w-0"><div class="acc-title">تقرير يوم '+date+'</div>';
+    html+='<div class="acc-sub">'+reports.length+' تقرير</div></div>';
+    html+='<div class="flex items-center gap-2">'+dateLabel+'<i class="fas fa-chevron-down acc-chev"></i></div>';
+    html+='</div>';
+    html+='<div class="acc-body">';
+    for(var j=0;j<reports.length;j++){
+      var r=reports[j];
+      var moodEmoji='😐';
+      if(r.mood){
+        moodEmoji={happy:'😄',excited:'🤩',normal:'😐',tired:'😴',sad:'😢'}[r.mood]||'😐';
+      }
+      html+='<div class="p-4" style="border-bottom:1px solid var(--line)">';
+      html+='<div class="flex items-center gap-3 mb-3"><div class="text-4xl">'+moodEmoji+'</div>';
+      html+='<div><div class="font-extrabold">'+esc(r.studentName||'—')+'</div>';
+      if(r.rating)html+='<div class="text-xs text-gray-500">⭐ '+r.rating+'/5</div>';
+      html+='</div></div>';
+      
+      if(r.data){
+        if(r.data.hygiene){
+          var hygieneItems=[];
+          if(r.data.hygiene.hand_hygiene)hygieneItems.push('نظافة اليدين ✅');
+          if(r.data.hygiene.facial_cleansing)hygieneItems.push('تنظيف الوجه ✅');
+          if(hygieneItems.length>0){
+            html+='<div class="rounded-xl p-3 mb-2" style="background:#f0fdf4;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">🧼 النظافة</div><div class="text-sm">'+hygieneItems.join(' • ')+'</div></div>';
+          }
+        }
+        if(r.data.mood){
+          var moodItems=[];
+          if(r.data.mood.happy_cheerful)moodItems.push('سعيد 😄');
+          if(r.data.mood.calm_relaxed)moodItems.push('هادئ 😌');
+          if(r.data.mood.frequent_crying)moodItems.push('بكاء 😢');
+          if(moodItems.length>0){
+            html+='<div class="rounded-xl p-3 mb-2" style="background:#fef3c7;border:1px solid #fcd34d"><div class="text-xs font-bold mb-1" style="color:var(--amb)">😊 المزاج</div><div class="text-sm">'+moodItems.join(' • ')+'</div></div>';
+          }
+        }
+        if(r.data.educational){
+          var eduItems=[];
+          if(r.data.educational.general_knowledge)eduItems.push('معرفة عامة: '+r.data.educational.general_knowledge);
+          if(r.data.educational.fine_motor)eduItems.push('مهارات حركية: '+r.data.educational.fine_motor);
+          if(r.data.educational.today_subject)eduItems.push('موضوع اليوم: '+r.data.educational.today_subject);
+          if(r.data.educational.topic_covered)eduItems.push('تم تغطية: '+r.data.educational.topic_covered);
+          if(eduItems.length>0){
+            html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 التعليم</div><div class="text-sm">'+eduItems.join('<br>')+'</div></div>';
+          }
+        }
+        if(r.data.response){
+          var respText={excellent:'ممتازة 🌟',good:'جيدة 👍',moderate:'متوسطة',needed_assistance:'تحتاج مساعدة',limited:'محدودة'}[r.data.response]||r.data.response;
+          html+='<div class="rounded-xl p-3 mb-2" style="background:#fce7f3;border:1px solid #f9a8d4"><div class="text-xs font-bold mb-1" style="color:var(--mag)">⭐ المشاركة</div><div class="text-sm">'+respText+'</div></div>';
+        }
+      }else{
+        if(r.psychology&&r.psychology.notes){html+='<div class="msg-bubble mb-2"><div class="text-xs font-bold mb-1" style="color:var(--mag)">💖 ملاحظات نفسية</div><div class="text-sm">'+esc(r.psychology.notes)+'</div></div>'}
+        if(r.education&&r.education.learned){html+='<div class="rounded-xl p-3 mb-2" style="background:#e0f2fe;border:1px solid #bae6fd"><div class="text-xs font-bold mb-1" style="color:var(--sky)">📚 اتعلم إيه النهارده</div><div class="text-sm">'+esc(r.education.learned)+'</div></div>'}
+        if(r.skills&&r.skills.new){html+='<div class="rounded-xl p-3 mb-2" style="background:#dcfce7;border:1px solid #86efac"><div class="text-xs font-bold mb-1" style="color:var(--em)">✨ مهارة جديدة</div><div class="text-sm">'+esc(r.skills.new)+'</div></div>'}
+      }
+      
+      if(r.teacherNotes){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherNotes)+'</div></div>'}
+      else if(r.teacherMessage){html+='<div class="msg-bubble"><div class="text-sm">'+esc(r.teacherMessage)+'</div></div>'}
+      html+='</div>';
+    }
+    html+='</div></div>';
+  }
+  el.innerHTML=html;
 
-var heads=el.querySelectorAll('[data-acc-head="1"]');
-for(var i=0;i<heads.length;i++){
-heads[i].addEventListener('click',function(){
-this.classList.toggle('open');
-var body=this.nextElementSibling;
-if(body)body.classList.toggle('open');
-});
-}
-if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibling;if(b)b.classList.add('open')}
+  var heads=el.querySelectorAll('[data-acc-head="1"]');
+  for(var i=0;i<heads.length;i++){
+    heads[i].addEventListener('click',function(){
+      this.classList.toggle('open');
+      var body=this.nextElementSibling;
+      if(body)body.classList.toggle('open');
+    });
+  }
+  if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibling;if(b)b.classList.add('open')}
 }
 
 function renderParentAssessments(){
-var code=currentUser.studentCode;
-var el=$('parentAssessmentsList');
-var keys=Object.keys(DB.monthlyAssessments||{}).filter(function(k){return k.indexOf(code+'_')===0});
-if(keys.length===0){
-el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش تقييم شهري</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';
-return;
-}
-var html='';
-for(var i=0;i<keys.length;i++){
-var key=keys[i];
-var parts=key.split('_');
-var month=parts[1];
-var a=DB.monthlyAssessments[key];
-html+='<div class="assess-card fade">';
-html+='<div class="flex items-center justify-between mb-3">';
-html+='<div><div class="font-extrabold text-lg" style="color:var(--pri)">📅 تقييم شهر '+month+'</div>';
-html+='<div class="text-xs text-gray-500">الأخصائي: '+esc(a.specialist||'د.منى المصري')+'</div></div>';
-if(a.updatedAt){html+='<div class="text-[10px] text-gray-400">'+a.updatedAt.slice(0,10)+'</div>'}
-html+='</div>';
-if(a.final){
-html+='<div class="space-y-2 text-xs">';
-if(a.final.mastered)html+='<div class="rounded-lg p-2" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> '+esc(a.final.mastered)+'</div>';
-if(a.final.assisted)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> '+esc(a.final.assisted)+'</div>';
-if(a.final.foundation)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> '+esc(a.final.foundation)+'</div>';
-if(a.final.notyet)html+='<div class="rounded-lg p-2" style="background:#f3e8ff"><b style="color:var(--vio)">🔍 لم تظهر:</b> '+esc(a.final.notyet)+'</div>';
-if(a.final.needtrain)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> '+esc(a.final.needtrain)+'</div>';
-if(a.final.acquired)html+='<div class="rounded-lg p-2" style="background:#ecfdf5"><b style="color:var(--em)">📚 المكتسبة:</b> '+esc(a.final.acquired)+'</div>';
-if(a.final.stilltrain)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">🔄 لسه محتاجة تدريب:</b> '+esc(a.final.stilltrain)+'</div>';
-if(a.final.recommend)html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
-if(a.final.redate)html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+esc(a.final.redate)+'</div>';
-html+='</div>';
-}else{html+='<p class="text-sm text-gray-400">لا يوجد ملخص نهائي بعد</p>'}
-html+='</div>';
-}
-el.innerHTML=html;
+  if(!currentUser)return;
+  var code=currentUser.studentCode;
+  var el=$('parentAssessmentsList');
+  
+  if(!DB.monthlyAssessments)DB.monthlyAssessments={};
+  
+  var keys=Object.keys(DB.monthlyAssessments).filter(function(k){return k.indexOf(code+'_')===0});
+  
+  console.log('🔍 بحث عن تقييمات للطالب:', code);
+  console.log('📊 كل المفاتيح في monthlyAssessments:', Object.keys(DB.monthlyAssessments));
+  console.log('📊 المفاتيح المطابقة:', keys);
+  
+  if(keys.length===0){
+    el.innerHTML='<div class="card p-12 text-center"><div class="text-6xl mb-3">📋</div><p class="font-bold text-gray-500">لسه مفيش تقييم شهري</p><p class="text-sm text-gray-400 mt-1">الأخصائي هيملا الاستمارة الشاملة من 14 قسم وهتظهر هنا 💌</p></div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<keys.length;i++){
+    var key=keys[i];
+    var parts=key.split('_');
+    var month=parts[1];
+    var a=DB.monthlyAssessments[key];
+    html+='<div class="assess-card fade">';
+    html+='<div class="flex items-center justify-between mb-3">';
+    html+='<div><div class="font-extrabold text-lg" style="color:var(--pri)">📅 تقييم شهر '+month+'</div>';
+    html+='<div class="text-xs text-gray-500">الأخصائي: '+esc(a.specialist||'د.منى المصري')+'</div></div>';
+    if(a.updatedAt){html+='<div class="text-[10px] text-gray-400">'+a.updatedAt.slice(0,10)+'</div>'}
+    html+='</div>';
+    if(a.final){
+      html+='<div class="space-y-2 text-xs">';
+      if(a.final.mastered)html+='<div class="rounded-lg p-2" style="background:#dcfce7"><b style="color:#166534">✅ أتقن:</b> '+esc(a.final.mastered)+'</div>';
+      if(a.final.assisted)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">💪 بمساعدة:</b> '+esc(a.final.assisted)+'</div>';
+      if(a.final.foundation)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🌱 تحتاج تأسيس:</b> '+esc(a.final.foundation)+'</div>';
+      if(a.final.notyet)html+='<div class="rounded-lg p-2" style="background:#f3e8ff"><b style="color:var(--vio)">🔍 لم تظهر:</b> '+esc(a.final.notyet)+'</div>';
+      if(a.final.needtrain)html+='<div class="rounded-lg p-2" style="background:#fee2e2"><b style="color:#991b1b">🎯 تحتاج تدريب:</b> '+esc(a.final.needtrain)+'</div>';
+      if(a.final.acquired)html+='<div class="rounded-lg p-2" style="background:#ecfdf5"><b style="color:var(--em)">📚 المكتسبة:</b> '+esc(a.final.acquired)+'</div>';
+      if(a.final.stilltrain)html+='<div class="rounded-lg p-2" style="background:#fef3c7"><b style="color:#92400e">🔄 لسه محتاجة تدريب:</b> '+esc(a.final.stilltrain)+'</div>';
+      if(a.final.recommend)html+='<div class="rounded-lg p-2" style="background:#eef2ff"><b style="color:var(--pri)">💡 توصيات:</b> '+esc(a.final.recommend)+'</div>';
+      if(a.final.redate)html+='<div class="rounded-lg p-2" style="background:#f0f9ff"><b style="color:var(--sky)">📅 إعادة التقييم:</b> '+a.final.redate+'</div>';
+      html+='</div>';
+    }else{html+='<p class="text-sm text-gray-400">لا يوجد ملخص نهائي بعد</p>'}
+    html+='</div>';
+  }
+  el.innerHTML=html;
 }
 
 function renderParentPayments(){
+if(!currentUser)return;
 var l=DB.payments.filter(function(p){return p.studentCode===currentUser.studentCode});
 l.sort(function(a,b){return b.month.localeCompare(a.month)});
 var el=$('parentPaymentInfo');
@@ -446,6 +586,7 @@ el.innerHTML=html;
 }
 
 function renderParentMsgs(){
+if(!currentUser)return;
 var l=DB.messages.filter(function(m){return m.studentCode===currentUser.studentCode}).slice(-10).reverse();
 var el=$('parentMsgs');
 if(l.length===0){el.innerHTML='<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';return}
@@ -473,7 +614,12 @@ renderParentMsgs();
 showToast('💌 وصلت رسالتك للإدارة والمعلمة');
 }
 
-function showToast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500)}
+function showToast(msg){
+$('toast').textContent=msg;
+$('toast').classList.add('show');
+clearTimeout(window._tt);
+window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
+}
 
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
@@ -483,36 +629,54 @@ function setupRealtimeSync() {
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
     try {
+      console.log('🔄 تغيير جديد من Firebase!');
       Object.keys(newData).forEach(function(k) {if (newData[k] !== undefined) {DB[k] = newData[k];}});
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
       initParent();
-    } finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
+      console.log('✅ تم تحديث الصفحة من Firebase');
+    } catch(e) {console.error('❌ خطأ في المزامنة:', e);}
+    finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
   });
 }
 
-function manualSync() {
+async function manualSync() {
   showToast('🔄 جاري المزامنة...');
   isManualSyncing = true;
-  loadDB().then(function() {
-    initParent();
-    showToast('✅ تمت المزامنة');
-    setTimeout(function() {isManualSyncing = false;}, 3000);
-  });
+  DB=await loadDB();
+  initParent();
+  showToast('✅ تمت المزامنة');
+  setTimeout(function() {isManualSyncing = false;}, 3000);
 }
 
-function restoreSession(){
-loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw)return;
-try{
-var s=JSON.parse(raw);
-if(s.role==='parent'){
-var u={loginId:s.loginId,role:'parent',name:s.name||'ولي أمر',studentCode:s.studentCode||s.loginId,type:'parent'};
-currentUser=u;
-enterSystem(u);
-}
-}catch(e){}
-});
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);
+  if(!raw){$('loginView').classList.remove('hv');$('parentView').classList.add('hv');return}
+  try{
+    const s=JSON.parse(raw);
+    if(s.role==='parent'){
+      let u=null;
+      for(let i=0;i<DB.students.length;i++){
+        if(DB.students[i].code===s.loginId){
+          u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};
+          break;
+        }
+      }
+      if(u){
+        console.log('✅ Session restored for parent:', u.name);
+        currentUser=u;
+        enterSystem(u);
+      }else{
+        console.log('⚠️ Parent not found in students');
+        $('loginView').classList.remove('hv');
+        $('parentView').classList.add('hv');
+      }
+    }
+  }catch(e){
+    console.error('Session restore error:', e);
+    $('loginView').classList.remove('hv');
+    $('parentView').classList.add('hv');
+  }
 }
 
 $('loginBtn').addEventListener('click',doLogin);
