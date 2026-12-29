@@ -281,9 +281,10 @@ function forceUpdateUsers(){
   console.log('✅ Users updated:', DB.users.length);
 }
 
-// ✅ FIX: loadDB يقرأ من localStorage أولاً (فوري) ثم Firebase في الخلفية
+// ✅ FIX: loadDB يدمج البيانات من Firebase مع البيانات المحلية (مش يستبدلها)
 function loadDB(){
   return new Promise(function(resolve){
+    // 1. نقرأ من localStorage أولاً (فوري)
     var raw=Safe.get(DB_KEY);
     if(raw){
       try{
@@ -293,18 +294,37 @@ function loadDB(){
         DB=d;
       }catch(e){}
     }
+    
+    // 2. نحاول نحدّث من Firebase في الخلفية (مع الدمج)
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
           console.log('✅ تم تحديث البيانات من Firebase');
-          var d=makeDB();
-          Object.keys(fbData).forEach(function(k){if(fbData[k]!==undefined)d[k]=fbData[k]});
-          DB=d;
-          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+          
+          // ✅ ندمج البيانات من Firebase مع البيانات المحلية
+          Object.keys(fbData).forEach(function(k){
+            if(k!=='users' && fbData[k]!==undefined){
+              if(!DB[k] || (typeof DB[k]==='object' && !Array.isArray(DB[k]) && Object.keys(DB[k]).length===0)){
+                DB[k]=fbData[k];
+              }else if(Array.isArray(DB[k]) && DB[k].length===0){
+                DB[k]=fbData[k];
+              }else if(typeof fbData[k]==='object' && !Array.isArray(fbData[k])){
+                // دمج
+                Object.keys(fbData[k]).forEach(function(key){
+                  if(!DB[k][key]){
+                    DB[k][key]=fbData[k][key];
+                  }
+                });
+              }
+            }
+          });
+          
+          try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
           forceUpdateUsers();
         }
       }).catch(function(e){console.warn('⚠️ Firebase failed:', e);});
     }
+    
     resolve(DB);
   });
 }
