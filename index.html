@@ -68,6 +68,12 @@ tbody tr:hover{background:#faf8ff}
 .alert-success{background:#dcfce7;border-color:var(--em);color:#166534}
 .class-item{background:#fff;border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;transition:.2s}
 .class-item:hover{border-color:var(--vio);box-shadow:0 2px 8px rgba(79,70,229,.1)}
+.qty-btn{width:32px;height:32px;border-radius:.6rem;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;transition:.15s;font-family:inherit}
+.qty-btn:hover{transform:scale(1.1)}
+.qty-btn.plus{background:#dcfce7;border-color:#86efac;color:#166534}
+.qty-btn.minus{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+.stock-bar{height:6px;border-radius:99px;background:#eceafd;overflow:hidden;margin-top:4px;width:80px}
+.stock-fill{height:100%;border-radius:99px;transition:width .4s}
 @media(max-width:768px){.field{font-size:16px;padding:.9rem}.btn{min-height:44px}.app-sidebar{width:100%}.tab-btn{font-size:.7rem;padding:.4rem .7rem}}
 </style>
 </head>
@@ -155,7 +161,7 @@ tbody tr:hover{background:#faf8ff}
 </div>
 </div>
 
-<!-- FINANCE TAB (شامل) -->
+<!-- FINANCE TAB -->
 <div id="tab-finance" class="admin-tab hv space-y-4">
 <div class="flex justify-between items-center flex-wrap gap-3 mb-2">
 <h2 class="text-xl md:text-2xl font-extrabold">💰 الإدارة المالية الشاملة</h2>
@@ -179,6 +185,7 @@ tbody tr:hover{background:#faf8ff}
 <button class="tab-btn fin-tab" data-fintab="invoices">🧾 الفواتير</button>
 <button class="tab-btn fin-tab" data-fintab="salaries">👷 المرتبات</button>
 <button class="tab-btn fin-tab" data-fintab="students-fin">👨‍🎓 كشوف الطلاب</button>
+<button class="tab-btn fin-tab" data-fintab="supplies"><i class="fas fa-paperclip ml-1" style="color:#0d9488"></i>📎 الأدوات المكتبية</button>
 <button class="tab-btn fin-tab" data-fintab="budget">📊 الموازنة</button>
 <button class="tab-btn fin-tab" data-fintab="assets">🏢 الأصول</button>
 <button class="tab-btn fin-tab" data-fintab="debts">💳 الديون</button>
@@ -216,6 +223,44 @@ tbody tr:hover{background:#faf8ff}
 <div class="tbl-wrap"><table class="min-w-[800px]"><thead><tr><th>الطالب</th><th>الفصل</th><th>الاشتراك</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>آخر دفعة</th></tr></thead><tbody id="studentFinanceTable"></tbody></table></div>
 </div>
 </div>
+
+<!-- ✅ NEW: الأدوات المكتبية -->
+<div id="fin-supplies" class="fin-pane hv space-y-4">
+<div class="card p-5">
+<div class="flex items-center gap-3 mb-4">
+<div class="text-4xl">📎</div>
+<div>
+<h3 class="text-lg font-extrabold">الأدوات المكتبية والمخزون</h3>
+<p class="text-xs text-gray-500">إدارة القرطاسية والأدوات — تنبيه عند انخفاض الكمية</p>
+</div>
+<button id="addSupplyBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold mr-auto" style="background:#0d9488;box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة أداة</button>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4" id="suppliesSummary"></div>
+
+<div class="flex gap-2 mb-3 flex-wrap">
+<input id="supplySearch" class="field" placeholder="🔍 ابحثي عن أداة..." style="flex:2;min-width:200px">
+<select id="supplyCategoryFilter" class="field" style="flex:1;min-width:150px">
+<option value="">كل الفئات</option>
+<option value="قرطاسية">📝 قرطاسية</option>
+<option value="مواد تعليمية">🎨 مواد تعليمية</option>
+<option value="أدوات">✂️ أدوات</option>
+<option value="نظافة">🧴 نظافة</option>
+<option value="طعام">🍪 طعام</option>
+<option value="أخرى">📦 أخرى</option>
+</select>
+<select id="supplyStatusFilter" class="field" style="flex:1;min-width:150px">
+<option value="">كل الحالات</option>
+<option value="ok">✅ متوفر</option>
+<option value="low">⚠️ منخفض</option>
+<option value="out">❌ نفد</option>
+</select>
+</div>
+
+<div class="tbl-wrap"><table class="min-w-[900px]"><thead><tr><th>الأداة</th><th>الفئة</th><th>الكمية</th><th>الحد الأدنى</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المورد</th><th>الحالة</th><th class="text-center">إجراءات</th></tr></thead><tbody id="suppliesTable"></tbody></table></div>
+</div>
+</div>
+
 <div id="fin-budget" class="fin-pane hv space-y-4">
 <div class="card p-5">
 <div class="flex justify-between items-center flex-wrap gap-2 mb-4"><h3 class="font-extrabold">📊 الموازنة الشهرية</h3><button id="addBudgetBtn" class="btn text-white px-4 py-2 rounded-xl text-sm font-bold" style="background:var(--amb);box-shadow:none"><i class="fas fa-plus ml-1"></i>إضافة بند</button></div>
@@ -435,34 +480,33 @@ tbody tr:hover{background:#faf8ff}
 <button id="savePaymentBtn" class="btn w-full py-3 font-extrabold text-white" style="background:var(--em);box-shadow:none">حفظ</button></div>
 </div></div>
 
-<div id="parModal" class="modal hv"><div class="mc">
-<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="parModalTitle">➕ إضافة ولي أمر</h3><button class="btn text-gray-400 closeModal-btn" data-modal="parModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
-<div class="space-y-3"><input type="hidden" id="editParId">
-<div><label class="lbl">اختر الطالب *</label><select id="parStu" class="field"></select></div>
-<div><label class="lbl">رقم الدخول</label><input id="parCode" class="field" readonly style="background:#f0f0ff;font-weight:800"></div>
-<div><label class="lbl">كلمة المرور *</label><input id="parPass" class="field" value="123456"></div>
-<button id="saveParBtn" class="btn bp w-full py-3 font-extrabold">حفظ</button></div>
-</div></div>
-
-<div id="studentModal" class="modal hv"><div class="mc">
-<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="studentModalTitle">➕ إضافة طالب</h3><button class="btn text-gray-400 closeModal-btn" data-modal="studentModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
-<div class="space-y-3"><input type="hidden" id="editStudentId">
-<div><label class="lbl">اسم الطالب</label><input id="newStudentName" class="field"></div>
-<div><label class="lbl">العمر</label><input type="number" id="newStudentAge" class="field" min="2" max="12"></div>
-<div><label class="lbl">الفصل</label><select id="newStudentClass" class="field"></select></div>
-<div><label class="lbl">اسم ولي الأمر</label><input id="newStudentParent" class="field"></div>
-<div><label class="lbl">الرسوم الشهرية (ج.م)</label><input type="number" id="newStudentFees" class="field" value="500"></div>
-<button id="saveStudentBtn" class="btn bp w-full py-3 font-extrabold">حفظ</button></div>
-</div></div>
-
-<div id="empModal" class="modal hv"><div class="mc">
-<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="empModalTitle">➕ إضافة موظف</h3><button class="btn text-gray-400 closeModal-btn" data-modal="empModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
-<div class="space-y-3"><input type="hidden" id="editEmpId">
-<div><label class="lbl">الاسم *</label><input id="empName" class="field"></div>
-<div><label class="lbl">البريد الإلكتروني *</label><input id="empEmail" class="field" type="email"></div>
-<div><label class="lbl">كلمة المرور *</label><input id="empPass" class="field" value="123456"></div>
-<div><label class="lbl">الدور</label><select id="empRole" class="field"><option value="data_manager">مدير إدخال البيانات</option><option value="data_entry">مُدخل بيانات</option><option value="admin">مدير</option></select></div>
-<button id="saveEmpBtn" class="btn bp w-full py-3 font-extrabold">حفظ</button></div>
+<!-- ✅ NEW: Supply Modal -->
+<div id="supplyModal" class="modal hv"><div class="mc">
+<div class="flex justify-between items-center mb-4"><h3 class="text-lg font-extrabold" id="supplyModalTitle">📎 إضافة أداة</h3><button class="btn text-gray-400 closeModal-btn" data-modal="supplyModal" style="background:transparent;box-shadow:none;min-height:auto"><i class="fas fa-times text-xl"></i></button></div>
+<div class="space-y-3"><input type="hidden" id="editSupplyId">
+<div><label class="lbl">اسم الأداة *</label><input id="supplyName" class="field" placeholder="مثال: ورق A4"></div>
+<div><label class="lbl">الفئة *</label><select id="supplyCategory" class="field">
+<option value="قرطاسية">📝 قرطاسية</option>
+<option value="مواد تعليمية">🎨 مواد تعليمية</option>
+<option value="أدوات">✂️ أدوات</option>
+<option value="نظافة">🧴 نظافة</option>
+<option value="طعام">🍪 طعام</option>
+<option value="أخرى">📦 أخرى</option>
+</select></div>
+<div class="grid grid-cols-2 gap-3">
+<div><label class="lbl">الكمية الحالية *</label><input type="number" id="supplyQuantity" class="field" value="0" min="0"></div>
+<div><label class="lbl">الحد الأدنى للتنبيه *</label><input type="number" id="supplyMin" class="field" value="5" min="0"></div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div><label class="lbl">سعر الوحدة (ج.م) *</label><input type="number" id="supplyPrice" class="field" value="0" min="0" step="0.5"></div>
+<div><label class="lbl">الوحدة</label><select id="supplyUnit" class="field">
+<option>قطعة</option><option>علبة</option><option>رزمة</option><option>كرتونة</option><option>كجم</option><option>لتر</option>
+</select></div>
+</div>
+<div><label class="lbl">المورد</label><input id="supplySupplier" class="field" placeholder="مثال: مكتبتي"></div>
+<div><label class="lbl">تاريخ آخر شراء</label><input type="date" id="supplyDate" class="field"></div>
+<div><label class="lbl">ملاحظات</label><textarea id="supplyNotes" class="field" rows="2"></textarea></div>
+<button id="saveSupplyBtn" class="btn w-full py-3 font-extrabold text-white" style="background:#0d9488;box-shadow:none">حفظ</button></div>
 </div></div>
 
 <div id="confirmModal" class="modal hv" style="z-index:88"><div class="mc max-w-sm p-6 text-center" style="border-top-color:var(--red)">
@@ -537,7 +581,17 @@ function makeDB(){
     budget:[{id:uid(),item:'المرتبات',category:'تشغيلية',planned:15000,month:cm},{id:uid()+1,item:'الإيجار',category:'تشغيلية',planned:3000,month:cm},{id:uid()+2,item:'الفواتير',category:'تشغيلية',planned:1500,month:cm},{id:uid()+3,item:'مواد تعليمية',category:'تعليمية',planned:1000,month:cm}],
     assets:[{id:uid(),name:'أثاث الفصل 1',category:'أثاث',date:'2024-09-01',value:15000,life:5,status:'جيد'},{id:uid()+1,name:'لابتوب إدارة',category:'أجهزة كمبيوتر',date:'2024-01-15',value:18000,life:4,status:'ممتاز'}],
     debts:[{id:uid(),type:'owe',party:'مورد أثاث',amount:5000,dueDate:cm+'-30',status:'pending',notes:'دفعة ثانية'}],
-    classes:['الفنون والإبداع','الموسيقى','الرياضة','اللغات','البرمجة']
+    classes:['الفنون والإبداع','الموسيقى','الرياضة','اللغات','البرمجة'],
+    // ✅ NEW: الأدوات المكتبية - بيانات تجريبية
+    supplies:[
+      {id:uid()+100,name:'ورق A4',category:'قرطاسية',quantity:45,minQuantity:10,unitPrice:85,unit:'رزمة',supplier:'مكتبة النيل',date:'2026-12-01',notes:''},
+      {id:uid()+101,name:'أقلام رصاص',category:'قرطاسية',quantity:120,minQuantity:30,unitPrice:3,unit:'قطعة',supplier:'مكتبة النيل',date:'2026-12-01',notes:''},
+      {id:uid()+102,name:'ألوان شمع',category:'مواد تعليمية',quantity:8,minQuantity:10,unitPrice:45,unit:'علبة',supplier:'سوبر ماركت',date:'2026-11-15',notes:'مطلوب إعادة طلب'},
+      {id:uid()+103,name:'مقصات أطفال',category:'أدوات',quantity:15,minQuantity:5,unitPrice:25,unit:'قطعة',supplier:'مكتبة النيل',date:'2026-10-20',notes:''},
+      {id:uid()+104,name:'لاصق أبيض',category:'مواد تعليمية',quantity:0,minQuantity:10,unitPrice:18,unit:'عبوة',supplier:'سوبر ماركت',date:'2026-11-10',notes:'نفد تماماً'},
+      {id:uid()+105,name:'مناديل ورقية',category:'نظافة',quantity:60,minQuantity:20,unitPrice:12,unit:'علبة',supplier:'جملة',date:'2026-12-05',notes:''},
+      {id:uid()+106,name:'بسكويت للأطفال',category:'طعام',quantity:25,minQuantity:15,unitPrice:8,unit:'علبة',supplier:'سوبر ماركت',date:'2026-12-10',notes:''}
+    ]
   };
 }
 
@@ -797,6 +851,7 @@ function showFinTab(t,btn){
   if(t==='reports')setTimeout(renderCharts,100);
   if(t==='alerts')renderAlerts();
   if(t==='students-fin')renderStudentFinance();
+  if(t==='supplies')renderSupplies();
   if(t==='budget')renderBudget();
   if(t==='assets')renderAssets();
   if(t==='debts')renderDebts();
@@ -824,6 +879,169 @@ function renderStudentFinance(){
   });
   $('studentFinanceTable').innerHTML=html||'<tr><td colspan="7" class="text-center text-gray-400 py-6">مفيش طلاب</td></tr>';
 }
+
+// ✅ NEW: دوال الأدوات المكتبية
+function getSupplyStatus(s){
+  if(s.quantity===0)return 'out';
+  if(s.quantity<=s.minQuantity)return 'low';
+  return 'ok';
+}
+
+function renderSupplies(){
+  if(!DB.supplies)DB.supplies=[];
+  
+  var q=($('supplySearch')&&$('supplySearch').value||'').toLowerCase();
+  var cat=$('supplyCategoryFilter')&&$('supplyCategoryFilter').value||'';
+  var status=$('supplyStatusFilter')&&$('supplyStatusFilter').value||'';
+  
+  var list=DB.supplies.filter(function(s){
+    if(q && s.name.toLowerCase().indexOf(q)===-1)return false;
+    if(cat && s.category!==cat)return false;
+    if(status && getSupplyStatus(s)!==status)return false;
+    return true;
+  });
+  
+  // الإحصائيات
+  var totalValue=DB.supplies.reduce(function(sum,s){return sum+Number(s.quantity||0)*Number(s.unitPrice||0)},0);
+  var okCount=DB.supplies.filter(function(s){return getSupplyStatus(s)==='ok'}).length;
+  var lowCount=DB.supplies.filter(function(s){return getSupplyStatus(s)==='low'}).length;
+  var outCount=DB.supplies.filter(function(s){return getSupplyStatus(s)==='out'}).length;
+  
+  $('suppliesSummary').innerHTML=
+    statCard('💰','إجمالي المخزون',fmt(totalValue)+' ج.م','#0d9488')+
+    statCard('✅','متوفر',okCount,'#059669')+
+    statCard('⚠️','منخفض',lowCount,'#f59e0b')+
+    statCard('❌','نفد',outCount,'#dc2626');
+  
+  var html='';
+  if(list.length===0){
+    html='<tr><td colspan="9" class="text-center text-gray-400 py-6">مفيش أدوات — اضغطي "إضافة أداة" للبدء</td></tr>';
+  }else{
+    list.forEach(function(s){
+      var st=getSupplyStatus(s);
+      var total=Number(s.quantity||0)*Number(s.unitPrice||0);
+      var statusChip=st==='ok'?'<span class="chip" style="background:#dcfce7;color:#166534">✅ متوفر</span>':st==='low'?'<span class="chip" style="background:#fef3c7;color:#92400e">⚠️ منخفض</span>':'<span class="chip" style="background:#fee2e2;color:#991b1b">❌ نفد</span>';
+      var stockPct=s.minQuantity>0?Math.min(100,Math.round((s.quantity/(s.minQuantity*3))*100)):100;
+      var stockColor=st==='ok'?'#059669':st==='low'?'#f59e0b':'#dc2626';
+      var catEmoji={
+        'قرطاسية':'📝','مواد تعليمية':'🎨','أدوات':'✂️','نظافة':'🧴','طعام':'🍪','أخرى':'📦'
+      }[s.category]||'📦';
+      
+      html+='<tr>';
+      html+='<td class="font-bold">'+catEmoji+' '+esc(s.name)+'</td>';
+      html+='<td><span class="chip" style="background:#eef2ff;color:var(--pri)">'+esc(s.category)+'</span></td>';
+      html+='<td><div class="flex items-center gap-2"><b style="color:'+stockColor+';font-size:1.1rem">'+s.quantity+'</b><span class="text-[10px] text-gray-400">'+esc(s.unit||'قطعة')+'</span></div><div class="stock-bar"><div class="stock-fill" style="width:'+stockPct+'%;background:'+stockColor+'"></div></div></td>';
+      html+='<td class="text-xs">'+s.minQuantity+'</td>';
+      html+='<td>'+fmt(s.unitPrice)+' ج.م</td>';
+      html+='<td class="font-extrabold" style="color:var(--vio)">'+fmt(total)+' ج.م</td>';
+      html+='<td class="text-xs">'+esc(s.supplier||'—')+'</td>';
+      html+='<td>'+statusChip+'</td>';
+      html+='<td class="text-center"><div class="flex gap-1 justify-center flex-wrap">';
+      html+='<button onclick="adjustSupply('+s.id+',1)" class="qty-btn plus" title="إضافة +1">+</button>';
+      html+='<button onclick="adjustSupply('+s.id+',-1)" class="qty-btn minus" title="خصم -1">−</button>';
+      html+='<button onclick="editSupply('+s.id+')" class="btn text-xs px-2 py-1" style="background:#e0f2fe;color:#075985;box-shadow:none;min-height:auto"><i class="fas fa-edit"></i></button>';
+      html+='<button onclick="delSupply('+s.id+')" class="btn text-xs px-2 py-1" style="background:#fee2e2;color:#991b1b;box-shadow:none;min-height:auto"><i class="fas fa-trash"></i></button>';
+      html+='</div></td>';
+      html+='</tr>';
+    });
+  }
+  $('suppliesTable').innerHTML=html;
+}
+
+function openSupplyModal(){
+  $('supplyModalTitle').textContent='📎 إضافة أداة';
+  $('editSupplyId').value='';
+  $('supplyName').value='';
+  $('supplyCategory').value='قرطاسية';
+  $('supplyQuantity').value='0';
+  $('supplyMin').value='5';
+  $('supplyPrice').value='0';
+  $('supplyUnit').value='قطعة';
+  $('supplySupplier').value='';
+  $('supplyDate').value=today();
+  $('supplyNotes').value='';
+  openModal('supplyModal');
+}
+
+function editSupply(id){
+  var s=DB.supplies.find(function(x){return x.id===id});
+  if(!s)return;
+  $('supplyModalTitle').textContent='✏️ تعديل الأداة';
+  $('editSupplyId').value=id;
+  $('supplyName').value=s.name;
+  $('supplyCategory').value=s.category;
+  $('supplyQuantity').value=s.quantity;
+  $('supplyMin').value=s.minQuantity;
+  $('supplyPrice').value=s.unitPrice;
+  $('supplyUnit').value=s.unit||'قطعة';
+  $('supplySupplier').value=s.supplier||'';
+  $('supplyDate').value=s.date||'';
+  $('supplyNotes').value=s.notes||'';
+  openModal('supplyModal');
+}
+
+function saveSupply(){
+  var name=$('supplyName').value.trim();
+  var cat=$('supplyCategory').value;
+  var qty=Number($('supplyQuantity').value)||0;
+  var min=Number($('supplyMin').value)||5;
+  var price=Number($('supplyPrice').value)||0;
+  var unit=$('supplyUnit').value;
+  var supplier=$('supplySupplier').value.trim();
+  var date=$('supplyDate').value;
+  var notes=$('supplyNotes').value.trim();
+  var eid=$('editSupplyId').value;
+  
+  if(!name)return showToast('⚠️ اكتبي اسم الأداة');
+  if(!DB.supplies)DB.supplies=[];
+  
+  if(eid){
+    var s=DB.supplies.find(function(x){return x.id==eid});
+    if(s){
+      s.name=name;s.category=cat;s.quantity=qty;s.minQuantity=min;
+      s.unitPrice=price;s.unit=unit;s.supplier=supplier;s.date=date;s.notes=notes;
+    }
+    showToast('✅ اتعدل');
+  }else{
+    DB.supplies.push({id:uid(),name:name,category:cat,quantity:qty,minQuantity:min,unitPrice:price,unit:unit,supplier:supplier,date:date,notes:notes});
+    showToast('✅ اتضافت الأداة');
+  }
+  saveDB();
+  closeModal('supplyModal');
+  renderSupplies();
+}
+
+function delSupply(id){
+  askConfirm('حذف الأداة','متأكدة من الحذف؟',function(){
+    DB.supplies=DB.supplies.filter(function(x){return x.id!==id});
+    saveDB();
+    renderSupplies();
+    showToast('🗑️ اتحذفت الأداة');
+  });
+}
+
+function adjustSupply(id,delta){
+  var s=DB.supplies.find(function(x){return x.id===id});
+  if(!s)return;
+  var newQty=Number(s.quantity||0)+delta;
+  if(newQty<0)return showToast('⚠️ الكمية مش ممكن تكون سالبة');
+  s.quantity=newQty;
+  s.lastUpdate=new Date().toISOString();
+  saveDB();
+  renderSupplies();
+  if(delta>0)showToast('➕ اتضافت +1 من '+s.name);
+  else showToast('➖ اتخصمت 1 من '+s.name);
+  
+  // تنبيه لو الكمية وصلت الحد الأدنى
+  if(newQty<=s.minQuantity && newQty>0){
+    setTimeout(function(){showToast('⚠️ تنبيه: '+s.name+' وصلت الحد الأدنى!');},1500);
+  }
+  if(newQty===0){
+    setTimeout(function(){showToast('❌ '+s.name+' نفد تماماً!');},1500);
+  }
+}
+
+window.editSupply=editSupply;window.delSupply=delSupply;window.adjustSupply=adjustSupply;
 
 function renderBudget(){
   if(!DB.budget)DB.budget=[];
@@ -879,6 +1097,7 @@ function renderDebts(){
   $('debtsTable').innerHTML=html||'<tr><td colspan="6" class="text-center text-gray-400 py-6">مفيش ديون</td></tr>';
 }
 
+// ✅ NEW: التنبيهات تشمل الأدوات المكتبية
 function renderAlerts(){
   var alerts=[],cm=thisMonth();
   DB.invoices.forEach(function(inv){
@@ -889,6 +1108,19 @@ function renderAlerts(){
     if(d.status==='overdue'||(d.dueDate&&d.dueDate<today()&&d.status!=='paid'))
       alerts.push({type:'danger',icon:'💳',msg:'مستحق '+(d.type==='owe'?'علينا':'لنا')+' '+esc(d.party)+' — '+fmt(d.amount)+' ج.م'});
   });
+  
+  // ✅ تنبيهات الأدوات المكتبية
+  if(DB.supplies){
+    DB.supplies.forEach(function(s){
+      var st=getSupplyStatus(s);
+      if(st==='out'){
+        alerts.push({type:'danger',icon:'❌',msg:'نفد: '+esc(s.name)+' — اطلبي من '+esc(s.supplier||'المورد')});
+      }else if(st==='low'){
+        alerts.push({type:'warning',icon:'📎',msg:'كمية منخفضة: '+esc(s.name)+' ('+s.quantity+' من '+s.minQuantity+' '+esc(s.unit||'')+')'});
+      }
+    });
+  }
+  
   if(new Date().getDate()>=25&&DB.salaries.length>0){
     var tot=DB.salaries.reduce(function(s,x){return s+((Number(x.amount||0)+Number(x.bonus||0)+Number(x.allowance||0))-Number(x.deduction||0))},0);
     alerts.push({type:'info',icon:'👷',msg:'موعد الرواتب قريب — '+fmt(tot)+' ج.م'});
@@ -1159,6 +1391,11 @@ $('addDebtBtn').addEventListener('click',openDebtModal);
 $('saveDebtBtn').addEventListener('click',saveDebt);
 $('addPaymentBtn').addEventListener('click',openPaymentModal);
 $('savePaymentBtn').addEventListener('click',savePayment);
+$('addSupplyBtn').addEventListener('click',openSupplyModal);
+$('saveSupplyBtn').addEventListener('click',saveSupply);
+$('supplySearch').addEventListener('input',renderSupplies);
+$('supplyCategoryFilter').addEventListener('change',renderSupplies);
+$('supplyStatusFilter').addEventListener('change',renderSupplies);
 $('addParBtn').addEventListener('click',openParModal);
 $('saveParBtn').addEventListener('click',savePar);
 $('addStudentBtn').addEventListener('click',openStudentModal);
