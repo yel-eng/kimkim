@@ -183,31 +183,11 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
+// ✅ FIX: نقرأ من Firebase أولاً (المصدر الأساسي) ثم localStorage كـ fallback
 async function loadDB(){
   const d=makeDB();
-  const raw=Safe.get(DB_KEY);
-  if(raw){
-    try{
-      const p=JSON.parse(raw);
-      Object.keys(p).forEach(function(k){
-        if(k!=='users' && p[k]!==undefined) d[k]=p[k];
-      });
-      if(p.users && Array.isArray(p.users)){
-        p.users.forEach(function(u){
-          const exists=d.users.find(function(x){return x.loginId===u.loginId});
-          if(!exists) d.users.push(u);
-          else{
-            Object.keys(u).forEach(function(key){exists[key]=u[key]});
-          }
-        });
-      }
-      DB=d;
-      console.log('✅ تم تحميل البيانات من localStorage');
-      return d;
-    }catch(e){
-      console.warn('⚠️ localStorage parse error:', e);
-    }
-  }
+  
+  // ✅ 1. نقرأ من Firebase أولاً
   if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
     try{
       const fbData=await window.KIMKIM.loadFromFirestore();
@@ -226,6 +206,7 @@ async function loadDB(){
           });
         }
         DB=d;
+        // نحفظ في localStorage كـ cache
         try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
         return d;
       }
@@ -233,6 +214,32 @@ async function loadDB(){
       console.warn('⚠️ Firebase failed:', e);
     }
   }
+  
+  // ✅ 2. لو Firebase فشل، نقرأ من localStorage (fallback)
+  const raw=Safe.get(DB_KEY);
+  if(raw){
+    try{
+      const p=JSON.parse(raw);
+      Object.keys(p).forEach(function(k){
+        if(k!=='users' && p[k]!==undefined) d[k]=p[k];
+      });
+      if(p.users && Array.isArray(p.users)){
+        p.users.forEach(function(u){
+          const exists=d.users.find(function(x){return x.loginId===u.loginId});
+          if(!exists) d.users.push(u);
+          else{
+            Object.keys(u).forEach(function(key){exists[key]=u[key]});
+          }
+        });
+      }
+      DB=d;
+      console.log('✅ تم تحميل البيانات من localStorage (fallback)');
+      return d;
+    }catch(e){
+      console.warn('⚠️ localStorage parse error:', e);
+    }
+  }
+  
   DB=d;
   return d;
 }
