@@ -147,7 +147,6 @@ function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOSt
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
-// ✅ FIX: نشيل البيانات التجريبية - كل حاجة فاضية
 function makeDB(){
   return{
     users:[
@@ -183,39 +182,11 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: نقرأ من Firebase أولاً (المصدر الأساسي) ثم localStorage كـ fallback
+// ✅ FIX: نقرأ من localStorage أولاً (فوري) ثم Firebase يحدّث في الخلفية
 async function loadDB(){
   const d=makeDB();
   
-  // ✅ 1. نقرأ من Firebase أولاً
-  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-    try{
-      const fbData=await window.KIMKIM.loadFromFirestore();
-      if(fbData && fbData.students){
-        console.log('✅ تم تحميل البيانات من Firebase');
-        Object.keys(fbData).forEach(function(k){
-          if(k!=='users' && fbData[k]!==undefined) d[k]=fbData[k];
-        });
-        if(fbData.users && Array.isArray(fbData.users)){
-          fbData.users.forEach(function(u){
-            const exists=d.users.find(function(x){return x.loginId===u.loginId});
-            if(!exists) d.users.push(u);
-            else{
-              Object.keys(u).forEach(function(key){exists[key]=u[key]});
-            }
-          });
-        }
-        DB=d;
-        // نحفظ في localStorage كـ cache
-        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-        return d;
-      }
-    }catch(e){
-      console.warn('⚠️ Firebase failed:', e);
-    }
-  }
-  
-  // ✅ 2. لو Firebase فشل، نقرأ من localStorage (fallback)
+  // ✅ 1. نقرأ من localStorage أولاً (فوري - فيه أحدث البيانات)
   const raw=Safe.get(DB_KEY);
   if(raw){
     try{
@@ -227,20 +198,41 @@ async function loadDB(){
         p.users.forEach(function(u){
           const exists=d.users.find(function(x){return x.loginId===u.loginId});
           if(!exists) d.users.push(u);
-          else{
-            Object.keys(u).forEach(function(key){exists[key]=u[key]});
-          }
+          else Object.keys(u).forEach(function(key){exists[key]=u[key]});
         });
       }
       DB=d;
-      console.log('✅ تم تحميل البيانات من localStorage (fallback)');
-      return d;
+      console.log('✅ تم تحميل البيانات من localStorage');
     }catch(e){
       console.warn('⚠️ localStorage parse error:', e);
     }
   }
   
-  DB=d;
+  // ✅ 2. نحدّث من Firebase في الخلفية (مش هنستناه)
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    window.KIMKIM.loadFromFirestore().then(function(fbData){
+      if(fbData && fbData.students){
+        console.log('✅ تم تحديث البيانات من Firebase');
+        Object.keys(fbData).forEach(function(k){
+          if(k!=='users' && fbData[k]!==undefined) d[k]=fbData[k];
+        });
+        if(fbData.users && Array.isArray(fbData.users)){
+          fbData.users.forEach(function(u){
+            const exists=d.users.find(function(x){return x.loginId===u.loginId});
+            if(!exists) d.users.push(u);
+            else Object.keys(u).forEach(function(key){exists[key]=u[key]});
+          });
+        }
+        DB=d;
+        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+        // ✅ نحدّث الواجهة لو المستخدم مسجل دخول
+        if(currentUser) initParent();
+      }
+    }).catch(function(e){
+      console.warn('⚠️ Firebase failed:', e);
+    });
+  }
+  
   return d;
 }
 
