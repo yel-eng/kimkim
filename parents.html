@@ -146,7 +146,6 @@ function today(){return new Date().toISOString().slice(0,10)}
 function thisMonth(){return today().slice(0,7)}
 function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 
-// ✅ NEW: متغيرات لمنع الـ double render
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
@@ -189,67 +188,76 @@ actionHistory:[],dataEntrants:[],dailyReports:[],dailyEvaluations:{}
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
-function loadDB(){
-  return new Promise(function(resolve){
-    if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-      window.KIMKIM.loadFromFirestore().then(function(fbData){
-        if(fbData && fbData.students){
-          console.log('✅ تم تحميل البيانات من Firebase');
-          var d=makeDB();
-          Object.keys(fbData).forEach(function(k){
-            if(fbData[k]!==undefined) d[k]=fbData[k];
-          });
-          DB=d;
-          try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-          resolve(d);
-          return;
-        }
-        loadFromLocalStorage(resolve);
-      }).catch(function(e){
-        console.warn('⚠️ Firebase failed, using localStorage:', e);
-        loadFromLocalStorage(resolve);
-      });
-    }else{
-      loadFromLocalStorage(resolve);
-    }
-  });
-}
-
-function loadFromLocalStorage(resolve){
-  var raw=Safe.get(DB_KEY);
+// ✅ FIX: نقرأ من localStorage أولاً ثم Firebase (دمج ذكي)
+async function loadDB(){
+  // 1. نبدأ بالبيانات الافتراضية
+  const d=makeDB();
+  
+  // 2. نقرأ من localStorage وندمج
+  const raw=Safe.get(DB_KEY);
   if(raw){
     try{
-      var p=JSON.parse(raw);
-      var d=makeDB();
+      const p=JSON.parse(raw);
+      // ✅ ندمج كل الحقول ماعدا users (عشان ولي الأمر مش في users)
       Object.keys(p).forEach(function(k){
-        if(p[k]!==undefined) d[k]=p[k];
+        if(k!=='users' && p[k]!==undefined) d[k]=p[k];
       });
+      // ✅ ندمج المستخدمين (admin, em, entry)
+      if(p.users && Array.isArray(p.users)){
+        p.users.forEach(function(u){
+          const exists=d.users.find(function(x){return x.loginId===u.loginId});
+          if(!exists) d.users.push(u);
+          else{
+            Object.keys(u).forEach(function(key){exists[key]=u[key]});
+          }
+        });
+      }
       DB=d;
-      resolve(d);
-      return;
-    }catch(e){}
+      console.log('✅ تم تحميل البيانات من localStorage');
+      return d;
+    }catch(e){
+      console.warn('⚠️ localStorage parse error:', e);
+    }
   }
-  resolve(makeDB());
+  
+  // 3. لو localStorage فاضي، نقرأ من Firebase
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    try{
+      const fbData=await window.KIMKIM.loadFromFirestore();
+      if(fbData && fbData.students){
+        console.log('✅ تم تحميل البيانات من Firebase');
+        Object.keys(fbData).forEach(function(k){
+          if(k!=='users' && fbData[k]!==undefined) d[k]=fbData[k];
+        });
+        if(fbData.users && Array.isArray(fbData.users)){
+          fbData.users.forEach(function(u){
+            const exists=d.users.find(function(x){return x.loginId===u.loginId});
+            if(!exists) d.users.push(u);
+            else{
+              Object.keys(u).forEach(function(key){exists[key]=u[key]});
+            }
+          });
+        }
+        DB=d;
+        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+        return d;
+      }
+    }catch(e){
+      console.warn('⚠️ Firebase failed:', e);
+    }
+  }
+  
+  DB=d;
+  return d;
 }
 
-// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
-function saveDB(){
-  try{
-    localStorage.setItem(DB_KEY,JSON.stringify(DB));
-  }catch(e){
-    console.warn('⚠️ localStorage failed:', e);
-  }
+async function saveDB(){
+  try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
-    window.KIMKIM.saveToFirestore(DB).then(function(success){
-      if(success){
-        console.log('✅ تم المزامنة مع Firebase');
-      }else{
-        console.warn('⚠️ فشل المزامنة مع Firebase');
-      }
-    }).catch(function(e){
-      console.warn('⚠️ Firebase save error:', e);
-    });
+    try{
+      const success=await window.KIMKIM.saveToFirestore(DB);
+      if(success) console.log('✅ تم المزامنة مع Firebase');
+    }catch(e){console.warn('⚠️ Firebase save error:', e);}
   }
 }
 
@@ -260,29 +268,35 @@ if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}
 else{i.type='password';ic.className='fas fa-eye'}
 }
 
-// ✅ FIX: doLogin ينادي loadDB() أولاً
-function doLogin(){
+// ✅ FIX: doLogin يقرأ من localStorage أولاً
+async function doLogin(){
 var id=$('loginId').value.trim();
 var pw=$('loginPassword').value;
 var errEl=$('loginError');
 function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
 if(!id||!pw)return fail('⚠️ كمّلي البيانات');
-loadDB().then(function(){
-  var u=null,i;
-  for(i=0;i<DB.students.length;i++){
-    if(DB.students[i].code===id&&pw==='123456'){u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};break}
+
+DB=await loadDB();
+
+var u=null,i;
+// ✅ الأول ندور في الطلاب (ولي الأمر)
+for(i=0;i<DB.students.length;i++){
+  if(DB.students[i].code===id&&pw==='123456'){
+    u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};
+    break;
   }
-  if(!u){
-    for(i=0;i<DB.users.length;i++){
-      if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
-    }
+}
+// ✅ لو مش طالب، ندور في المستخدمين (admin, em)
+if(!u){
+  for(i=0;i<DB.users.length;i++){
+    if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
   }
-  if(!u)return fail('❌ بيانات غير صحيحة');
-  if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
-  currentUser=u;
-  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
-  enterSystem(u);
-});
+}
+if(!u)return fail('❌ بيانات غير صحيحة');
+if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
+currentUser=u;
+Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
+enterSystem(u);
 }
 
 function enterSystem(u){
@@ -299,7 +313,6 @@ $('childClass').textContent=s.class;
 $('childAvatar').textContent=s.name.charAt(0);
 }
 initParent();
-// ✅ تفعيل المزامنة الفورية بعد دخول النظام
 setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -393,8 +406,6 @@ if(heads.length>0){heads[0].classList.add('open');var b=heads[0].nextElementSibl
 
 function renderParentAssessments(){
 var code=currentUser.studentCode;
-var s=null;
-for(var i=0;i<DB.students.length;i++){if(DB.students[i].code===code){s=DB.students[i];break}}
 var el=$('parentAssessmentsList');
 var keys=Object.keys(DB.monthlyAssessments||{}).filter(function(k){return k.indexOf(code+'_')===0});
 if(keys.length===0){
@@ -506,74 +517,64 @@ clearTimeout(window._tt);
 window._tt=setTimeout(function(){$('toast').classList.remove('show')},2500);
 }
 
-// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
-  
-  if (window._unsubscribeSync) {
-    try { window._unsubscribeSync(); } catch(e) {}
-  }
-  
+  if (window._unsubscribeSync) {try { window._unsubscribeSync(); } catch(e) {}}
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
-    
     try {
       console.log('🔄 تغيير جديد من Firebase!');
-      
-      Object.keys(newData).forEach(function(k) {
-        if (newData[k] !== undefined) {
-          DB[k] = newData[k];
-        }
-      });
-      
+      Object.keys(newData).forEach(function(k) {if (newData[k] !== undefined) {DB[k] = newData[k];}});
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
-      
-      // ✅ إعادة رسم كل أقسام ولي الأمر
       initParent();
-      
       console.log('✅ تم تحديث الصفحة من Firebase');
-    } catch(e) {
-      console.error('❌ خطأ في المزامنة:', e);
-    } finally {
-      setTimeout(function() { isRemoteUpdate = false; }, 2000);
-    }
+    } catch(e) {console.error('❌ خطأ في المزامنة:', e);}
+    finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
   });
 }
 
-// ✅ NEW: مزامنة يدوية - تمنع الـ double render
-function manualSync() {
+async function manualSync() {
   showToast('🔄 جاري المزامنة...');
-  
   isManualSyncing = true;
-  
-  loadDB().then(function() {
-    initParent();
-    
-    showToast('✅ تمت المزامنة');
-    
-    setTimeout(function() {
-      isManualSyncing = false;
-      console.log('🔥 Real-time Sync مُعاد تشغيله');
-    }, 3000);
-  });
+  DB=await loadDB();
+  initParent();
+  showToast('✅ تمت المزامنة');
+  setTimeout(function() {isManualSyncing = false;}, 3000);
 }
 
-function restoreSession(){
-loadDB().then(function(){
-var raw=Safe.get(SES_KEY);
-if(!raw)return;
-try{
-var s=JSON.parse(raw);
-if(s.role==='parent'){
-var u=null;
-for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
-if(u){currentUser=u;enterSystem(u)}
-}
-}catch(e){}
-});
+// ✅ FIX: restoreSession - يقرأ من localStorage أولاً ويدعم ولي الأمر
+async function restoreSession(){
+  DB=await loadDB();
+  const raw=Safe.get(SES_KEY);
+  if(!raw){$('loginView').classList.remove('hv');$('parentView').classList.add('hv');return}
+  try{
+    const s=JSON.parse(raw);
+    if(s.role==='parent'){
+      // ✅ ندور على ولي الأمر في الطلاب مش في users
+      let u=null;
+      for(let i=0;i<DB.students.length;i++){
+        if(DB.students[i].code===s.loginId){
+          u={loginId:DB.students[i].code,role:'parent',name:DB.students[i].parent,studentCode:DB.students[i].code,type:'parent'};
+          break;
+        }
+      }
+      if(u){
+        console.log('✅ Session restored for parent:', u.name);
+        currentUser=u;
+        enterSystem(u);
+      }else{
+        console.log('⚠️ Parent not found in students');
+        $('loginView').classList.remove('hv');
+        $('parentView').classList.add('hv');
+      }
+    }
+  }catch(e){
+    console.error('Session restore error:', e);
+    $('loginView').classList.remove('hv');
+    $('parentView').classList.add('hv');
+  }
 }
 
 $('loginBtn').addEventListener('click',doLogin);
