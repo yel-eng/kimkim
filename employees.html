@@ -92,14 +92,12 @@ body{margin:0;background:var(--bg);color:var(--ink)}
 <div id="toast" class="toast"></div>
 
 <script>
-// ✅ FIX: توحيد DB_KEY مع باقي الصفحات
 const DB_KEY='kimkim_db_v9', SES_KEY='kimkim_ses_v9';
 const Safe={get(k){try{return localStorage.getItem(k)}catch(e){}return null},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now()+Math.floor(Math.random()*1e5);
 function today(){return new Date().toISOString().slice(0,10)}
 
-// ✅ NEW: متغيرات لمنع الـ double render
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
@@ -113,22 +111,9 @@ students:[{id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون �
 reports:[],assessments:{},monthlyAssessments:{},expenses:[],income:[],invoices:[],salaries:[],partners:[],messages:[],payments:[],attendance:[],actionHistory:[],dailyReports:[],dailyEvaluations:{},reportTemplate:[]}
 }
 
-// ✅ FIX: loadDB() يقرأ من Firebase أولاً → localStorage كـ backup
+// ✅ FIX: نقرأ من localStorage أولاً (آخر البيانات) ثم Firebase
 async function loadDB(){
-  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
-    try{
-      const fbData=await window.KIMKIM.loadFromFirestore();
-      if(fbData && fbData.students){
-        console.log('✅ تم تحميل البيانات من Firebase');
-        const d=makeDB();
-        Object.keys(fbData).forEach(k=>{if(fbData[k]!==undefined)d[k]=fbData[k]});
-        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
-        return d;
-      }
-    }catch(e){
-      console.warn('⚠️ Firebase failed, using localStorage:', e);
-    }
-  }
+  // 1. نقرأ من localStorage أولاً (فيه آخر التعديلات)
   const raw=Safe.get(DB_KEY);
   if(raw){
     try{
@@ -136,14 +121,33 @@ async function loadDB(){
       if(p.students && p.users){
         const d=makeDB();
         Object.keys(p).forEach(k=>{if(p[k]!==undefined)d[k]=p[k]});
+        DB=d;
+        console.log('✅ تم تحميل البيانات من localStorage');
         return d;
       }
     }catch(e){}
   }
+  
+  // 2. لو localStorage فاضي، نقرأ من Firebase
+  if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
+    try{
+      const fbData=await window.KIMKIM.loadFromFirestore();
+      if(fbData && fbData.students){
+        console.log('✅ تم تحميل البيانات من Firebase');
+        const d=makeDB();
+        Object.keys(fbData).forEach(k=>{if(fbData[k]!==undefined)d[k]=fbData[k]});
+        DB=d;
+        try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
+        return d;
+      }
+    }catch(e){
+      console.warn('⚠️ Firebase failed:', e);
+    }
+  }
+  
   return makeDB();
 }
 
-// ✅ FIX: saveDB() يحفظ في Firebase + localStorage معاً
 async function saveDB(){
   try{
     localStorage.setItem(DB_KEY,JSON.stringify(DB));
@@ -179,7 +183,6 @@ async function doLogin(){
   if(!id)return fail('⚠️ أدخلي البريد');
   if(!pw)return fail('⚠️ أدخلي كلمة المرور');
   
-  // ✅ FIX: تحميل البيانات من Firebase أولاً
   DB=await loadDB();
   
   let u=DB.users.find(x=>x.loginId===id&&x.password===pw);
@@ -195,7 +198,6 @@ function enterSystem(u){
   $('employeesView').classList.remove('hidden-view');
   $('staffName').textContent=u.name;
   renderEmployees();
-  // ✅ تفعيل المزامنة الفورية بعد دخول النظام
   setTimeout(setupRealtimeSync, 1000);
 }
 
@@ -231,57 +233,31 @@ function renderEmployees(){
   $('employeesList').innerHTML=emps.length?emps.map(e=>`<div class="p-3 border-b flex justify-between items-center" style="border-color:var(--line)"><div><div class="font-bold">${esc(e.name)}</div><div class="text-xs text-gray-500">${esc(e.loginId)} • ${esc(e.password)}</div></div><button onclick="deleteEmployee(${e.id})" class="btn px-3 py-1 rounded-lg text-xs" style="background:#fee2e2;color:#991b1b"><i class="fas fa-trash"></i></button></div>`).join(''):'<p class="text-center text-gray-400 py-6">مفيش موظفين</p>';
 }
 
-// ✅ FIX: Real-time Sync - مزامنة فورية مع منع الـ double render
 function setupRealtimeSync() {
   if (!window.KIMKIM || !window.KIMKIM.listenToFirestore) return;
   if (!currentUser) return;
-  
-  if (window._unsubscribeSync) {
-    try { window._unsubscribeSync(); } catch(e) {}
-  }
-  
+  if (window._unsubscribeSync) {try { window._unsubscribeSync(); } catch(e) {}}
   window._unsubscribeSync = window.KIMKIM.listenToFirestore(function(newData) {
-    // ✅ منع الـ infinite loop + منع الـ double render أثناء المزامنة اليدوية
     if (isRemoteUpdate || isManualSyncing) return;
     isRemoteUpdate = true;
-    
     try {
       console.log('🔄 تغيير جديد من Firebase!');
-      
-      Object.keys(newData).forEach(function(k) {
-        if (newData[k] !== undefined) {
-          DB[k] = newData[k];
-        }
-      });
-      
+      Object.keys(newData).forEach(function(k) {if (newData[k] !== undefined) {DB[k] = newData[k];}});
       try { localStorage.setItem(DB_KEY, JSON.stringify(DB)); } catch(e) {}
-      
       renderEmployees();
-      
       console.log('✅ تم تحديث الصفحة من Firebase');
-    } catch(e) {
-      console.error('❌ خطأ في المزامنة:', e);
-    } finally {
-      setTimeout(function() { isRemoteUpdate = false; }, 2000);
-    }
+    } catch(e) {console.error('❌ خطأ في المزامنة:', e);}
+    finally {setTimeout(function() { isRemoteUpdate = false; }, 2000);}
   });
 }
 
-// ✅ NEW: مزامنة يدوية - تمنع الـ double render
 async function manualSync() {
   showToast('🔄 جاري المزامنة...');
-  
   isManualSyncing = true;
-  
   DB=await loadDB();
   renderEmployees();
-  
   showToast('✅ تمت المزامنة');
-  
-  setTimeout(function() {
-    isManualSyncing = false;
-    console.log('🔥 Real-time Sync مُعاد تشغيله');
-  }, 3000);
+  setTimeout(function() {isManualSyncing = false;}, 3000);
 }
 
 async function restoreSession(){
