@@ -284,7 +284,6 @@ function forceUpdateUsers(){
 // ✅ FIX: loadDB يقرأ من localStorage أولاً (فوري) ثم Firebase في الخلفية
 function loadDB(){
   return new Promise(function(resolve){
-    // 1. نقرأ من localStorage أولاً (فوري)
     var raw=Safe.get(DB_KEY);
     if(raw){
       try{
@@ -292,11 +291,8 @@ function loadDB(){
         var d=makeDB();
         Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
         DB=d;
-        forceUpdateUsers();
       }catch(e){}
     }
-    
-    // 2. نحاول نحدّث من Firebase في الخلفية (مش هنستناه)
     if(window.KIMKIM && window.KIMKIM.loadFromFirestore){
       window.KIMKIM.loadFromFirestore().then(function(fbData){
         if(fbData && fbData.students){
@@ -307,53 +303,54 @@ function loadDB(){
           try{localStorage.setItem(DB_KEY,JSON.stringify(d))}catch(e){}
           forceUpdateUsers();
         }
-      }).catch(function(e){
-        console.warn('⚠️ Firebase failed:', e);
-      });
+      }).catch(function(e){console.warn('⚠️ Firebase failed:', e);});
     }
-    
     resolve(DB);
   });
 }
 
 function saveDB(){
-  cleanupOldData();
   try{localStorage.setItem(DB_KEY,JSON.stringify(DB))}catch(e){}
   if(window.KIMKIM && window.KIMKIM.saveToFirestore){
     window.KIMKIM.saveToFirestore(DB).then(function(success){
       if(success) console.log('✅ تم المزامنة مع Firebase');
-    }).catch(function(e){console.warn('⚠️ Firebase save error:', e)});
+    }).catch(function(e){console.warn('⚠️ Firebase save error:', e);});
   }
 }
 
 function cleanupOldData(){
-  var MAX_DAILY=30, MAX_MONTHLY=30, deleted=0;
-  if(DB.dailyReports && DB.dailyReports.length>MAX_DAILY){DB.dailyReports.sort(function(a,b){return b.date.localeCompare(a.date)});var toDelete=DB.dailyReports.length-MAX_DAILY;DB.dailyReports=DB.dailyReports.slice(0,MAX_DAILY);deleted+=toDelete}
-  if(DB.monthlyAssessments){var keys=Object.keys(DB.monthlyAssessments);if(keys.length>MAX_MONTHLY){keys.sort(function(a,b){var dateA=DB.monthlyAssessments[a].updatedAt||'';var dateB=DB.monthlyAssessments[b].updatedAt||'';return dateB.localeCompare(dateA)});var toDelete=keys.length-MAX_MONTHLY;for(var i=MAX_MONTHLY;i<keys.length;i++){delete DB.monthlyAssessments[keys[i]]}deleted+=toDelete}}
-  if(DB.dailyEvaluations){var dates=Object.keys(DB.dailyEvaluations);if(dates.length>MAX_DAILY){dates.sort(function(a,b){return b.localeCompare(a)});var toDelete=dates.length-MAX_DAILY;for(var i=MAX_DAILY;i<dates.length;i++){delete DB.dailyEvaluations[dates[i]]}deleted+=toDelete}}
+  var MAX=30, deleted=0;
+  if(DB.monthlyAssessments){var keys=Object.keys(DB.monthlyAssessments);if(keys.length>MAX){keys.sort(function(a,b){var dateA=DB.monthlyAssessments[a].updatedAt||'';var dateB=DB.monthlyAssessments[b].updatedAt||'';return dateB.localeCompare(dateA)});var toDelete=keys.length-MAX;for(var i=MAX;i<keys.length;i++){delete DB.monthlyAssessments[keys[i]]}deleted+=toDelete}}
   if(deleted>0)console.log('✅ إجمالي المحذوف: '+deleted+' عنصر');
 }
 
 function togglePass(){var i=$('loginPassword'),ic=$('passIcon');if(i.type==='password'){i.type='text';ic.className='fas fa-eye-slash'}else{i.type='password';ic.className='fas fa-eye'}}
 
-// ✅ FIX: doLogin يحمّل من localStorage أولاً
 function doLogin(){
   var id=$('loginId').value.trim(),pw=$('loginPassword').value;
   var errEl=$('loginError');
   function fail(m){errEl.textContent=m;errEl.classList.remove('hv')}
   if(!id||!pw)return fail('⚠️ كمّلي البيانات');
   
-  // نقرأ من localStorage أولاً
-  loadDB().then(function(){
-    var u=null,i;
-    for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
-    if(!u)return fail('❌ بيانات غير صحيحة');
-    if(u.role==='parent'){window.location.href='parents.html';return}
-    if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');
-    currentUser=u;
-    Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
-    enterSystem(u);
-  });
+  var rawDB=Safe.get(DB_KEY);
+  if(rawDB){
+    try{
+      var p=JSON.parse(rawDB);
+      var d=makeDB();
+      Object.keys(p).forEach(function(k){if(p[k]!==undefined)d[k]=p[k]});
+      DB=d;
+    }catch(e){}
+  }
+  
+  var u=null,i;
+  for(i=0;i<DB.users.length;i++){if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}}
+  if(!u)return fail('❌ بيانات غير صحيحة');
+  if(u.role==='parent'){window.location.href='parents.html';return}
+  if(!hasPerm(u,'assessment'))return fail('⛔ مفيش صلاحية');
+  currentUser=u;
+  Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name}));
+  enterSystem(u);
+  loadDB();
 }
 
 function enterSystem(u){
@@ -570,16 +567,12 @@ function manualSync() {
   });
 }
 
-// ✅ FIX: restoreSession - تقرأ من localStorage مباشرة (فوري - من غير Firebase)
+// ✅ FIX: restoreSession - تقرأ من localStorage مباشرة (فوري)
 function restoreSession(){
-  // 1. نقرأ الجلسة من localStorage
   var raw=Safe.get(SES_KEY);
   if(!raw){$('loginView').classList.remove('hv');$('mainView').classList.add('hv');return}
-  
   try{
     var s=JSON.parse(raw);
-    
-    // 2. نقرأ DB من localStorage مباشرة (فوري)
     var rawDB=Safe.get(DB_KEY);
     if(rawDB){
       try{
@@ -589,18 +582,13 @@ function restoreSession(){
         DB=d;
       }catch(e){}
     }
-    
-    // 3. نتحقق من المستخدم
     var u=null;
     for(var i=0;i<DB.users.length;i++){if(DB.users[i].loginId===s.loginId){u=DB.users[i];break}}
     if(!u && s.role){u={loginId:s.loginId,role:s.role==='employee'?'data_manager':s.role,name:s.name||'مستخدم',type:s.role==='employee'?'employee':s.role}}
-    
-    // 4. لو المستخدم صالح → ندخل مباشرة
     if(u&&hasPerm(u,'assessment')){
       console.log('✅ Session restored from localStorage:', u.name);
       currentUser=u;
       enterSystem(u);
-      // 5. Firebase يحمّل في الخلفية (مش هنستناه)
       loadDB();
     }
     else{
@@ -608,7 +596,6 @@ function restoreSession(){
       $('mainView').classList.add('hv');
     }
   }catch(e){
-    console.error('Session restore error:', e);
     $('loginView').classList.remove('hv');
     $('mainView').classList.add('hv');
   }
