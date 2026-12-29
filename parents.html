@@ -69,7 +69,7 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 <p class="text-xs text-gray-400 mt-1">تابعي طفلك يومياً</p>
 </div>
 <div class="space-y-4">
-<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="1001"></div>
+<div><label class="lbl">رقم الطالب</label><input id="loginId" class="field" placeholder="أدخلي رقم الطالب"></div>
 <div><label class="lbl">كلمة المرور</label>
 <div class="relative"><input type="password" id="loginPassword" class="field" placeholder="••••••••">
 <button type="button" id="togglePassBtn" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-emerald-600 btn" style="background:transparent;box-shadow:none;min-height:auto;padding:.5rem"><i class="fas fa-eye" id="passIcon"></i></button>
@@ -78,10 +78,8 @@ body{margin:0;background:linear-gradient(180deg,#ecfdf5,#f3f2fb 40%);color:var(-
 <button id="loginBtn" class="btn bp w-full py-3.5 font-extrabold text-base"><i class="fas fa-sign-in-alt ml-1"></i> دخول</button>
 </div>
 <div class="mt-5 rounded-2xl p-3.5 text-xs space-y-2" style="background:linear-gradient(120deg,#ecfdf5,#d1fae5);border:2px solid #a7f3d0">
-<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--em)"><i class="fas fa-key" style="color:var(--amb)"></i> بيانات تجريبية</div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 سارة أحمد:</b> <span class="font-mono">1001 / 123456</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 عمر خالد:</b> <span class="font-mono">1002 / 123456</span></div>
-<div class="bg-white p-2 rounded-lg border" style="border-color:#a7f3d0"><b style="color:var(--em)">👨‍👩‍👧 يوسف محمد:</b> <span class="font-mono">1003 / 123456</span></div>
+<div class="flex items-center gap-2 font-extrabold text-sm" style="color:var(--em)"><i class="fas fa-info-circle"></i> ملاحظة</div>
+<p class="text-gray-600">استخدمي رقم الطالب وكلمة المرور اللي أخدتيها من الإدارة</p>
 </div>
 </div>
 </div>
@@ -147,6 +145,7 @@ function shiftDays(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOSt
 var isRemoteUpdate=false;
 var isManualSyncing=false;
 
+// ✅ FIX: students فاضي - البيانات هتيجي من localStorage/Firebase
 function makeDB(){
   return{
     users:[
@@ -155,13 +154,7 @@ function makeDB(){
       {id:3,loginId:'entry1@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 1',type:'data_entry'},
       {id:4,loginId:'entry2@kimkim.com',password:'123456',role:'data_entry',name:'مُدخل بيانات 2',type:'data_entry'}
     ],
-    students:[
-      {id:1,code:'1001',name:'سارة أحمد',age:6,class:'الفنون والإبداع',parent:'أحمد محمد',fees:500},
-      {id:2,code:'1002',name:'عمر خالد',age:7,class:'الموسيقى',parent:'خالد إبراهيم',fees:550},
-      {id:3,code:'1003',name:'يوسف محمد',age:5,class:'الفنون والإبداع',parent:'محمد علي',fees:500},
-      {id:4,code:'1004',name:'ملك حسين',age:4,class:'الرياضة',parent:'حسين سمير',fees:450},
-      {id:5,code:'1005',name:'آدم طارق',age:6,class:'اللغات',parent:'طارق فؤاد',fees:600}
-    ],
+    students:[],  // ✅ فاضي - الطلاب الحقيقيين هيجوا من localStorage/Firebase
     monthlyAssessments:{},
     assessments:{},
     reports:[],
@@ -182,7 +175,7 @@ function makeDB(){
 
 var DB=makeDB(), currentUser=null;
 
-// ✅ FIX: loadDB يدمج البيانات بشكل صحيح (خاصة monthlyAssessments)
+// ✅ FIX: loadDB يدمج البيانات بشكل صحيح
 async function loadDB(){
   const d=makeDB();
   
@@ -215,6 +208,10 @@ async function loadDB(){
               }
             });
           }
+          // ✅ دمج خاص لـ students (array) - الأهم!
+          else if(k==='students' && Array.isArray(p[k])){
+            d[k]=p[k];  // ✅ نستبدل بالطلاب الحقيقيين
+          }
           else{
             d[k]=p[k];
           }
@@ -232,6 +229,7 @@ async function loadDB(){
       
       DB=d;
       console.log('✅ تم تحميل البيانات من localStorage');
+      console.log('📊 عدد الطلاب:', DB.students.length);
       console.log('📊 monthlyAssessments:', Object.keys(DB.monthlyAssessments).length, 'تقييم');
       console.log('📊 dailyReports:', DB.dailyReports.length, 'تقرير');
       console.log('📊 reports:', DB.reports.length, 'تقرير');
@@ -265,6 +263,9 @@ async function loadDB(){
                   DB[k].push(item);
                 }
               });
+            }
+            else if(k==='students' && Array.isArray(fbData[k])){
+              DB[k]=fbData[k];  // ✅ نستبدل بالطلاب الحقيقيين من Firebase
             }
             else{
               DB[k]=fbData[k];
@@ -308,6 +309,9 @@ if(!id||!pw)return fail('⚠️ كمّلي البيانات');
 
 DB=await loadDB();
 
+console.log('🔍 محاولة تسجيل دخول برقم:', id);
+console.log('📊 الطلاب المتاحين:', DB.students.map(function(s){return s.code+' - '+s.name}));
+
 var u=null,i;
 for(i=0;i<DB.students.length;i++){
   if(DB.students[i].code===id&&pw==='123456'){
@@ -320,7 +324,7 @@ if(!u){
     if(DB.users[i].loginId===id&&DB.users[i].password===pw){u=DB.users[i];break}
   }
 }
-if(!u)return fail('❌ بيانات غير صحيحة');
+if(!u)return fail('❌ بيانات غير صحيحة أو الطالب مش موجود');
 if(u.role!=='parent')return fail('⛔ هذه الصفحة لأولياء الأمور فقط. استخدمي رقم الطالب.');
 currentUser=u;
 Safe.set(SES_KEY,JSON.stringify({loginId:u.loginId,role:u.role,name:u.name,studentCode:u.studentCode}));
@@ -339,6 +343,8 @@ $('childName').textContent=s.name;
 $('childCode').textContent=s.code;
 $('childClass').textContent=s.class;
 $('childAvatar').textContent=s.name.charAt(0);
+}else{
+  console.warn('⚠️ الطالب مش موجود في DB:', u.studentCode);
 }
 initParent();
 setTimeout(setupRealtimeSync, 1000);
@@ -373,6 +379,7 @@ renderChildAtt();
 }
 
 function renderChildAtt(){
+if(!currentUser)return;
 var cm=thisMonth();
 var recs=DB.attendance.filter(function(a){return a.studentCode===currentUser.studentCode&&a.date.indexOf(cm)===0});
 var p=0;
@@ -381,6 +388,7 @@ $('childAtt').textContent=recs.length?p+' / '+recs.length+' يوم':'—';
 }
 
 function renderParentReports(){
+  if(!currentUser)return;
   var reportsFromDB = DB.reports || [];
   var reportsFromDaily = DB.dailyReports || [];
   
@@ -490,6 +498,7 @@ function renderParentReports(){
 }
 
 function renderParentAssessments(){
+  if(!currentUser)return;
   var code=currentUser.studentCode;
   var el=$('parentAssessmentsList');
   
@@ -536,6 +545,7 @@ function renderParentAssessments(){
 }
 
 function renderParentPayments(){
+if(!currentUser)return;
 var l=DB.payments.filter(function(p){return p.studentCode===currentUser.studentCode});
 l.sort(function(a,b){return b.month.localeCompare(a.month)});
 var el=$('parentPaymentInfo');
@@ -576,6 +586,7 @@ el.innerHTML=html;
 }
 
 function renderParentMsgs(){
+if(!currentUser)return;
 var l=DB.messages.filter(function(m){return m.studentCode===currentUser.studentCode}).slice(-10).reverse();
 var el=$('parentMsgs');
 if(l.length===0){el.innerHTML='<p class="text-xs text-gray-400">لسه مبعتتيش رسائل</p>';return}
